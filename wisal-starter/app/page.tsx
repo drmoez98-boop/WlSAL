@@ -1,3 +1,5 @@
+import SupplierRegistration from "../components/SupplierRegistration";
+
 const categories = ["الإلكترونيات", "الأزياء", "المنزل والمطبخ", "الجمال والعناية", "الأطفال", "الرياضة", "الكتب", "المستلزمات المكتبية"];
 
 const products = [
@@ -54,7 +56,7 @@ export default function HomePage() {
 
       <section id="how" className="mx-auto max-w-6xl px-4 py-10"><div className="rounded-3xl bg-[#edf3ef] p-7 md:p-10"><h2 className="text-2xl font-black">كيف يعمل وِصال؟</h2><div className="mt-6 grid gap-5 md:grid-cols-3"><div><b>١. المورد ينضم</b><p className="mt-2 text-sm leading-7 text-[#64736c]">يسجل المورد بياناته ويعرض منتجاته بعد اعتماد حسابه.</p></div><div><b>٢. العميل يطلب</b><p className="mt-2 text-sm leading-7 text-[#64736c]">يتصفح العميل المنتجات ويطلب من خلال المنصة عند تفعيل الطلبات والدفع.</p></div><div><b>٣. وِصال ينظم العملية</b><p className="mt-2 text-sm leading-7 text-[#64736c]">تدار الطلبات والعمولات وفق سياسات واضحة وآمنة.</p></div></div></div></section>
 
-      <section id="suppliers" className="mx-auto max-w-6xl px-4 py-10"><div className="rounded-3xl bg-wisal-ink p-8 text-white md:flex md:items-center md:justify-between"><div><h2 className="text-2xl font-black">هل أنت مورد؟</h2><p className="mt-2 text-sm leading-7 text-[#d1dfd9]">انضم إلى وِصال للوصول إلى العملاء وعرض منتجاتك في سوق عربي متعدد الموردين.</p></div><span className="mt-5 inline-block rounded-xl bg-white px-5 py-3 font-bold text-wisal-ink md:mt-0">تسجيل الموردين قريبًا</span></div></section>
+      <section id="suppliers" className="mx-auto max-w-6xl px-4 py-10"><div className="rounded-3xl bg-wisal-ink p-8 text-white"><SupplierRegistration /></div></section>
       <footer className="mt-10 border-t border-[#e7e3da] bg-white"><div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-7 text-sm text-[#7b8982] md:flex-row md:justify-between"><span className="font-black text-wisal-ink">وِصال WISAL</span><span>© {new Date().getFullYear()} وِصال — جميع الحقوق محفوظة</span></div></footer>
     </main>
   );
