@@ -24,6 +24,9 @@ export default function SupplierRegistration() {
       .maybeSingle();
     if (readError) throw readError;
     if (existing) return existing as SupplierRecord;
+    if (!storeName.trim() || !phone.trim()) {
+      throw new Error("لم نعثر على طلب مورد مرتبط بهذا الحساب. أدخل اسم المتجر ورقم الهاتف لإكمال التسجيل.");
+    }
 
     const { data: created, error: insertError } = await supabase
       .from("suppliers")
@@ -93,11 +96,11 @@ export default function SupplierRegistration() {
         <input id="supplier-email" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className="mb-3 w-full rounded-xl border border-[#dce4de] px-3 py-3 outline-none focus:border-[#28745d]" placeholder="name@example.com" />
         <label className="mb-1 block text-sm font-bold" htmlFor="supplier-password">كلمة المرور</label>
         <input id="supplier-password" type="password" required minLength={6} autoComplete={mode === "signup" ? "new-password" : "current-password"} value={password} onChange={(e) => setPassword(e.target.value)} className="mb-3 w-full rounded-xl border border-[#dce4de] px-3 py-3 outline-none focus:border-[#28745d]" placeholder="ستة أحرف على الأقل" />
+        <label className="mb-1 block text-sm font-bold" htmlFor="supplier-store">اسم المتجر {mode === "login" ? "(إذا كنت تكمل التسجيل)" : ""}</label>
+        <input id="supplier-store" required={mode === "signup"} value={storeName} onChange={(e) => setStoreName(e.target.value)} className="mb-3 w-full rounded-xl border border-[#dce4de] px-3 py-3 outline-none focus:border-[#28745d]" placeholder="اسم المتجر أو النشاط" />
+        <label className="mb-1 block text-sm font-bold" htmlFor="supplier-phone">رقم الهاتف {mode === "login" ? "(إذا كنت تكمل التسجيل)" : ""}</label>
+        <input id="supplier-phone" type="tel" required={mode === "signup"} value={phone} onChange={(e) => setPhone(e.target.value)} className="mb-3 w-full rounded-xl border border-[#dce4de] px-3 py-3 outline-none focus:border-[#28745d]" placeholder="+966..." />
         {mode === "signup" && <>
-          <label className="mb-1 block text-sm font-bold" htmlFor="supplier-store">اسم المتجر</label>
-          <input id="supplier-store" required value={storeName} onChange={(e) => setStoreName(e.target.value)} className="mb-3 w-full rounded-xl border border-[#dce4de] px-3 py-3 outline-none focus:border-[#28745d]" placeholder="اسم المتجر أو النشاط" />
-          <label className="mb-1 block text-sm font-bold" htmlFor="supplier-phone">رقم الهاتف</label>
-          <input id="supplier-phone" type="tel" required value={phone} onChange={(e) => setPhone(e.target.value)} className="mb-3 w-full rounded-xl border border-[#dce4de] px-3 py-3 outline-none focus:border-[#28745d]" placeholder="+966..." />
           <label className="mb-1 block text-sm font-bold" htmlFor="supplier-description">وصف النشاط (اختياري)</label>
           <textarea id="supplier-description" rows={3} value={description} onChange={(e) => setDescription(e.target.value)} className="mb-3 w-full rounded-xl border border-[#dce4de] px-3 py-3 outline-none focus:border-[#28745d]" placeholder="ما المنتجات أو الخدمات التي يقدمها متجرك؟" />
         </>}
