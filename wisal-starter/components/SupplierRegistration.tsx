@@ -9,6 +9,7 @@ export default function SupplierRegistration() {
   const [mode, setMode] = useState<"signup" | "login">("signup");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [storeName, setStoreName] = useState("");
   const [phone, setPhone] = useState("");
   const [description, setDescription] = useState("");
@@ -95,7 +96,10 @@ export default function SupplierRegistration() {
         <label className="mb-1 block text-sm font-bold" htmlFor="supplier-email">البريد الإلكتروني</label>
         <input id="supplier-email" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className="mb-3 w-full rounded-xl border border-[#dce4de] px-3 py-3 outline-none focus:border-[#28745d]" placeholder="name@example.com" />
         <label className="mb-1 block text-sm font-bold" htmlFor="supplier-password">كلمة المرور</label>
-        <input id="supplier-password" type="password" required minLength={6} autoComplete={mode === "signup" ? "new-password" : "current-password"} value={password} onChange={(e) => setPassword(e.target.value)} className="mb-3 w-full rounded-xl border border-[#dce4de] px-3 py-3 outline-none focus:border-[#28745d]" placeholder="ستة أحرف على الأقل" />
+        <div className="relative mb-3">
+          <input id="supplier-password" type={showPassword ? "text" : "password"} required minLength={6} autoComplete={mode === "signup" ? "new-password" : "current-password"} value={password} onChange={(e) => setPassword(e.target.value)} className="w-full rounded-xl border border-[#dce4de] px-3 py-3 pl-20 outline-none focus:border-[#28745d]" placeholder="ستة أحرف على الأقل" />
+          <button type="button" onClick={() => setShowPassword((visible) => !visible)} aria-label={showPassword ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"} className="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-bold text-[#28745d]">{showPassword ? "إخفاء" : "إظهار"}</button>
+        </div>
         <label className="mb-1 block text-sm font-bold" htmlFor="supplier-store">اسم المتجر {mode === "login" ? "(إذا كنت تكمل التسجيل)" : ""}</label>
         <input id="supplier-store" required={mode === "signup"} value={storeName} onChange={(e) => setStoreName(e.target.value)} className="mb-3 w-full rounded-xl border border-[#dce4de] px-3 py-3 outline-none focus:border-[#28745d]" placeholder="اسم المتجر أو النشاط" />
         <label className="mb-1 block text-sm font-bold" htmlFor="supplier-phone">رقم الهاتف {mode === "login" ? "(إذا كنت تكمل التسجيل)" : ""}</label>
