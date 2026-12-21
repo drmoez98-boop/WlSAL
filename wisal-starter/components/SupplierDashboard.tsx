@@ -1,0 +1,195 @@
+"use client";
+
+import { FormEvent, useCallback, useEffect, useState } from "react";
+import { supabase } from "../lib/supabase";
+
+type Supplier = { id: string; status: string; store_name: string };
+type Category = { id: string; name: string };
+type Product = {
+  id: string;
+  name: string;
+  description: string | null;
+  price: number;
+  stock: number | null;
+  image_url: string | null;
+  is_active: boolean | null;
+  created_at: string | null;
+};
+
+export default function SupplierDashboard({
+  supplier,
+  onSignOut,
+}: {
+  supplier: Supplier;
+  onSignOut: () => void;
+}) {
+  const [products, setProducts] = useState<Product[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState("");
+  const [name, setName] = useState("");
+  const [description, setDescription] = useState("");
+  const [price, setPrice] = useState("");
+  const [stock, setStock] = useState("0");
+  const [categoryId, setCategoryId] = useState("");
+  const [imageUrl, setImageUrl] = useState("");
+
+  const loadDashboard = useCallback(async () => {
+    if (!supabase) {
+      setMessage("تعذر الاتصال بقاعدة البيانات. راجع إعدادات الموقع.");
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
+    const [productResult, categoryResult] = await Promise.all([
+      supabase
+        .from("products")
+        .select("id,name,description,price,stock,image_url,is_active,created_at")
+        .eq("supplier_id", supplier.id)
+        .order("created_at", { ascending: false }),
+      supabase.from("categories").select("id,name").eq("is_active", true).order("name"),
+    ]);
+    if (productResult.error) {
+      setMessage("تعذر تحميل المنتجات: " + productResult.error.message);
+    } else {
+      setProducts((productResult.data ?? []) as Product[]);
+    }
+    if (categoryResult.error) {
+      setMessage((current) => current || "تعذر تحميل التصنيفات: " + categoryResult.error.message);
+    } else {
+      setCategories((categoryResult.data ?? []) as Category[]);
+    }
+    setLoading(false);
+  }, [supplier.id]);
+
+  useEffect(() => {
+    void loadDashboard();
+  }, [loadDashboard]);
+
+  async function handleAddProduct(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setMessage("");
+    if (!supabase) {
+      setMessage("إعدادات الاتصال بقاعدة البيانات غير مكتملة.");
+      return;
+    }
+    if (supplier.status !== "approved") {
+      setMessage("إضافة المنتجات متاحة بعد اعتماد المتجر من الإدارة.");
+      return;
+    }
+    const parsedPrice = Number(price);
+    const parsedStock = Number(stock);
+    if (!name.trim() || !Number.isFinite(parsedPrice) || parsedPrice <= 0) {
+      setMessage("أدخل اسم المنتج وسعرًا صحيحًا أكبر من صفر.");
+      return;
+    }
+    if (!Number.isInteger(parsedStock) || parsedStock < 0) {
+      setMessage("أدخل كمية مخزون صحيحة لا تقل عن صفر.");
+      return;
+    }
+    setSaving(true);
+    const { error } = await supabase.from("products").insert({
+      supplier_id: supplier.id,
+      category_id: categoryId || null,
+      name: name.trim(),
+      description: description.trim() || null,
+      price: parsedPrice,
+      stock: parsedStock,
+      image_url: imageUrl.trim() || null,
+    });
+    setSaving(false);
+    if (error) {
+      setMessage("لم تتم إضافة المنتج: " + error.message);
+      return;
+    }
+    setName("");
+    setDescription("");
+    setPrice("");
+    setStock("0");
+    setCategoryId("");
+    setImageUrl("");
+    setMessage("تم حفظ المنتج كمسودة غير منشورة. النشر من اختصاص إدارة وِصال.");
+    await loadDashboard();
+  }
+
+  return (
+    <section className="mt-6 rounded-2xl bg-white p-5 text-[#183b36] shadow-sm md:p-7">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <p className="text-sm font-bold text-[#28745d]">لوحة المورد</p>
+          <h3 className="mt-1 text-2xl font-black">{supplier.store_name}</h3>
+          <p className="mt-2 text-sm text-[#71817a]">تابع منتجات متجرك وبياناته من مكان واحد.</p>
+        </div>
+        <button type="button" onClick={onSignOut} className="rounded-xl border border-[#dce4de] px-4 py-2 text-sm font-bold">تسجيل الخروج</button>
+      </div>
+
+      <div className="mt-5 rounded-xl border border-[#e6e9e4] bg-[#f7f8f5] p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="font-bold">حالة اعتماد المتجر</span>
+          <span className={supplier.status === "approved" ? "rounded-full bg-[#e4f3e9] px-3 py-1 text-sm font-bold text-[#28745d]" : supplier.status === "rejected" ? "rounded-full bg-[#fcebea] px-3 py-1 text-sm font-bold text-[#a33d36]" : "rounded-full bg-[#fff3d9] px-3 py-1 text-sm font-bold text-[#8a641c]"}>
+            {supplier.status === "approved" ? "معتمد" : supplier.status === "rejected" ? "غير معتمد" : "قيد المراجعة"}
+          </span>
+        </div>
+        {supplier.status !== "approved" && <p className="mt-2 text-sm leading-6 text-[#68766f]">يمكنك متابعة بيانات المتجر، لكن إضافة المنتجات والنشر غير متاحين حتى اعتماد الإدارة.</p>}
+      </div>
+
+      {supplier.status === "approved" && (
+        <form onSubmit={handleAddProduct} className="mt-6 rounded-2xl border border-[#e6e9e4] p-4 md:p-5">
+          <h4 className="text-lg font-black">إضافة منتج جديد</h4>
+          <p className="mt-1 text-xs leading-6 text-[#71817a]">سيُحفظ المنتج كمسودة غير منشورة، ولا يمكن نشره من حساب المورد.</p>
+          <div className="mt-4 grid gap-3 md:grid-cols-2">
+            <label className="text-sm font-bold">اسم المنتج
+              <input required value={name} onChange={(e) => setName(e.target.value)} className="mt-1 w-full rounded-xl border border-[#dce4de] px-3 py-3 font-normal outline-none focus:border-[#28745d]" />
+            </label>
+            <label className="text-sm font-bold">السعر
+              <input required type="number" min="0.01" step="0.01" value={price} onChange={(e) => setPrice(e.target.value)} className="mt-1 w-full rounded-xl border border-[#dce4de] px-3 py-3 font-normal outline-none focus:border-[#28745d]" placeholder="0.00" />
+            </label>
+            <label className="text-sm font-bold">التصنيف
+              <select value={categoryId} onChange={(e) => setCategoryId(e.target.value)} className="mt-1 w-full rounded-xl border border-[#dce4de] bg-white px-3 py-3 font-normal">
+                <option value="">اختر التصنيف (اختياري)</option>
+                {categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
+              </select>
+            </label>
+            <label className="text-sm font-bold">الكمية المتاحة
+              <input type="number" min="0" step="1" value={stock} onChange={(e) => setStock(e.target.value)} className="mt-1 w-full rounded-xl border border-[#dce4de] px-3 py-3 font-normal" />
+            </label>
+            <label className="text-sm font-bold md:col-span-2">رابط صورة المنتج (اختياري)
+              <input type="url" value={imageUrl} onChange={(e) => setImageUrl(e.target.value)} className="mt-1 w-full rounded-xl border border-[#dce4de] px-3 py-3 font-normal" placeholder="https://" />
+            </label>
+            <label className="text-sm font-bold md:col-span-2">وصف المنتج (اختياري)
+              <textarea rows={3} value={description} onChange={(e) => setDescription(e.target.value)} className="mt-1 w-full rounded-xl border border-[#dce4de] px-3 py-3 font-normal" />
+            </label>
+          </div>
+          <button disabled={saving} type="submit" className="mt-4 w-full rounded-xl bg-[#28745d] px-5 py-3 font-bold text-white disabled:opacity-60">{saving ? "جارٍ الحفظ..." : "حفظ كمسودة"}</button>
+        </form>
+      )}
+
+      <div className="mt-6">
+        <div className="flex items-center justify-between gap-3">
+          <h4 className="text-lg font-black">منتجات متجري</h4>
+          <span className="rounded-full bg-[#edf4f0] px-3 py-1 text-sm font-bold">{products.length} منتج</span>
+        </div>
+        {loading ? <p className="py-6 text-sm text-[#71817a]">جارٍ تحميل المنتجات...</p> : products.length === 0 ? <p className="mt-3 rounded-xl bg-[#f7f8f5] p-4 text-sm text-[#71817a]">لا توجد منتجات مسجلة في متجرك حتى الآن.</p> : (
+          <div className="mt-3 grid gap-3 md:grid-cols-2">
+            {products.map((product) => (
+              <article key={product.id} className="flex gap-3 rounded-xl border border-[#e6e9e4] p-3">
+                <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#f1f3ef] text-2xl">
+                  {product.image_url ? <img src={product.image_url} alt="" className="h-full w-full object-cover" /> : "📦"}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-bold">{product.name}</p>
+                  <p className="mt-1 text-sm text-[#68766f]">{Number(product.price).toFixed(2)} · المخزون: {product.stock ?? 0}</p>
+                  <span className={product.is_active ? "mt-2 inline-block rounded-full bg-[#e4f3e9] px-2 py-1 text-xs font-bold text-[#28745d]" : "mt-2 inline-block rounded-full bg-[#fff3d9] px-2 py-1 text-xs font-bold text-[#8a641c]"}>
+                    {product.is_active ? "منشور" : "مسودة"}
+                  </span>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+      </div>
+      {message && <p role="status" className="mt-4 rounded-xl bg-[#edf4f0] p-3 text-sm leading-6">{message}</p>}
+    </section>
+  );
+}
