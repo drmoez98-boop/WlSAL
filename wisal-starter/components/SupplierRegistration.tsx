@@ -20,6 +20,26 @@ export default function SupplierRegistration() {
 
   useEffect(() => {
     if (!supabase) return;
+    let active = true;
+    supabase.auth.getSession().then(async ({ data, error }) => {
+      if (!active || error || !data.session?.user) return;
+      const { data: existing, error: readError } = await supabase
+        .from("suppliers")
+        .select("id,status,store_name")
+        .eq("user_id", data.session.user.id)
+        .maybeSingle();
+      if (!active) return;
+      if (readError) {
+        setMessage("تعذر تحميل بيانات المتجر: " + readError.message);
+      } else if (existing) {
+        setSupplier(existing as SupplierRecord);
+      }
+    });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    if (!supabase) return;
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
       if (event === "PASSWORD_RECOVERY") {
         setMode("recovery");
