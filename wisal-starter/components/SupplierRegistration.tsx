@@ -20,10 +20,11 @@ export default function SupplierRegistration() {
 
   useEffect(() => {
     if (!supabase) return;
+    const client = supabase;
     let active = true;
-    supabase.auth.getSession().then(async ({ data, error }) => {
+    client.auth.getSession().then(async ({ data, error }) => {
       if (!active || error || !data.session?.user) return;
-      const { data: existing, error: readError } = await supabase
+      const { data: existing, error: readError } = await client
         .from("suppliers")
         .select("id,status,store_name")
         .eq("user_id", data.session.user.id)
