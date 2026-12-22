@@ -1,14 +1,97 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
 import SupplierRegistration from "../components/SupplierRegistration";
+import { supabase } from "../lib/supabase";
 
-const categories = ["الإلكترونيات", "الأزياء", "المنزل والمطبخ", "الجمال والعناية", "الأطفال", "الرياضة", "الكتب", "المستلزمات المكتبية"];
+type Category = { id: string; name: string };
+type Product = {
+  id: string;
+  name: string;
+  description: string | null;
+  price: number;
+  stock: number | null;
+  image_url: string | null;
+  category_id: string | null;
+};
 
-const products = [
-  { name: "منتجات مختارة", category: "تشكيلة متنوعة", label: "قريبًا" },
-  { name: "منتجات الموردين", category: "من المورد مباشرة", label: "قريبًا" },
-  { name: "تجربة تسوق عربية", category: "وِصال", label: "قريبًا" },
-];
+const categoryIcons = ["📱", "👕", "🏠", "✨", "🧸", "⚽", "📚", "🖊️"];
+
+function iconForCategory(name: string, index: number) {
+  const value = name.toLowerCase();
+  if (value.includes("إلكتر") || value.includes("الكتر") || value.includes("elect")) return "📱";
+  if (value.includes("أزياء") || value.includes("ازياء") || value.includes("fashion")) return "👕";
+  if (value.includes("منزل") || value.includes("مطبخ") || value.includes("home")) return "🏠";
+  if (value.includes("جمال") || value.includes("عناية") || value.includes("beauty")) return "✨";
+  if (value.includes("أطفال") || value.includes("اطفال") || value.includes("children")) return "🧸";
+  if (value.includes("رياض") || value.includes("sport")) return "⚽";
+  if (value.includes("كتب") || value.includes("book")) return "📚";
+  if (value.includes("مكتب") || value.includes("office")) return "🖊️";
+  return categoryIcons[index % categoryIcons.length];
+}
 
 export default function HomePage() {
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadStore() {
+      if (!supabase) {
+        if (active) {
+          setLoadError("المتجر غير متصل بقاعدة البيانات حاليًا.");
+          setLoading(false);
+        }
+        return;
+      }
+
+      const [categoryResult, productResult] = await Promise.all([
+        supabase.from("categories").select("id,name").eq("is_active", true).order("name"),
+        supabase
+          .from("products")
+          .select("id,name,description,price,stock,image_url,category_id")
+          .eq("is_active", true)
+          .order("created_at", { ascending: false }),
+      ]);
+
+      if (!active) return;
+
+      if (categoryResult.error || productResult.error) {
+        setLoadError(
+          "تعذر تحميل بيانات المتجر. " +
+            [categoryResult.error?.message, productResult.error?.message].filter(Boolean).join(" | ")
+        );
+      } else {
+        setCategories((categoryResult.data ?? []) as Category[]);
+        setProducts((productResult.data ?? []) as Product[]);
+        setLoadError("");
+      }
+      setLoading(false);
+    }
+
+    void loadStore();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const visibleProducts = useMemo(
+    () =>
+      selectedCategory
+        ? products.filter((product) => product.category_id === selectedCategory)
+        : products,
+    [products, selectedCategory]
+  );
+
+  function chooseCategory(id: string) {
+    setSelectedCategory((current) => (current === id ? null : id));
+    document.getElementById("products")?.scrollIntoView({ behavior: "smooth" });
+  }
+
   return (
     <main className="min-h-screen">
       <header className="border-b border-[#e7e3da] bg-white">
@@ -34,7 +117,7 @@ export default function HomePage() {
         </div>
         <div className="rounded-[2rem] bg-[#eaf1ec] p-5 md:p-8">
           <div className="rounded-3xl bg-white p-6 shadow-sm">
-            <div className="flex items-center justify-between"><span className="text-sm font-bold text-[#71817a]">WISAL marketplace</span><span className="rounded-full bg-[#f7f0df] px-3 py-1 text-xs font-bold text-[#9a742d]">قريبًا</span></div>
+            <div className="flex items-center justify-between"><span className="text-sm font-bold text-[#71817a]">WISAL marketplace</span><span className="rounded-full bg-[#f7f0df] px-3 py-1 text-xs font-bold text-[#9a742d]">متجر وِصال</span></div>
             <div className="mt-8 grid grid-cols-2 gap-3">
               <div className="rounded-2xl bg-[#f5f1e8] p-5"><div className="text-3xl">🛍️</div><p className="mt-3 font-bold">تسوق متنوع</p><p className="mt-1 text-xs text-[#77837d]">منتجات من موردين</p></div>
               <div className="rounded-2xl bg-[#edf4f0] p-5"><div className="text-3xl">🤝</div><p className="mt-3 font-bold">موردون</p><p className="mt-1 text-xs text-[#77837d]">فرص للتجار وأصحاب الأعمال</p></div>
@@ -45,16 +128,53 @@ export default function HomePage() {
       </section>
 
       <section id="categories" className="mx-auto max-w-6xl px-4 py-10">
-        <div className="mb-5"><p className="text-sm font-bold text-wisal-green">تصفح بسهولة</p><h2 className="mt-1 text-2xl font-black">تصنيفات متنوعة</h2></div>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">{categories.map((category, index) => <div key={category} className="rounded-2xl border border-[#e9e5dc] bg-white p-4 font-bold"><span className="mb-3 block text-2xl">{["📱","👕","🏠","✨","🧸","⚽","📚","🖊️"][index]}</span>{category}</div>)}</div>
+        <div className="mb-5"><p className="text-sm font-bold text-wisal-green">تصفح بسهولة</p><h2 className="mt-1 text-2xl font-black">تصنيفات متنوعة</h2><p className="mt-2 text-sm text-[#71817a]">اضغط على أي تصنيف لعرض منتجاته.</p></div>
+        {loading ? <p className="rounded-xl bg-white p-5 text-sm text-[#71817a]">جارٍ تحميل التصنيفات...</p> : categories.length === 0 ? <p className="rounded-xl bg-white p-5 text-sm text-[#71817a]">لا توجد تصنيفات متاحة حاليًا.</p> : (
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {categories.map((category, index) => (
+              <button
+                type="button"
+                key={category.id}
+                onClick={() => chooseCategory(category.id)}
+                aria-pressed={selectedCategory === category.id}
+                className={`rounded-2xl border p-4 text-right font-bold transition hover:border-wisal-green hover:bg-[#f4f8f5] ${selectedCategory === category.id ? "border-wisal-green bg-[#e7f1ed] text-wisal-green" : "border-[#e9e5dc] bg-white"}`}
+              >
+                <span className="mb-3 block text-2xl">{iconForCategory(category.name, index)}</span>
+                {category.name}
+              </button>
+            ))}
+          </div>
+        )}
       </section>
 
       <section id="products" className="mx-auto max-w-6xl px-4 py-10">
-        <p className="text-sm font-bold text-wisal-green">واجهة المتجر</p><h2 className="mt-1 text-2xl font-black">منتجات وِصال</h2>
-        <div className="mt-5 grid gap-4 sm:grid-cols-2 md:grid-cols-3">{products.map((product) => <article key={product.name} className="overflow-hidden rounded-2xl border border-[#e9e5dc] bg-white"><div className="flex h-40 items-center justify-center bg-[#f1f0eb] text-5xl">📦</div><div className="p-4"><span className="text-xs font-bold text-wisal-green">{product.label}</span><h3 className="mt-2 font-bold">{product.name}</h3><p className="mt-1 text-sm text-[#87928c]">{product.category}</p></div></article>)}</div>
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div><p className="text-sm font-bold text-wisal-green">واجهة المتجر</p><h2 className="mt-1 text-2xl font-black">{selectedCategory ? categories.find((item) => item.id === selectedCategory)?.name : "منتجات وِصال"}</h2><p className="mt-2 text-sm text-[#71817a]">المنتجات المنشورة والمعتمدة للعرض فقط.</p></div>
+          {selectedCategory && <button type="button" onClick={() => setSelectedCategory(null)} className="rounded-xl border border-[#cbd8d1] px-4 py-2 text-sm font-bold text-wisal-green">عرض كل المنتجات</button>}
+        </div>
+        {loadError && <p role="alert" className="mt-5 rounded-xl bg-[#fff3d9] p-4 text-sm leading-6 text-[#795b20]">{loadError}</p>}
+        {loading ? <p className="mt-5 rounded-xl bg-white p-5 text-sm text-[#71817a]">جارٍ تحميل المنتجات...</p> : visibleProducts.length === 0 ? (
+          <p className="mt-5 rounded-xl border border-dashed border-[#dce4de] bg-white p-8 text-center text-sm leading-7 text-[#71817a]">{selectedCategory ? "لا توجد منتجات منشورة في هذا التصنيف حتى الآن." : "لا توجد منتجات منشورة حاليًا. ستظهر المنتجات هنا بعد اعتمادها ونشرها من إدارة وِصال."}</p>
+        ) : (
+          <div className="mt-5 grid gap-4 sm:grid-cols-2 md:grid-cols-3">
+            {visibleProducts.map((product) => (
+              <article key={product.id} className="overflow-hidden rounded-2xl border border-[#e9e5dc] bg-white">
+                <div className="flex h-48 items-center justify-center overflow-hidden bg-[#f1f0eb] text-5xl">
+                  {product.image_url ? <img src={product.image_url} alt={product.name} loading="lazy" className="h-full w-full object-cover" /> : "📦"}
+                </div>
+                <div className="p-4">
+                  <h3 className="font-bold text-wisal-ink">{product.name}</h3>
+                  {product.description && <p className="mt-2 line-clamp-2 text-sm leading-6 text-[#77837d]">{product.description}</p>}
+                  <p className="mt-3 text-lg font-black text-wisal-green">{Number(product.price).toFixed(2)} ر.س</p>
+                  {product.category_id && <p className="mt-1 text-xs text-[#87928c]">{categories.find((item) => item.id === product.category_id)?.name ?? ""}</p>}
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
       </section>
 
-      <section id="how" className="mx-auto max-w-6xl px-4 py-10"><div className="rounded-3xl bg-[#edf3ef] p-7 md:p-10"><h2 className="text-2xl font-black">كيف يعمل وِصال؟</h2><div className="mt-6 grid gap-5 md:grid-cols-3"><div><b>١. المورد ينضم</b><p className="mt-2 text-sm leading-7 text-[#64736c]">يسجل المورد بياناته ويعرض منتجاته بعد اعتماد حسابه.</p></div><div><b>٢. العميل يطلب</b><p className="mt-2 text-sm leading-7 text-[#64736c]">يتصفح العميل المنتجات ويطلب من خلال المنصة عند تفعيل الطلبات والدفع.</p></div><div><b>٣. وِصال ينظم العملية</b><p className="mt-2 text-sm leading-7 text-[#64736c]">تدار الطلبات والعمولات وفق سياسات واضحة وآمنة.</p></div></div></div></section>
+      <section id="how" className="mx-auto max-w-6xl px-4 py-10"><div className="rounded-3xl bg-[#edf3ef] p-7 md:p-10"><h2 className="text-2xl font-black">كيف يعمل وِصال؟</h2><div className="mt-6 grid gap-5 md:grid-cols-3"><div><b>١. المورد ينضم</b><p className="mt-2 text-sm leading-7 text-[#64736c]">يسجل المورد بياناته ويعرض منتجاته بعد اعتماد حسابه.</p></div><div><b>٢. العميل يتصفح</b><p className="mt-2 text-sm leading-7 text-[#64736c]">يتصفح العميل المنتجات المنشورة من الموردين.</p></div><div><b>٣. وِصال ينظم العملية</b><p className="mt-2 text-sm leading-7 text-[#64736c]">تدار الطلبات والعمولات وفق سياسات واضحة وآمنة عند تفعيل الشراء.</p></div></div></div></section>
 
       <section id="suppliers" className="mx-auto max-w-6xl px-4 py-10"><div className="rounded-3xl bg-wisal-ink p-8 text-white"><SupplierRegistration /></div></section>
       <footer className="mt-10 border-t border-[#e7e3da] bg-white"><div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-7 text-sm text-[#7b8982] md:flex-row md:justify-between"><span className="font-black text-wisal-ink">وِصال WISAL</span><span>© {new Date().getFullYear()} وِصال — جميع الحقوق محفوظة</span></div></footer>
