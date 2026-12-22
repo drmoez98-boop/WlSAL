@@ -1,14 +1,60 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import SupplierRegistration from "../components/SupplierRegistration";
+import { supabase } from "../lib/supabase";
 
 const categories = ["الإلكترونيات", "الأزياء", "المنزل والمطبخ", "الجمال والعناية", "الأطفال", "الرياضة", "الكتب", "المستلزمات المكتبية"];
 
-const products = [
-  { name: "منتجات مختارة", category: "تشكيلة متنوعة", label: "قريبًا" },
-  { name: "منتجات الموردين", category: "من المورد مباشرة", label: "قريبًا" },
-  { name: "تجربة تسوق عربية", category: "وِصال", label: "قريبًا" },
-];
+type Product = {
+  id: string;
+  name: string;
+  description: string | null;
+  price: number;
+  stock: number | null;
+  image_url: string | null;
+  created_at: string | null;
+};
 
 export default function HomePage() {
+  const [products, setProducts] = useState<Product[]>([]);
+  const [productsLoading, setProductsLoading] = useState(true);
+  const [productsError, setProductsError] = useState("");
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadProducts() {
+      if (!supabase) {
+        if (!cancelled) {
+          setProductsError("تعذر الاتصال بواجهة المنتجات حاليًا.");
+          setProductsLoading(false);
+        }
+        return;
+      }
+
+      const { data, error } = await supabase
+        .from("products")
+        .select("id,name,description,price,stock,image_url,created_at")
+        .eq("is_active", true)
+        .order("created_at", { ascending: false });
+
+      if (cancelled) return;
+
+      if (error) {
+        setProductsError("تعذر تحميل المنتجات حاليًا. يرجى المحاولة لاحقًا.");
+      } else {
+        setProducts((data ?? []) as Product[]);
+      }
+      setProductsLoading(false);
+    }
+
+    void loadProducts();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   return (
     <main className="min-h-screen">
       <header className="border-b border-[#e7e3da] bg-white">
@@ -50,8 +96,34 @@ export default function HomePage() {
       </section>
 
       <section id="products" className="mx-auto max-w-6xl px-4 py-10">
-        <p className="text-sm font-bold text-wisal-green">واجهة المتجر</p><h2 className="mt-1 text-2xl font-black">منتجات وِصال</h2>
-        <div className="mt-5 grid gap-4 sm:grid-cols-2 md:grid-cols-3">{products.map((product) => <article key={product.name} className="overflow-hidden rounded-2xl border border-[#e9e5dc] bg-white"><div className="flex h-40 items-center justify-center bg-[#f1f0eb] text-5xl">📦</div><div className="p-4"><span className="text-xs font-bold text-wisal-green">{product.label}</span><h3 className="mt-2 font-bold">{product.name}</h3><p className="mt-1 text-sm text-[#87928c]">{product.category}</p></div></article>)}</div>
+        <p className="text-sm font-bold text-wisal-green">واجهة المتجر</p>
+        <h2 className="mt-1 text-2xl font-black">منتجات وِصال</h2>
+        {productsLoading ? (
+          <p className="mt-5 rounded-2xl bg-[#f7f8f5] p-6 text-sm text-[#71817a]">جارٍ تحميل المنتجات المنشورة...</p>
+        ) : productsError ? (
+          <p role="status" className="mt-5 rounded-2xl bg-[#fff3d9] p-6 text-sm text-[#8a641c]">{productsError}</p>
+        ) : products.length === 0 ? (
+          <p className="mt-5 rounded-2xl bg-[#f7f8f5] p-6 text-sm text-[#71817a]">لا توجد منتجات منشورة حاليًا. ستظهر المنتجات هنا بعد اعتماد نشرها من إدارة وِصال.</p>
+        ) : (
+          <div className="mt-5 grid gap-4 sm:grid-cols-2 md:grid-cols-3">
+            {products.map((product) => (
+              <article key={product.id} className="overflow-hidden rounded-2xl border border-[#e9e5dc] bg-white">
+                <div className="flex h-48 items-center justify-center overflow-hidden bg-[#f1f0eb] text-5xl">
+                  {product.image_url ? <img src={product.image_url} alt={product.name} className="h-full w-full object-cover" /> : "📦"}
+                </div>
+                <div className="p-4">
+                  <span className="text-xs font-bold text-wisal-green">متاح من مورد وِصال</span>
+                  <h3 className="mt-2 font-bold">{product.name}</h3>
+                  {product.description && <p className="mt-1 line-clamp-2 text-sm text-[#87928c]">{product.description}</p>}
+                  <div className="mt-3 flex items-center justify-between gap-2">
+                    <p className="font-black text-wisal-ink">{Number(product.price).toFixed(2)} ر.س</p>
+                    <p className="text-xs text-[#87928c]">المخزون: {product.stock ?? 0}</p>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
       </section>
 
       <section id="how" className="mx-auto max-w-6xl px-4 py-10"><div className="rounded-3xl bg-[#edf3ef] p-7 md:p-10"><h2 className="text-2xl font-black">كيف يعمل وِصال؟</h2><div className="mt-6 grid gap-5 md:grid-cols-3"><div><b>١. المورد ينضم</b><p className="mt-2 text-sm leading-7 text-[#64736c]">يسجل المورد بياناته ويعرض منتجاته بعد اعتماد حسابه.</p></div><div><b>٢. العميل يطلب</b><p className="mt-2 text-sm leading-7 text-[#64736c]">يتصفح العميل المنتجات ويطلب من خلال المنصة عند تفعيل الطلبات والدفع.</p></div><div><b>٣. وِصال ينظم العملية</b><p className="mt-2 text-sm leading-7 text-[#64736c]">تدار الطلبات والعمولات وفق سياسات واضحة وآمنة.</p></div></div></div></section>
