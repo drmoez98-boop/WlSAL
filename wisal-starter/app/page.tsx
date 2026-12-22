@@ -4,7 +4,12 @@ import { useEffect, useState } from "react";
 import SupplierRegistration from "../components/SupplierRegistration";
 import { supabase } from "../lib/supabase";
 
-const categories = ["الإلكترونيات", "الأزياء", "المنزل والمطبخ", "الجمال والعناية", "الأطفال", "الرياضة", "الكتب", "المستلزمات المكتبية"];
+type Category = { id: string; name: string };
+
+const categoryIcons: Record<string, string> = {
+  "الإلكترونيات": "📱", "الأزياء": "👕", "المنزل والمطبخ": "🏠", "الجمال والعناية": "✨",
+  "الأطفال": "🧸", "الرياضة": "⚽", "الكتب": "📚", "المستلزمات المكتبية": "🖊️",
+};
 
 type Product = {
   id: string;
@@ -14,10 +19,14 @@ type Product = {
   stock: number | null;
   image_url: string | null;
   created_at: string | null;
+  category_id: string | null;
 };
 
 export default function HomePage() {
   const [products, setProducts] = useState<Product[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [selectedCategory, setSelectedCategory] = useState<string>("all");
+  const [categoriesError, setCategoriesError] = useState("");
   const [productsLoading, setProductsLoading] = useState(true);
   const [productsError, setProductsError] = useState("");
 
@@ -33,18 +42,26 @@ export default function HomePage() {
         return;
       }
 
-      const { data, error } = await supabase
-        .from("products")
-        .select("id,name,description,price,stock,image_url,created_at")
-        .eq("is_active", true)
-        .order("created_at", { ascending: false });
+      const [productResult, categoryResult] = await Promise.all([
+        supabase
+          .from("products")
+          .select("id,name,description,price,stock,image_url,created_at,category_id")
+          .eq("is_active", true)
+          .order("created_at", { ascending: false }),
+        supabase.from("categories").select("id,name").eq("is_active", true).order("name"),
+      ]);
 
       if (cancelled) return;
 
-      if (error) {
+      if (productResult.error) {
         setProductsError("تعذر تحميل المنتجات حاليًا. يرجى المحاولة لاحقًا.");
       } else {
-        setProducts((data ?? []) as Product[]);
+        setProducts((productResult.data ?? []) as Product[]);
+      }
+      if (categoryResult.error) {
+        setCategoriesError("تعذر تحميل التصنيفات من قاعدة البيانات حاليًا.");
+      } else {
+        setCategories((categoryResult.data ?? []) as Category[]);
       }
       setProductsLoading(false);
     }
@@ -92,12 +109,16 @@ export default function HomePage() {
 
       <section id="categories" className="mx-auto max-w-6xl px-4 py-10">
         <div className="mb-5"><p className="text-sm font-bold text-wisal-green">تصفح بسهولة</p><h2 className="mt-1 text-2xl font-black">تصنيفات متنوعة</h2></div>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">{categories.map((category, index) => <div key={category} className="rounded-2xl border border-[#e9e5dc] bg-white p-4 font-bold"><span className="mb-3 block text-2xl">{["📱","👕","🏠","✨","🧸","⚽","📚","🖊️"][index]}</span>{category}</div>)}</div>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">{categories.map((category) => <button type="button" key={category.id} onClick={() => { setSelectedCategory(category.id); document.getElementById("products")?.scrollIntoView({ behavior: "smooth" }); }} aria-pressed={selectedCategory === category.id} className={`rounded-2xl border p-4 text-right font-bold transition ${selectedCategory === category.id ? "border-wisal-green bg-[#edf4f0]" : "border-[#e9e5dc] bg-white"}`}><span className="mb-3 block text-2xl">{categoryIcons[category.name] ?? "🛍️"}</span>{category.name}</button>)}</div>{categoriesError && <p className="mt-3 text-sm text-[#8a641c]">{categoriesError}</p>}{!categoriesError && categories.length === 0 && <p className="mt-3 text-sm text-[#71817a]">لا توجد تصنيفات مفعّلة حاليًا.</p>}
       </section>
 
       <section id="products" className="mx-auto max-w-6xl px-4 py-10">
         <p className="text-sm font-bold text-wisal-green">واجهة المتجر</p>
         <h2 className="mt-1 text-2xl font-black">منتجات وِصال</h2>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <button type="button" onClick={() => setSelectedCategory("all")} aria-pressed={selectedCategory === "all"} className={`rounded-full px-4 py-2 text-sm font-bold ${selectedCategory === "all" ? "bg-wisal-green text-white" : "border border-[#dce4de] bg-white text-wisal-ink"}`}>الكل</button>
+          {categories.map((category) => <button type="button" key={category.id} onClick={() => setSelectedCategory(category.id)} aria-pressed={selectedCategory === category.id} className={`rounded-full px-4 py-2 text-sm font-bold ${selectedCategory === category.id ? "bg-wisal-green text-white" : "border border-[#dce4de] bg-white text-wisal-ink"}`}>{category.name}</button>)}
+        </div>
         {productsLoading ? (
           <p className="mt-5 rounded-2xl bg-[#f7f8f5] p-6 text-sm text-[#71817a]">جارٍ تحميل المنتجات المنشورة...</p>
         ) : productsError ? (
@@ -106,7 +127,7 @@ export default function HomePage() {
           <p className="mt-5 rounded-2xl bg-[#f7f8f5] p-6 text-sm text-[#71817a]">لا توجد منتجات منشورة حاليًا. ستظهر المنتجات هنا بعد اعتماد نشرها من إدارة وِصال.</p>
         ) : (
           <div className="mt-5 grid gap-4 sm:grid-cols-2 md:grid-cols-3">
-            {products.map((product) => (
+            {products.filter((product) => selectedCategory === "all" || product.category_id === selectedCategory).map((product) => (
               <article key={product.id} className="overflow-hidden rounded-2xl border border-[#e9e5dc] bg-white">
                 <div className="flex h-48 items-center justify-center overflow-hidden bg-[#f1f0eb] text-5xl">
                   {product.image_url ? <img src={product.image_url} alt={product.name} className="h-full w-full object-cover" /> : "📦"}
@@ -124,6 +145,7 @@ export default function HomePage() {
             ))}
           </div>
         )}
+        {!productsLoading && !productsError && products.length > 0 && products.filter((product) => selectedCategory === "all" || product.category_id === selectedCategory).length === 0 && <p className="mt-5 rounded-2xl bg-[#f7f8f5] p-6 text-sm text-[#71817a]">لا توجد منتجات منشورة في هذا التصنيف حاليًا.</p>}
       </section>
 
       <section id="how" className="mx-auto max-w-6xl px-4 py-10"><div className="rounded-3xl bg-[#edf3ef] p-7 md:p-10"><h2 className="text-2xl font-black">كيف يعمل وِصال؟</h2><div className="mt-6 grid gap-5 md:grid-cols-3"><div><b>١. المورد ينضم</b><p className="mt-2 text-sm leading-7 text-[#64736c]">يسجل المورد بياناته ويعرض منتجاته بعد اعتماد حسابه.</p></div><div><b>٢. العميل يطلب</b><p className="mt-2 text-sm leading-7 text-[#64736c]">يتصفح العميل المنتجات ويطلب من خلال المنصة عند تفعيل الطلبات والدفع.</p></div><div><b>٣. وِصال ينظم العملية</b><p className="mt-2 text-sm leading-7 text-[#64736c]">تدار الطلبات والعمولات وفق سياسات واضحة وآمنة.</p></div></div></div></section>
