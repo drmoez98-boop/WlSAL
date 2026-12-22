@@ -27,6 +27,7 @@ export default function AdminDashboard() {
   const [email, setEmail] = useState("wisalmarketplace@gmail.com");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [recoveryMode, setRecoveryMode] = useState(false);
   const [admin, setAdmin] = useState(false);
   const [suppliers, setSuppliers] = useState<Supplier[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
@@ -85,8 +86,66 @@ export default function AdminDashboard() {
   }, [verifySession]);
 
   useEffect(() => {
+    if (!supabase) return;
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "PASSWORD_RECOVERY") {
+        setAdmin(false);
+        setPassword("");
+        setShowPassword(false);
+        setMessage("اكتب كلمة المرور الجديدة لحساب المدير.");
+        setRecoveryMode(true);
+      }
+    });
+    return () => subscription.unsubscribe();
+  }, []);
+
+  useEffect(() => {
     if (admin) void loadData();
   }, [admin, loadData]);
+
+  async function handleRecovery(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setMessage("");
+    if (!supabase) {
+      setMessage("إعدادات الاتصال بقاعدة البيانات غير مكتملة.");
+      return;
+    }
+    if (password.length < 6) {
+      setMessage("كلمة المرور الجديدة يجب ألا تقل عن 6 أحرف.");
+      return;
+    }
+    setBusyId("recovery");
+    const { error } = await supabase.auth.updateUser({ password });
+    setBusyId("");
+    if (error) {
+      setMessage("تعذر تحديث كلمة المرور: " + error.message);
+      return;
+    }
+    setRecoveryMode(false);
+    setPassword("");
+    setShowPassword(false);
+    setMessage("تم تحديث كلمة المرور بنجاح. يمكنك الآن تسجيل الدخول.");
+  }
+
+  async function requestPasswordReset() {
+    setMessage("");
+    if (!email.trim()) {
+      setMessage("اكتب بريد المدير الإلكتروني أولًا.");
+      return;
+    }
+    if (!supabase) {
+      setMessage("إعدادات الاتصال بقاعدة البيانات غير مكتملة.");
+      return;
+    }
+    setBusyId("reset");
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+      redirectTo: "https://wisal-marketplace.vercel.app/admin",
+    });
+    setBusyId("");
+    setMessage(error
+      ? "تعذر إرسال رابط الاستعادة: " + error.message
+      : "إذا كان البريد مسجلًا، فستصلك رسالة لاستعادة كلمة المرور. افحص الوارد والرسائل غير المرغوب فيها.");
+  }
 
   async function handleLogin(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -179,11 +238,12 @@ export default function AdminDashboard() {
           <p className="mt-6 text-sm font-bold text-[#28745d]">WISAL ADMIN</p>
           <h1 className="mt-2 text-2xl font-black">دخول إدارة وِصال</h1>
           <p className="mt-2 text-sm leading-7 text-[#71817a]">هذه الصفحة مخصصة لحساب المدير المعتمد فقط.</p>
-          <form onSubmit={handleLogin} className="mt-6 space-y-3">
+          <form onSubmit={recoveryMode ? handleRecovery : handleLogin} className="mt-6 space-y-3">
             <label className="block text-sm font-bold">البريد الإلكتروني
-              <input type="email" required value={email} onChange={(event) => setEmail(event.target.value)} className="mt-1 w-full rounded-xl border border-[#dce4de] px-3 py-3 font-normal" />
+              <input type="email" required value={email} onChange={(event) => setEmail(event.target.value)} disabled={recoveryMode} className="mt-1 w-full rounded-xl border border-[#dce4de] px-3 py-3 font-normal disabled:bg-[#f5f4ef]" />
             </label>
-            <label className="block text-sm font-bold">كلمة المرور
+            {recoveryMode && <p className="text-sm leading-6 text-[#71817a]">أدخل كلمة المرور الجديدة لحساب المدير.</p>}
+            <label className="block text-sm font-bold">{recoveryMode ? "كلمة المرور الجديدة" : "كلمة المرور"}
               <div className="mt-1 flex gap-2">
                 <input type={showPassword ? "text" : "password"} required minLength={6} value={password} onChange={(event) => setPassword(event.target.value)} className="min-w-0 flex-1 rounded-xl border border-[#dce4de] px-3 py-3 font-normal" />
                 <button type="button" onClick={() => setShowPassword((current) => !current)} className="shrink-0 rounded-xl border border-[#dce4de] px-3 py-2 text-sm font-bold text-[#28745d]" aria-label={showPassword ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}>
@@ -191,7 +251,9 @@ export default function AdminDashboard() {
                 </button>
               </div>
             </label>
-            <button disabled={busyId === "login"} className="w-full rounded-xl bg-[#28745d] px-4 py-3 font-bold text-white disabled:opacity-60">{busyId === "login" ? "جارٍ الدخول..." : "تسجيل الدخول"}</button>
+            <button disabled={busyId === "login" || busyId === "recovery"} className="w-full rounded-xl bg-[#28745d] px-4 py-3 font-bold text-white disabled:opacity-60">{busyId === "login" ? "جارٍ الدخول..." : busyId === "recovery" ? "جارٍ حفظ كلمة المرور..." : recoveryMode ? "حفظ كلمة المرور الجديدة" : "تسجيل الدخول"}</button>
+            {!recoveryMode && <button type="button" disabled={busyId === "reset"} onClick={() => void requestPasswordReset()} className="w-full py-2 text-sm font-bold text-[#28745d] underline">{busyId === "reset" ? "جارٍ إرسال الرابط..." : "نسيت كلمة المرور؟"}</button>}
+            {recoveryMode && <button type="button" onClick={() => { setRecoveryMode(false); setPassword(""); setMessage(""); }} className="w-full py-2 text-sm font-bold text-[#28745d] underline">العودة إلى تسجيل الدخول</button>}
           </form>
           {message && <p role="status" className="mt-4 rounded-xl bg-[#fff3d9] p-3 text-sm leading-6">{message}</p>}
         </div>
