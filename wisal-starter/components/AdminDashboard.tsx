@@ -26,6 +26,7 @@ type Category = { id: string; name: string; commission_rate: number | null };
 export default function AdminDashboard() {
   const [email, setEmail] = useState("wisalmarketplace@gmail.com");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [admin, setAdmin] = useState(false);
   const [suppliers, setSuppliers] = useState<Supplier[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
@@ -183,7 +184,12 @@ export default function AdminDashboard() {
               <input type="email" required value={email} onChange={(event) => setEmail(event.target.value)} className="mt-1 w-full rounded-xl border border-[#dce4de] px-3 py-3 font-normal" />
             </label>
             <label className="block text-sm font-bold">كلمة المرور
-              <input type="password" required minLength={6} value={password} onChange={(event) => setPassword(event.target.value)} className="mt-1 w-full rounded-xl border border-[#dce4de] px-3 py-3 font-normal" />
+              <div className="mt-1 flex gap-2">
+                <input type={showPassword ? "text" : "password"} required minLength={6} value={password} onChange={(event) => setPassword(event.target.value)} className="min-w-0 flex-1 rounded-xl border border-[#dce4de] px-3 py-3 font-normal" />
+                <button type="button" onClick={() => setShowPassword((current) => !current)} className="shrink-0 rounded-xl border border-[#dce4de] px-3 py-2 text-sm font-bold text-[#28745d]" aria-label={showPassword ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}>
+                  {showPassword ? "إخفاء" : "إظهار"}
+                </button>
+              </div>
             </label>
             <button disabled={busyId === "login"} className="w-full rounded-xl bg-[#28745d] px-4 py-3 font-bold text-white disabled:opacity-60">{busyId === "login" ? "جارٍ الدخول..." : "تسجيل الدخول"}</button>
           </form>
