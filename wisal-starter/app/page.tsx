@@ -118,8 +118,8 @@ export default function HomePage() {
           <div className="rounded-3xl bg-white p-6 shadow-sm">
             <div className="flex items-center justify-between"><span className="text-sm font-bold text-[#71817a]">WISAL marketplace</span><span className="rounded-full bg-[#f7f0df] px-3 py-1 text-xs font-bold text-[#9a742d]">متجر وِصال</span></div>
             <div className="mt-8 grid grid-cols-2 gap-3">
-              <div className="rounded-2xl bg-[#f5f1e8] p-5"><div className="text-3xl">🛍️</div><p className="mt-3 font-bold">تسوق متنوع</p><p className="mt-1 text-xs text-[#77837d]">منتجات من موردين</p></div>
-              <div className="rounded-2xl bg-[#edf4f0] p-5"><div className="text-3xl">🤝</div><p className="mt-3 font-bold">موردون</p><p className="mt-1 text-xs text-[#77837d]">فرص للتجار وأصحاب الأعمال</p></div>
+              <a href="#products" className="rounded-2xl bg-[#f5f1e8] p-5 transition hover:-translate-y-1 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-wisal-green"><div className="text-3xl">🛍️</div><p className="mt-3 font-bold">تسوق متنوع</p><p className="mt-1 text-xs text-[#77837d]">منتجات من موردين</p><span className="mt-3 block text-xs font-bold text-wisal-green">استكشف المنتجات ←</span></a>
+              <a href="/supplier" className="rounded-2xl bg-[#edf4f0] p-5 transition hover:-translate-y-1 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-wisal-green"><div className="text-3xl">🤝</div><p className="mt-3 font-bold">موردون</p><p className="mt-1 text-xs text-[#77837d]">فرص للتجار وأصحاب الأعمال</p><span className="mt-3 block text-xs font-bold text-wisal-green">انضم كمورد ←</span></a>
               <div className="col-span-2 rounded-2xl bg-wisal-ink p-5 text-white"><p className="text-sm text-[#c8d9d2]">رؤية وِصال</p><p className="mt-2 text-2xl font-black">سوق واحد… فرص أكثر.</p></div>
             </div>
           </div>
