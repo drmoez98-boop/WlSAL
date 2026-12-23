@@ -101,6 +101,7 @@ export default function SupplierDashboard({
       price: parsedPrice,
       stock: parsedStock,
       image_url: imageUrl.trim() || null,
+      is_active: false,
     });
     setSaving(false);
     if (error) {
