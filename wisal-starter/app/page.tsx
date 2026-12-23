@@ -95,9 +95,9 @@ export default function HomePage() {
   return (
     <main className="min-h-screen">
       <header className="border-b border-[#e7e3da] bg-white">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4">
           <a href="/" className="text-2xl font-black text-wisal-ink">وِصال<span className="text-wisal-gold">.</span></a>
-          <nav className="hidden gap-6 text-sm font-semibold text-[#52645f] md:flex">
+          <nav className="order-3 flex w-full flex-wrap gap-x-5 gap-y-2 text-xs font-semibold text-[#52645f] md:order-none md:w-auto md:gap-6 md:text-sm">
             <a href="#categories">التصنيفات</a><a href="#how">كيف يعمل وِصال؟</a><a href="#suppliers">للموردين</a>
           </nav>
           <a href="#suppliers" className="rounded-xl bg-wisal-green px-4 py-2 text-sm font-bold text-white">انضم كمورد</a>
