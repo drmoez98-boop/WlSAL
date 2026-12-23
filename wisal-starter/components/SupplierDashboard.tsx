@@ -80,6 +80,10 @@ export default function SupplierDashboard({
     }
     const parsedPrice = Number(price);
     const parsedStock = Number(stock);
+    if (!categoryId || !categories.some((category) => category.id === categoryId)) {
+      setMessage("يرجى اختيار تصنيف صحيح للمنتج.");
+      return;
+    }
     if (!name.trim() || !Number.isFinite(parsedPrice) || parsedPrice <= 0) {
       setMessage("أدخل اسم المنتج وسعرًا صحيحًا أكبر من صفر.");
       return;
@@ -91,7 +95,7 @@ export default function SupplierDashboard({
     setSaving(true);
     const { error } = await supabase.from("products").insert({
       supplier_id: supplier.id,
-      category_id: categoryId || null,
+      category_id: categoryId,
       name: name.trim(),
       description: description.trim() || null,
       price: parsedPrice,
@@ -146,8 +150,8 @@ export default function SupplierDashboard({
               <input required type="number" min="0.01" step="0.01" value={price} onChange={(e) => setPrice(e.target.value)} className="mt-1 w-full rounded-xl border border-[#dce4de] px-3 py-3 font-normal outline-none focus:border-[#28745d]" placeholder="0.00" />
             </label>
             <label className="text-sm font-bold">التصنيف
-              <select value={categoryId} onChange={(e) => setCategoryId(e.target.value)} className="mt-1 w-full rounded-xl border border-[#dce4de] bg-white px-3 py-3 font-normal">
-                <option value="">اختر التصنيف (اختياري)</option>
+              <select required value={categoryId} onChange={(e) => setCategoryId(e.target.value)} className="mt-1 w-full rounded-xl border border-[#dce4de] bg-white px-3 py-3 font-normal">
+                <option value="" disabled>اختر التصنيف</option>
                 {categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
               </select>
             </label>
