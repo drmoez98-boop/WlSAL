@@ -1,39 +1,41 @@
-# WISAL — starter website
+# WISAL — storefront and commerce platform
 
-This is a fresh, responsive Next.js starter for the WISAL Arabic marketplace.
+WISAL is the merchant of record in the agreed operating model: customers buy from WISAL; suppliers sell/fulfil to WISAL and ship directly to the customer's address. Supplier identity and sourcing costs are internal.
 
-## Important status
-- This is a **starter interface**, not a production marketplace.
-- It does not process orders, payments, supplier approvals, or commissions.
-- Product/category cards are placeholders until the exact existing Supabase column names and access policies are reviewed.
-- No database tables or policies are created or changed by this project.
+## Current implementation status
+- Existing responsive storefront and Next.js administration/supplier screens are a foundation only.
+- Real checkout, payment capture, supplier purchasing, shipment tracking and refunds are not yet production-ready.
+- The reseller-model database migration is a reviewed draft; committing it does not apply it to Supabase.
+- Do not enable real payments or promise live order fulfilment until the full order lifecycle, permissions and refund path have been tested.
 
-## Requirements
-- Node.js 18.17 or newer
-- npm
+## Applications
+- Web storefront and admin: wisal-starter/ (Next.js).
+- Mobile customer app: planned under mobile/, using React Native + Expo for Android and iOS.
+- Web and mobile will use the same Supabase project and shared commerce rules. Never place a Supabase service-role key in either client.
 
-## Run locally
+## Business rules
+1. WISAL selects products and sets the retail selling price.
+2. Supplier cost, supplier identity, supplier SKU and sourcing notes are private admin data.
+3. Customer pays WISAL. No supplier purchase order is sent before payment is confirmed.
+4. After payment, WISAL checks availability and creates the supplier purchase order.
+5. Supplier ships directly to the customer; WISAL owns customer communication and after-sales support.
+6. If the supplier cannot fulfil, WISAL initiates a full customer refund.
+7. Profit reporting must account for supplier cost, shipping, tax, payment fees, refunds and other costs.
+8. There is no marketplace commission model in this operating model.
+
+## Development sequence
+1. Verify live Supabase schema, RLS and column-level data exposure.
+2. Finalize the additive reseller schema and secure server-side order/payment operations.
+3. Replace the old commission/supplier marketplace administration with WISAL-owned product sourcing, pricing and order operations.
+4. Build customer checkout, payment confirmation, supplier purchase orders, shipment updates and refunds.
+5. Build the Expo app against the same secure backend.
+6. Test end-to-end on staging, then configure payment and publish the web, Google Play and Apple App Store releases.
+
+## Web development
 ```bash
+cd wisal-starter
 npm install
 cp .env.example .env.local
 npm run dev
 ```
-Then open http://localhost:3000.
-
-## Supabase environment
-Add the existing project's URL and the **anon/public key** to `.env.local`:
-```env
-NEXT_PUBLIC_SUPABASE_URL=https://YOUR_PROJECT.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=YOUR_ANON_KEY
-```
-Do not use the `service_role` key in browser code.
-
-## Next implementation sequence
-1. Confirm the existing `products` and `categories` column names.
-2. Connect the storefront to approved/active products using safe public read policies.
-3. Build authentication and supplier onboarding.
-4. Add secure order creation and supplier/customer access policies.
-5. Add server-side commission calculation and admin-only commission settings.
-6. Add payment provider integration only after order and refund rules are defined.
-
-The agreed initial commission direction is 10% of product value only, excluding shipping and taxes; category-specific rates and temporary supplier discounts should be managed by administrators. This is a business rule to implement later, not an active payment calculation in this starter.
+Use only the Supabase project URL and anon/public key in client configuration. Keep privileged operations server-side.
