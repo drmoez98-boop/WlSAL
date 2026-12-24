@@ -13,13 +13,17 @@ ALTER TABLE public.products
   ADD COLUMN IF NOT EXISTS estimated_delivery_days integer,
   ADD COLUMN IF NOT EXISTS availability_checked_at timestamptz;
 
-ALTER TABLE public.products
-  ADD CONSTRAINT products_supplier_cost_nonnegative
-    CHECK (supplier_cost IS NULL OR supplier_cost >= 0) NOT VALID,
-  ADD CONSTRAINT products_estimated_shipping_nonnegative
-    CHECK (estimated_shipping_cost IS NULL OR estimated_shipping_cost >= 0) NOT VALID,
-  ADD CONSTRAINT products_estimated_delivery_days_nonnegative
-    CHECK (estimated_delivery_days IS NULL OR estimated_delivery_days >= 0) NOT VALID;
+DO $ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'products_supplier_cost_nonnegative' AND conrelid = 'public.products'::regclass) THEN
+    ALTER TABLE public.products ADD CONSTRAINT products_supplier_cost_nonnegative CHECK (supplier_cost IS NULL OR supplier_cost >= 0) NOT VALID;
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'products_estimated_shipping_nonnegative' AND conrelid = 'public.products'::regclass) THEN
+    ALTER TABLE public.products ADD CONSTRAINT products_estimated_shipping_nonnegative CHECK (estimated_shipping_cost IS NULL OR estimated_shipping_cost >= 0) NOT VALID;
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'products_estimated_delivery_days_nonnegative' AND conrelid = 'public.products'::regclass) THEN
+    ALTER TABLE public.products ADD CONSTRAINT products_estimated_delivery_days_nonnegative CHECK (estimated_delivery_days IS NULL OR estimated_delivery_days >= 0) NOT VALID;
+  END IF;
+END $;
 
 -- Snapshot the commercial terms used when the customer places an order.
 ALTER TABLE public.orders
@@ -34,22 +38,28 @@ ALTER TABLE public.orders
   ADD COLUMN IF NOT EXISTS paid_at timestamptz,
   ADD COLUMN IF NOT EXISTS refunded_at timestamptz;
 
-ALTER TABLE public.orders
-  ADD CONSTRAINT orders_payment_status_allowed
-    CHECK (payment_status IN ('unpaid','pending','paid','failed','partially_refunded','refunded')) NOT VALID,
-  ADD CONSTRAINT orders_fulfillment_status_allowed
-    CHECK (fulfillment_status IN ('awaiting_payment','paid','checking_availability','supplier_order_placed','shipped','delivered','cancelled','refund_pending','refunded')) NOT VALID;
+DO $ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'orders_payment_status_allowed' AND conrelid = 'public.orders'::regclass) THEN
+    ALTER TABLE public.orders ADD CONSTRAINT orders_payment_status_allowed CHECK (payment_status IN ('unpaid','pending','paid','failed','partially_refunded','refunded')) NOT VALID;
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'orders_fulfillment_status_allowed' AND conrelid = 'public.orders'::regclass) THEN
+    ALTER TABLE public.orders ADD CONSTRAINT orders_fulfillment_status_allowed CHECK (fulfillment_status IN ('awaiting_payment','paid','checking_availability','supplier_order_placed','shipped','delivered','cancelled','refund_pending','refunded')) NOT VALID;
+  END IF;
+END $;
 
 ALTER TABLE public.order_items
   ADD COLUMN IF NOT EXISTS supplier_id_at_order uuid REFERENCES public.suppliers(id),
   ADD COLUMN IF NOT EXISTS supplier_cost_at_order numeric(12,2),
   ADD COLUMN IF NOT EXISTS selling_price_at_order numeric(12,2);
 
-ALTER TABLE public.order_items
-  ADD CONSTRAINT order_items_supplier_cost_nonnegative
-    CHECK (supplier_cost_at_order IS NULL OR supplier_cost_at_order >= 0) NOT VALID,
-  ADD CONSTRAINT order_items_selling_price_nonnegative
-    CHECK (selling_price_at_order IS NULL OR selling_price_at_order >= 0) NOT VALID;
+DO $ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'order_items_supplier_cost_nonnegative' AND conrelid = 'public.order_items'::regclass) THEN
+    ALTER TABLE public.order_items ADD CONSTRAINT order_items_supplier_cost_nonnegative CHECK (supplier_cost_at_order IS NULL OR supplier_cost_at_order >= 0) NOT VALID;
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'order_items_selling_price_nonnegative' AND conrelid = 'public.order_items'::regclass) THEN
+    ALTER TABLE public.order_items ADD CONSTRAINT order_items_selling_price_nonnegative CHECK (selling_price_at_order IS NULL OR selling_price_at_order >= 0) NOT VALID;
+  END IF;
+END $;
 
 -- One internal purchase order per supplier per customer order.
 CREATE TABLE IF NOT EXISTS public.supplier_purchase_orders (
