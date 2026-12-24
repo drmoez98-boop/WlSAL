@@ -2,6 +2,7 @@
 
 import { FormEvent, useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
+import SupplierDashboard from "./SupplierDashboard";
 
 type SupplierRecord = { id: string; status: string; store_name: string };
 
@@ -15,6 +16,28 @@ export default function SupplierRegistration() {
   const [description, setDescription] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const [supplier, setSupplier] = useState<SupplierRecord | null>(null);
+
+  useEffect(() => {
+    if (!supabase) return;
+    const client = supabase;
+    let active = true;
+    client.auth.getSession().then(async ({ data, error }) => {
+      if (!active || error || !data.session?.user) return;
+      const { data: existing, error: readError } = await client
+        .from("suppliers")
+        .select("id,status,store_name")
+        .eq("user_id", data.session.user.id)
+        .maybeSingle();
+      if (!active) return;
+      if (readError) {
+        setMessage("تعذر تحميل بيانات المتجر: " + readError.message);
+      } else if (existing) {
+        setSupplier(existing as SupplierRecord);
+      }
+    });
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     if (!supabase) return;
@@ -87,14 +110,16 @@ export default function SupplierRegistration() {
           setMessage("تم إنشاء طلب الحساب. افتح بريدك الإلكتروني وأكّد عنوانك، ثم ارجع إلى هنا واختر «لدي حساب» لتسجيل الدخول وإكمال طلب المورد.");
           return;
         }
-        const supplier = await loadOrCreateSupplier(data.user.id);
-        setMessage(`تم استلام طلب متجر «${supplier.store_name}». حالة الطلب: قيد المراجعة. لن تتمكن من نشر المنتجات قبل اعتماد الإدارة.`);
+        const supplierRecord = await loadOrCreateSupplier(data.user.id);
+        setSupplier(supplierRecord);
+        setMessage(`تم استلام طلب متجر «${supplierRecord.store_name}». حالة الطلب: قيد المراجعة. لن تتمكن من نشر المنتجات قبل اعتماد الإدارة.`);
       } else {
         const { data, error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
         if (error) throw error;
         if (!data.user) throw new Error("تعذر التحقق من الحساب.");
-        const supplier = await loadOrCreateSupplier(data.user.id);
-        setMessage(`مرحبًا بعودتك. متجر «${supplier.store_name}» — حالة الطلب: ${supplier.status === "approved" ? "معتمد" : supplier.status === "rejected" ? "غير معتمد" : "قيد المراجعة"}.`);
+        const supplierRecord = await loadOrCreateSupplier(data.user.id);
+        setSupplier(supplierRecord);
+        setMessage(`مرحبًا بعودتك. متجر «${supplierRecord.store_name}» — حالة الطلب: ${supplierRecord.status === "approved" ? "معتمد" : supplierRecord.status === "rejected" ? "غير معتمد" : "قيد المراجعة"}.`);
       }
     } catch (error) {
       const detail = error instanceof Error ? error.message : "حدث خطأ غير متوقع.";
@@ -112,7 +137,14 @@ export default function SupplierRegistration() {
         <p className="mt-2 text-sm leading-7 text-[#d1dfd9]">أنشئ حسابًا لمتجرك وأرسل بياناتك للمراجعة. اعتماد الإدارة مطلوب قبل إضافة المنتجات أو نشرها.</p>
         <p className="mt-3 text-xs leading-6 text-[#d1dfd9]">نحافظ على حالة طلبك تحت إدارة وِصال، ولا يمكن تعديلها من حساب المورد.</p>
       </div>
-      <form onSubmit={handleSubmit} className="rounded-2xl bg-white p-5 text-[#183b36] shadow-sm">
+      {supplier ? <SupplierDashboard supplier={supplier} onSignOut={async () => {
+        if (!supabase) return;
+        const { error } = await supabase.auth.signOut();
+        if (error) { setMessage("تعذر تسجيل الخروج: " + error.message); return; }
+        setSupplier(null);
+        setMode("login");
+        setMessage("تم تسجيل الخروج بنجاح.");
+      }} /> : <form onSubmit={handleSubmit} className="rounded-2xl bg-white p-5 text-[#183b36] shadow-sm">
         <div className="mb-4 flex gap-2 rounded-xl bg-[#f3f5f2] p-1 text-sm font-bold">
           <button type="button" onClick={() => { setMode("signup"); setMessage(""); }} className={`flex-1 rounded-lg px-3 py-2 ${mode === "signup" ? "bg-white shadow-sm" : "text-[#71817a]"}`}>تسجيل مورد جديد</button>
           <button type="button" onClick={() => { setMode("login"); setMessage(""); }} className={`flex-1 rounded-lg px-3 py-2 ${mode === "login" ? "bg-white shadow-sm" : "text-[#71817a]"}`}>لدي حساب</button>
@@ -153,7 +185,7 @@ export default function SupplierRegistration() {
         {mode === "recovery" && <button type="button" onClick={() => { setMode("login"); setPassword(""); setMessage(""); }} className="mt-3 text-sm font-bold text-[#28745d] underline">العودة إلى تسجيل الدخول</button>}
         {message && <p role="status" className="mt-4 rounded-xl bg-[#edf4f0] p-3 text-sm leading-7">{message}</p>}
         <p className="mt-3 text-xs leading-6 text-[#7b8982]">لا توجد مدفوعات أو عمليات شراء مفعّلة في هذه المرحلة.</p>
-      </form>
+      </form>}
     </div>
   );
 }
