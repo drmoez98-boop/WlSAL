@@ -1,14 +1,29 @@
 -- WISAL admin dashboard setup
--- Run this once in Supabase SQL Editor after confirming the intended admin email.
+-- Run after the private supplier-pricing migration.
+-- Promotes only the confirmed WISAL administration account and grants
+-- the minimum RLS policies required to review supplier applications.
+DO $$
+DECLARE
+  admin_user_id uuid;
+BEGIN
+  SELECT id INTO admin_user_id
+  FROM auth.users
+  WHERE lower(email) = lower('wisalmarketplace@gmail.com')
+  LIMIT 1;
 
--- 1) Promote the existing WISAL admin account.
-UPDATE public.profiles AS p
-SET role = 'admin'
-FROM auth.users AS u
-WHERE p.id = u.id
-  AND lower(u.email) = lower('wisalmarketplace@gmail.com');
+  IF admin_user_id IS NULL THEN
+    RAISE EXCEPTION 'WISAL admin account was not found in Supabase Auth';
+  END IF;
 
--- 2) Admin-only read/update access for supplier applications.
+  UPDATE public.profiles
+  SET role = 'admin'
+  WHERE id = admin_user_id;
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'WISAL admin profile was not found; create/repair the profile before promotion';
+  END IF;
+END $$;
+
 DROP POLICY IF EXISTS "Admins can view all suppliers" ON public.suppliers;
 CREATE POLICY "Admins can view all suppliers"
 ON public.suppliers FOR SELECT TO authenticated
@@ -35,31 +50,6 @@ WITH CHECK (
   )
 );
 
--- 3) Admin-only access to review and publish products.
-DROP POLICY IF EXISTS "Admins can view all products" ON public.products;
-CREATE POLICY "Admins can view all products"
-ON public.products FOR SELECT TO authenticated
-USING (
-  EXISTS (
-    SELECT 1 FROM public.profiles
-    WHERE profiles.id = auth.uid() AND profiles.role = 'admin'
-  )
-);
-
-DROP POLICY IF EXISTS "Admins can update products" ON public.products;
-CREATE POLICY "Admins can update products"
-ON public.products FOR UPDATE TO authenticated
-USING (
-  EXISTS (
-    SELECT 1 FROM public.profiles
-    WHERE profiles.id = auth.uid() AND profiles.role = 'admin'
-  )
-)
-WITH CHECK (
-  EXISTS (
-    SELECT 1 FROM public.profiles
-    WHERE profiles.id = auth.uid() AND profiles.role = 'admin'
-  )
-);
-
--- Commission settings are intentionally omitted until WISAL defines a new revenue model.
+-- Product review is SELECT-only in the table. Price changes and publication
+-- must go through the admin-checked SECURITY DEFINER RPC functions.
+-- Do not grant direct UPDATE on products to authenticated users.
