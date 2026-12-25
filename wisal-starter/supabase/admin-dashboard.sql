@@ -9,10 +9,11 @@ BEGIN
   SELECT id INTO admin_user_id
   FROM auth.users
   WHERE lower(email) = lower('wisalmarketplace@gmail.com')
+    AND email_confirmed_at IS NOT NULL
   LIMIT 1;
 
   IF admin_user_id IS NULL THEN
-    RAISE EXCEPTION 'WISAL admin account was not found in Supabase Auth';
+    RAISE EXCEPTION 'Confirmed WISAL admin account was not found in Supabase Auth; verify the email before running this script';
   END IF;
 
   UPDATE public.profiles
