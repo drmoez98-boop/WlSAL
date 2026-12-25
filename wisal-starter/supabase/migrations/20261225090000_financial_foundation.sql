@@ -1,9 +1,9 @@
--- WISAL financial foundation (draft migration)
--- Review this file before running it in Supabase.
--- Additive/backward-compatible: existing order and commission rows are not recalculated.
--- No commission rate is selected or assumed. Legacy commission values remain unchanged.
--- Real payment/refund/payout writes must be performed by trusted server-side code,
--- never by browser clients using the anon key.
+-- WISAL financial foundation
+-- Safe, additive migration. Review before applying to the production Supabase project.
+-- Existing orders and commission rows are not recalculated or rewritten.
+-- No commission rate is selected or assumed. Legacy commission values remain as stored.
+-- Browser clients receive no write policies for financial records.
+-- Real payment/refund/payout writes require trusted server-side workflows and a licensed payment partner where applicable.
 
 begin;
 
@@ -19,33 +19,61 @@ alter table public.orders
   add column if not exists paid_at timestamptz,
   add column if not exists refunded_amount numeric(12,2);
 
-alter table public.orders
-  add constraint orders_financial_amounts_nonnegative
-  check (
-    (subtotal_amount is null or subtotal_amount >= 0) and
-    (shipping_amount is null or shipping_amount >= 0) and
-    (tax_amount is null or tax_amount >= 0) and
-    (refunded_amount is null or refunded_amount >= 0)
-  ),
-  add constraint orders_payment_status_valid
-  check (
-    payment_status is null or payment_status in
-    ('unpaid', 'pending', 'paid', 'failed', 'partially_refunded', 'refunded')
-  );
+do $$
+begin
+  if not exists (
+    select 1 from pg_constraint
+    where conrelid = 'public.orders'::regclass
+      and conname = 'orders_financial_amounts_nonnegative'
+  ) then
+    alter table public.orders
+      add constraint orders_financial_amounts_nonnegative
+      check (
+        (subtotal_amount is null or subtotal_amount >= 0) and
+        (shipping_amount is null or shipping_amount >= 0) and
+        (tax_amount is null or tax_amount >= 0) and
+        (refunded_amount is null or refunded_amount >= 0)
+      );
+  end if;
 
--- 2) Remove the legacy commission defaults. Existing rows are deliberately untouched.
+  if not exists (
+    select 1 from pg_constraint
+    where conrelid = 'public.orders'::regclass
+      and conname = 'orders_payment_status_valid'
+  ) then
+    alter table public.orders
+      add constraint orders_payment_status_valid
+      check (
+        payment_status is null or payment_status in
+        ('unpaid', 'pending', 'paid', 'failed', 'partially_refunded', 'refunded')
+      );
+  end if;
+end
+$$;
+
+-- 2) Remove legacy commission defaults without changing existing row values.
 alter table public.commissions
   alter column commission_rate drop default,
   alter column commission_rate drop not null,
   alter column commission_amount drop default,
   alter column commission_amount drop not null,
-  add column status text;
+  add column if not exists status text;
 
-alter table public.commissions
-  add constraint commissions_status_valid
-  check (status is null or status in ('pending', 'approved', 'payable', 'paid', 'reversed'));
+do $$
+begin
+  if not exists (
+    select 1 from pg_constraint
+    where conrelid = 'public.commissions'::regclass
+      and conname = 'commissions_status_valid'
+  ) then
+    alter table public.commissions
+      add constraint commissions_status_valid
+      check (status is null or status in ('pending', 'approved', 'payable', 'paid', 'reversed'));
+  end if;
+end
+$$;
 
--- 3) Record payment attempts/results. Client-side inserts/updates are not permitted.
+-- 3) Payment attempts/results. No browser-client write policies are created.
 create table if not exists public.payments (
   id uuid primary key default gen_random_uuid(),
   order_id uuid not null references public.orders(id) on delete restrict,
@@ -85,7 +113,7 @@ create table if not exists public.refunds (
 create index if not exists refunds_order_id_created_at_idx
   on public.refunds(order_id, created_at desc);
 
--- 5) Supplier settlement records. This records settlement status; it does not move funds.
+-- 5) Supplier settlement records only; this table does not move funds.
 create table if not exists public.supplier_payouts (
   id uuid primary key default gen_random_uuid(),
   supplier_id uuid not null references public.suppliers(id) on delete restrict,
@@ -105,7 +133,7 @@ create table if not exists public.supplier_payouts (
 create index if not exists supplier_payouts_supplier_created_at_idx
   on public.supplier_payouts(supplier_id, created_at desc);
 
--- 6) Append-only audit trail for trusted backend financial actions.
+-- 6) Audit trail for trusted backend financial actions.
 create table if not exists public.financial_audit_log (
   id uuid primary key default gen_random_uuid(),
   actor_user_id uuid references public.profiles(id) on delete set null,
@@ -121,7 +149,7 @@ create table if not exists public.financial_audit_log (
 create index if not exists financial_audit_log_created_at_idx
   on public.financial_audit_log(created_at desc);
 
--- 7) Enable RLS and grant read access only where a clear ownership rule exists.
+-- 7) Enable RLS. Existing unrelated policies are not dropped or modified.
 alter table public.orders enable row level security;
 alter table public.order_items enable row level security;
 alter table public.commissions enable row level security;
@@ -130,7 +158,7 @@ alter table public.refunds enable row level security;
 alter table public.supplier_payouts enable row level security;
 alter table public.financial_audit_log enable row level security;
 
--- Orders: customer sees their own orders; admins see all.
+-- Orders: customers see their own orders; admins see all orders.
 drop policy if exists "Customers can view own orders" on public.orders;
 create policy "Customers can view own orders"
 on public.orders for select to authenticated
@@ -146,7 +174,7 @@ using (
   )
 );
 
--- Order items: customer through their order; supplier through their supplier record; admins see all.
+-- Order items: customer through their order; supplier through their own supplier record; admins see all.
 drop policy if exists "Customers can view own order items" on public.order_items;
 create policy "Customers can view own order items"
 on public.order_items for select to authenticated
@@ -177,7 +205,7 @@ using (
   )
 );
 
--- Commission details are restricted to admins only.
+-- Commission details are admin-readable only.
 drop policy if exists "Admins can view all commissions" on public.commissions;
 create policy "Admins can view all commissions"
 on public.commissions for select to authenticated
@@ -188,7 +216,7 @@ using (
   )
 );
 
--- Financial records and audit trail are admin-readable only.
+-- Financial records and audit trail are admin-readable; suppliers see only their payout rows.
 drop policy if exists "Admins can view all payments" on public.payments;
 create policy "Admins can view all payments"
 on public.payments for select to authenticated
@@ -239,7 +267,7 @@ using (
   )
 );
 
--- Intentionally no client INSERT/UPDATE/DELETE policies on financial tables.
--- Secure server-side payment integration and admin workflows must be added separately.
+-- No client INSERT/UPDATE/DELETE policies on commissions or financial tables.
+-- Trusted server-side payment and admin workflows must be implemented separately.
 
 commit;
