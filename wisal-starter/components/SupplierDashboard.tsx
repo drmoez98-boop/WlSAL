@@ -99,6 +99,7 @@ export default function SupplierDashboard({
       name: name.trim(),
       description: description.trim() || null,
       supplier_supply_price: parsedPrice,
+      price: parsedPrice,
       stock: parsedStock,
       image_url: imageUrl.trim() || null,
       is_active: false,
