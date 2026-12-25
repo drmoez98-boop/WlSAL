@@ -196,6 +196,7 @@ export default function AdminDashboard() {
     setBusyId(product.id);
     const next = !product.is_active;
     if (next && !product.customer_price) {
+      setBusyId("");
       setMessage("أدخل تكاليف المنتج وهامش وِصال واحفظ سعر العرض أولًا.");
       return;
     }
