@@ -5,7 +5,22 @@ import { supabase } from "../lib/supabase";
 
 type Supplier = { id: string; status: string; store_name: string };
 type Category = { id: string; name: string };
-function categoryLabel(name: string, zh: boolean) {\n  if (!zh) return name;\n  const translations: Record<string, string> = {\n    "الإلكترونيات": "电子产品", "الكترونيات": "电子产品", "Electronics": "电子产品",\n    "الأزياء": "时尚服饰", "ازياء": "时尚服饰", "Fashion": "时尚服饰",\n    "المنزل والمطبخ": "家居与厨房", "Home & Kitchen": "家居与厨房",\n    "الجمال والعناية": "美容与护理", "Beauty & Care": "美容与护理",\n    "الأطفال": "儿童用品", "Children": "儿童用品",\n    "الرياضة": "运动户外", "Sports": "运动户外",\n    "الكتب": "图书", "Books": "图书",\n    "المستلزمات المكتبية": "办公用品", "Office Supplies": "办公用品",\n  };\n  return translations[name] ?? name;\n}\n\ntype Product = {
+function categoryLabel(name: string, zh: boolean) {
+  if (!zh) return name;
+  const translations: Record<string, string> = {
+    "الإلكترونيات": "电子产品", "الكترونيات": "电子产品", "Electronics": "电子产品",
+    "الأزياء": "时尚服饰", "ازياء": "时尚服饰", "Fashion": "时尚服饰",
+    "المنزل والمطبخ": "家居与厨房", "Home & Kitchen": "家居与厨房",
+    "الجمال والعناية": "美容与护理", "Beauty & Care": "美容与护理",
+    "الأطفال": "儿童用品", "Children": "儿童用品",
+    "الرياضة": "运动户外", "Sports": "运动户外",
+    "الكتب": "图书", "Books": "图书",
+    "المستلزمات المكتبية": "办公用品", "Office Supplies": "办公用品",
+  };
+  return translations[name] ?? name;
+}
+
+type Product = {
   id: string;
   name: string;
   description: string | null;
