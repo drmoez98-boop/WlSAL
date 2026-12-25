@@ -5,7 +5,7 @@ import { supabase } from "../lib/supabase";
 
 type Supplier = { id: string; status: string; store_name: string };
 type Category = { id: string; name: string };
-type Product = {
+function categoryLabel(name: string, zh: boolean) {\n  if (!zh) return name;\n  const translations: Record<string, string> = {\n    "الإلكترونيات": "电子产品", "الكترونيات": "电子产品", "Electronics": "电子产品",\n    "الأزياء": "时尚服饰", "ازياء": "时尚服饰", "Fashion": "时尚服饰",\n    "المنزل والمطبخ": "家居与厨房", "Home & Kitchen": "家居与厨房",\n    "الجمال والعناية": "美容与护理", "Beauty & Care": "美容与护理",\n    "الأطفال": "儿童用品", "Children": "儿童用品",\n    "الرياضة": "运动户外", "Sports": "运动户外",\n    "الكتب": "图书", "Books": "图书",\n    "المستلزمات المكتبية": "办公用品", "Office Supplies": "办公用品",\n  };\n  return translations[name] ?? name;\n}\n\ntype Product = {
   id: string;
   name: string;
   description: string | null;
@@ -157,7 +157,7 @@ export default function SupplierDashboard({
             <label className="text-sm font-bold">{zh ? "产品分类" : "التصنيف"}
               <select required value={categoryId} onChange={(e) => setCategoryId(e.target.value)} className="mt-1 w-full rounded-xl border border-[#dce4de] bg-white px-3 py-3 font-normal">
                 <option value="" disabled>{zh ? "选择分类" : "اختر التصنيف"}</option>
-                {categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
+                {categories.map((category) => <option key={category.id} value={category.id}>{categoryLabel(category.name, zh)}</option>)}
               </select>
             </label>
             <label className="text-sm font-bold">{zh ? "可供数量" : "الكمية المتاحة"}
@@ -188,7 +188,7 @@ export default function SupplierDashboard({
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-bold">{product.name}</p>
-                  <p className="mt-1 text-sm text-[#68766f]">{Number(product.supplier_supply_price).toFixed(2)} · المخزون: {product.stock ?? 0}</p>
+                  <p className="mt-1 text-sm text-[#68766f]">{Number(product.supplier_supply_price).toFixed(2)} · {zh ? "库存：" : "المخزون: "}{product.stock ?? 0}</p>
                   <span className={product.is_active ? "mt-2 inline-block rounded-full bg-[#e4f3e9] px-2 py-1 text-xs font-bold text-[#28745d]" : "mt-2 inline-block rounded-full bg-[#fff3d9] px-2 py-1 text-xs font-bold text-[#8a641c]"}>
                     {product.is_active ? (zh ? "已发布" : "منشور") : (zh ? "草稿" : "مسودة")}
                   </span>
