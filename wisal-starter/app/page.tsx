@@ -177,66 +177,64 @@ export default function HomePage() {
 
   return (
     <main dir={isArabic ? "rtl" : "ltr"} className="min-h-screen overflow-hidden bg-[#f5f1e8] text-[#173c36]">
-      <header className="sticky top-0 z-30 border-b border-[#d8d0bf] bg-[#fbf8f1]/95 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 md:px-8">
-          <a href="/" className="flex items-center gap-2" aria-label="WISAL home">
-            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#173f37] text-lg font-black text-[#e4c783] shadow-lg shadow-[#173f37]/20">W</span>
-            <span className="leading-tight"><span className="block text-xl font-black tracking-wide text-[#173c36]">WISAL<span className="text-[#c49b4a]">.</span></span><span className="block text-[10px] font-semibold tracking-[.22em] text-[#80918a]">GLOBAL MARKETPLACE</span></span>
+      <header className="relative z-30 border-b border-[#ded8cc] bg-[#faf8f3]">
+        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-4 px-5 py-4 md:px-10 lg:px-14">
+          <a href="/" className="group flex items-center gap-3" aria-label="WISAL home">
+            <span className="flex h-12 w-12 items-center justify-center rounded-full border border-[#c9ad73] bg-[#173d35] font-serif text-2xl text-[#e8d4a5] shadow-[0_8px_24px_rgba(23,61,53,.16)]">W</span>
+            <span className="leading-none"><span className="block font-serif text-[27px] tracking-[.12em] text-[#173d35]">WISAL<span className="text-[#b48d4d]">.</span></span><span className="mt-1.5 block text-[8px] font-semibold tracking-[.34em] text-[#7d8177]">THE WORLD, CONNECTED</span></span>
           </a>
-          <nav className="order-3 flex w-full items-center gap-5 overflow-x-auto whitespace-nowrap text-sm font-semibold text-[#52675f] md:order-none md:w-auto">
-            <a href="#products" className="transition hover:text-[#b48a3c]">{t.navShop}</a>
-            <a href="#how" className="transition hover:text-[#b48a3c]">{t.navHow}</a>
-            <a href="#suppliers" className="transition hover:text-[#b48a3c]">{t.navSuppliers}</a>
-            <a href="#about" className="transition hover:text-[#b48a3c]">{t.navAbout}</a>
+          <nav className="order-3 flex w-full items-center justify-center gap-7 overflow-x-auto whitespace-nowrap border-t border-[#e7e1d7] pt-3 text-[11px] font-semibold tracking-[.08em] text-[#555e55] md:order-none md:w-auto md:border-0 md:pt-0">
+            <a href="#products" className="transition-colors hover:text-[#b48d4d]">{t.navShop}</a>
+            <a href="#categories" className="transition-colors hover:text-[#b48d4d]">{t.categories}</a>
+            <a href="#how" className="transition-colors hover:text-[#b48d4d]">{t.navHow}</a>
+            <a href="#suppliers" className="transition-colors hover:text-[#b48d4d]">{t.navSuppliers}</a>
+            <a href="#about" className="transition-colors hover:text-[#b48d4d]">{t.navAbout}</a>
           </nav>
-          <div className="flex items-center gap-2">
-            <button type="button" onClick={() => setLanguage(isArabic ? "en" : "ar")} className="rounded-lg border border-[#dbe4df] px-3 py-2 text-xs font-bold text-[#315b50] hover:bg-[#f2f6f3]">{t.language}</button>
-            <a href="/supplier" className="rounded-xl bg-[#174b40] px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#0f3d34]">{t.supplierCta}</a>
+          <div className="flex items-center gap-2.5">
+            <button type="button" onClick={() => setLanguage(isArabic ? "en" : "ar")} className="px-2 py-2 text-[10px] font-bold tracking-[.12em] text-[#59685f] transition hover:text-[#b48d4d]">{t.language}</button>
+            <a href="/supplier" className="border border-[#173d35] bg-[#173d35] px-4 py-3 text-[10px] font-bold tracking-[.08em] text-[#fffdf7] transition hover:bg-[#b48d4d] hover:border-[#b48d4d]">{t.supplierCta}</a>
           </div>
         </div>
       </header>
 
-      <section className="relative isolate border-b border-[#d8cfbd]">
-        <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_78%_18%,rgba(207,178,112,.28),transparent_32%),radial-gradient(ellipse_at_12%_88%,rgba(23,63,55,.10),transparent_34%),linear-gradient(118deg,#f7f2e8_0%,#eee8d9_48%,#f8f5ed_100%)]" />
-        <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 md:grid-cols-[1.05fr_.95fr] md:items-center md:px-8 md:py-28">
-          <div>
-            <div className="inline-flex items-center gap-3 border-y border-[#b99b60] bg-[#fffaf0]/70 px-4 py-2.5 text-[10px] font-black tracking-[.24em] text-[#8c6a32]">
-              <span className="h-2 w-2 rounded-full bg-[#c49b4a]" /> {t.eyebrow}
-            </div>
-            <h1 className="mt-7 max-w-3xl text-5xl font-black leading-[1.18] tracking-[-.045em] text-[#123b32] md:text-7xl lg:text-[5.6rem]">
-              {t.titleA}<br /><span className="relative inline-block text-[#a57d3e]">{t.titleB}<span className="absolute -bottom-2 right-0 h-[3px] w-2/3 bg-gradient-to-l from-[#c9a45e] to-transparent" /></span>
+      <section className="relative overflow-hidden border-b border-[#e5dfd3] bg-[#f2eee5]">
+        <div className="pointer-events-none absolute inset-0 opacity-60" style={{backgroundImage:"radial-gradient(#c7b991 0.65px, transparent 0.65px)",backgroundSize:"17px 17px"}} />
+        <div className="relative mx-auto grid max-w-[1440px] gap-10 px-5 py-12 md:px-10 md:py-16 lg:grid-cols-[.92fr_1.08fr] lg:items-center lg:gap-16 lg:px-14 lg:py-20">
+          <div className="relative z-10 max-w-2xl">
+            <div className="mb-7 flex items-center gap-3 text-[9px] font-bold tracking-[.3em] text-[#a27d42]"><span className="h-px w-10 bg-[#b48d4d]" /> WISAL · GLOBAL EDITION <span className="h-px w-10 bg-[#b48d4d]" /></div>
+            <h1 className="font-serif text-[3.25rem] font-medium leading-[1.17] tracking-[-.045em] text-[#173d35] sm:text-6xl lg:text-[5.3rem] xl:text-[6.1rem]">
+              {t.titleA}<br /><span className="italic text-[#a98245]">{t.titleB}</span>
             </h1>
-            <p className="mt-7 max-w-xl border-r-2 border-[#c8a45e] pr-5 text-base leading-9 text-[#5d6b61] md:text-lg">{t.intro}</p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <a href="#products" className="rounded-full bg-[#173f37] px-8 py-4 text-sm font-black text-[#fffaf0] shadow-xl shadow-[#173f37]/20 transition hover:-translate-y-1 hover:bg-[#0f332c]">{t.explore}</a>
-              <a href="/supplier" className="rounded-full border border-[#b99b60] bg-[#fffaf0]/70 px-8 py-4 text-sm font-bold text-[#765a2d] transition hover:bg-white">{t.partner}</a>
+            <p className="mt-7 max-w-lg border-r border-[#b48d4d] pr-5 text-[15px] leading-8 text-[#62675e] md:text-base md:leading-9">{t.intro}</p>
+            <div className="mt-9 flex flex-wrap items-center gap-3">
+              <a href="#products" className="group inline-flex items-center gap-5 bg-[#173d35] px-7 py-4 text-[11px] font-bold tracking-[.08em] text-white transition hover:bg-[#a98245]">{t.explore}<span className="text-lg transition-transform group-hover:-translate-x-1">←</span></a>
+              <a href="/supplier" className="border-b border-[#b48d4d] px-3 py-4 text-[11px] font-bold text-[#6d6049] transition hover:text-[#a98245]">{t.partner}</a>
             </div>
-            <div className="mt-10 flex flex-wrap items-center gap-x-7 gap-y-3 border-t border-[#cfc4ae] pt-6 text-[11px] font-bold tracking-wide text-[#68776d]">
-              <span className="flex items-center gap-2"><span className="text-[#b48a3c]">✦</span>{t.network}</span>
-              <span className="flex items-center gap-2"><span className="text-[#b48a3c]">✦</span>{t.safe}</span>
+            <div className="mt-12 flex flex-wrap gap-x-8 gap-y-3 border-t border-[#d9d0c0] pt-5 text-[9px] font-semibold tracking-[.12em] text-[#77796f]">
+              <span className="flex items-center gap-2"><span className="text-[#b48d4d]">✳</span>{t.network}</span>
+              <span className="flex items-center gap-2"><span className="text-[#b48d4d]">✳</span>{t.safe}</span>
             </div>
           </div>
-          <div className="relative mx-auto w-full max-w-xl">
-            <div className="absolute -inset-5 rounded-[3rem] bg-gradient-to-br from-[#d8c18d]/70 via-[#e7dfcb] to-[#9fb8a8]/60 blur-2xl" />
-            <div className="relative min-h-[480px] overflow-hidden border border-[#fff9e9]/80 bg-[#173f37] p-6 text-[#fffaf0] shadow-[0_35px_90px_-30px_rgba(21,53,44,.55)] md:min-h-[570px] md:p-9">
-              <div className="absolute -left-20 -top-16 h-72 w-72 rounded-full border border-[#e6cf98]/25" />
-              <div className="absolute -left-8 -top-4 h-48 w-48 rounded-full border border-[#e6cf98]/20" />
-              <div className="absolute -bottom-24 -right-16 h-80 w-80 rounded-full bg-[radial-gradient(circle,rgba(213,180,111,.34),rgba(213,180,111,0)_68%)]" />
-              <div className="relative flex items-center justify-between border-b border-white/20 pb-5">
-                <div><p className="text-[10px] font-black tracking-[.32em] text-[#d9bd82]">WISAL · THE WORLD EDITION</p><p className="mt-2 text-xs text-[#d7e1d9]">{isArabic ? "اختيارات تعكس ذوقك" : "A world of considered choices"}</p></div>
-                <span className="flex h-12 w-12 items-center justify-center rounded-full border border-[#d9bd82]/70 text-xl font-black text-[#e6cf98]">W.</span>
+          <div className="relative mx-auto w-full max-w-[760px]">
+            <div className="absolute -inset-5 bg-[#d9c9a8]/35 blur-3xl" />
+            <div className="relative grid h-[430px] grid-cols-[1.1fr_.9fr] gap-3 sm:h-[550px] lg:h-[610px]">
+              <div className="relative row-span-2 overflow-hidden bg-[#d8d0c2]">
+                <img src="https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=1100&q=88" alt="Contemporary fashion editorial" className="h-full w-full object-cover object-center" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#172f29]/55 via-transparent to-transparent" />
+                <div className="absolute bottom-6 right-6 text-white"><p className="text-[9px] font-semibold tracking-[.28em]">THE WISAL EDIT</p><p className="mt-2 font-serif text-3xl sm:text-4xl">{isArabic ? "ذوقٌ بلا حدود" : "Beyond borders"}</p></div>
               </div>
-              <div className="relative mt-12">
-                <p className="text-[10px] font-bold tracking-[.3em] text-[#d9bd82]">CURATED · DISTINCTIVE · WISAL</p>
-                <p className="mt-5 text-5xl font-black leading-[1.2] tracking-tight md:text-6xl">{isArabic ? "العالم بين يديك." : "The world, in your hands."}</p>
-                <p className="mt-5 max-w-xs text-sm leading-8 text-[#d4e0d7]">{isArabic ? "نختار، نعيد تقديم، ونمنح كل منتج مساحة تليق به." : "Selected, reimagined and presented with intention."}</p>
+              <div className="relative overflow-hidden bg-[#e1d8c9]">
+                <img src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=800&q=88" alt="Refined contemporary interior" className="h-full w-full object-cover" />
+                <div className="absolute inset-0 bg-[#263c32]/10" />
               </div>
-              <div className="relative mt-14 grid grid-cols-[1fr_auto] items-end gap-4 border-t border-white/20 pt-6">
-                <div><p className="text-[9px] font-black tracking-[.25em] text-[#d9bd82]">A NEW PERSPECTIVE</p><p className="mt-2 text-lg font-bold">{isArabic ? "تجربة تسوّق بطابع مختلف" : "A different way to discover"}</p></div>
-                <span className="text-5xl font-extralight text-[#d9bd82]">✳</span>
+              <div className="relative overflow-hidden bg-[#d8d0c2]">
+                <img src="https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=800&q=88" alt="Luxury fragrance still life" className="h-full w-full object-cover" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#172f29]/35 to-transparent" />
+                <span className="absolute bottom-4 left-4 border border-white/70 px-3 py-2 text-[8px] font-semibold tracking-[.25em] text-white">DISCOVER MORE</span>
               </div>
-              <div className="absolute bottom-5 left-6 text-[9px] tracking-[.25em] text-[#a9c1b4] md:left-9">WISALMARKETPLACE.COM</div>
+              <div className="absolute -left-4 top-8 hidden border border-[#b48d4d] bg-[#f8f5ee] px-5 py-4 shadow-xl sm:block"><p className="font-serif text-2xl text-[#173d35]">W.</p><p className="mt-1 text-[7px] font-bold tracking-[.22em] text-[#a27d42]">A WORLD OF CHOICE</p></div>
             </div>
+            <div className="mt-4 flex items-center justify-between text-[8px] font-semibold tracking-[.2em] text-[#8b877b]"><span>STYLE · LIVING · DISCOVERY</span><span>WISAL / 001</span></div>
           </div>
         </div>
       </section>
