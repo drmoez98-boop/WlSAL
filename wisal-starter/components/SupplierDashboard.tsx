@@ -36,7 +36,7 @@ const copy = {
     dashboard: "供应商控制台", intro: "在一个页面管理您的店铺资料和商品。", signOut: "退出登录",
     approval: "店铺审核状态", approved: "已通过", rejected: "未通过", pending: "审核中",
     waiting: "您可以查看店铺资料。店铺通过审核后，方可添加商品；商品发布由WISAL管理团队负责。",
-    add: "添加新商品", draftNote: "商品将保存为未发布的草稿，供应商账户不能直接发布商品。",
+    add: "添加新商品", draftNote: "商品将保存为未发布的草稿，供应商账户不能直接发布商品。买家端的阿拉伯语和英语商品展示尚未完成，请先保存草稿，暂勿申请发布。",
     productName: "商品名称", price: "价格", category: "商品分类", choose: "请选择分类", stock: "可售库存",
     image: "商品图片链接（选填）", description: "商品描述（选填）", save: "保存为草稿", saving: "正在保存…",
     myProducts: "我的商品", item: "件商品", loading: "正在加载商品…", empty: "您的店铺目前还没有商品。",
