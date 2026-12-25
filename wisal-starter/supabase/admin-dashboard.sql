@@ -1,14 +1,8 @@
--- WISAL admin dashboard setup
--- Run this once in Supabase SQL Editor after confirming the intended admin email.
+-- WISAL admin dashboard policies
+-- Safe policy setup only. This file does NOT promote any account to admin.
+-- Run the separate promote-admin-account.sql only after confirming the account owner.
 
--- 1) Promote the existing WISAL admin account.
-UPDATE public.profiles AS p
-SET role = 'admin'
-FROM auth.users AS u
-WHERE p.id = u.id
-  AND lower(u.email) = lower('wisalmarketplace@gmail.com');
-
--- 2) Admin-only read/update access for supplier applications.
+-- Admin-only read/update access for supplier applications.
 DROP POLICY IF EXISTS "Admins can view all suppliers" ON public.suppliers;
 CREATE POLICY "Admins can view all suppliers"
 ON public.suppliers FOR SELECT TO authenticated
@@ -35,7 +29,7 @@ WITH CHECK (
   )
 );
 
--- 3) Admin-only access to review and publish products.
+-- Admin-only access to review and publish products.
 DROP POLICY IF EXISTS "Admins can view all products" ON public.products;
 CREATE POLICY "Admins can view all products"
 ON public.products FOR SELECT TO authenticated
@@ -59,5 +53,18 @@ WITH CHECK (
   EXISTS (
     SELECT 1 FROM public.profiles
     WHERE profiles.id = auth.uid() AND profiles.role = 'admin'
+  )
+);
+
+-- Suppliers must be able to see their own drafts as well as published products.
+-- This is required by SupplierDashboard's products query.
+DROP POLICY IF EXISTS "Suppliers can view own products" ON public.products;
+CREATE POLICY "Suppliers can view own products"
+ON public.products FOR SELECT TO authenticated
+USING (
+  EXISTS (
+    SELECT 1 FROM public.suppliers
+    WHERE suppliers.id = products.supplier_id
+      AND suppliers.user_id = auth.uid()
   )
 );
