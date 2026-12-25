@@ -95,14 +95,22 @@ export default function SupplierRegistration({ language = "ar" }: { language?: "
     return () => subscription.unsubscribe();
   }, [t.recoveryPrompt]);
 
-  async function loadOrCreateSupplier(userId: string) {
+  async function loadOrCreateSupplier(userId: string, metadata?: Record<string, unknown>) {
     if (!supabase) throw new Error(t.dbError);
     const { data: existing, error: readError } = await supabase.from("suppliers").select("id,status,store_name").eq("user_id", userId).maybeSingle();
     if (readError) throw readError;
     if (existing) return existing as SupplierRecord;
-    if (!storeName.trim() || !phone.trim()) throw new Error(t.missing);
+
+    // Email confirmation may end the signup session before a supplier row can be
+    // inserted. Recover the submitted business details from auth user metadata
+    // after the supplier signs in, rather than losing the application.
+    const submittedStoreName = storeName.trim() || (typeof metadata?.store_name === "string" ? metadata.store_name.trim() : "");
+    const submittedPhone = phone.trim() || (typeof metadata?.phone === "string" ? metadata.phone.trim() : "");
+    const submittedDescription = description.trim() || (typeof metadata?.description === "string" ? metadata.description.trim() : "");
+    if (!submittedStoreName || !submittedPhone) throw new Error(t.missing);
+
     const { data: created, error: insertError } = await supabase.from("suppliers").insert({
-      user_id: userId, store_name: storeName.trim(), phone: phone.trim(), description: description.trim(),
+      user_id: userId, store_name: submittedStoreName, phone: submittedPhone, description: submittedDescription,
     }).select("id,status,store_name").single();
     if (insertError) throw insertError;
     return created as SupplierRecord;
@@ -121,16 +129,16 @@ export default function SupplierRegistration({ language = "ar" }: { language?: "
         setMode("login"); setPassword(""); setMessage(t.recoverySuccess); return;
       }
       if (mode === "signup") {
-        const { data, error } = await supabase.auth.signUp({ email: email.trim(), password, options: { emailRedirectTo: "https://wisal-marketplace.vercel.app", data: { role: "supplier" } } });
+        const { data, error } = await supabase.auth.signUp({ email: email.trim(), password, options: { emailRedirectTo: "https://wisal-marketplace.vercel.app/supplier", data: { role: "supplier", store_name: storeName.trim(), phone: phone.trim(), description: description.trim() } } });
         if (error) throw error;
         if (!data.session || !data.user) { setMessage(t.confirm); return; }
-        const supplierRecord = await loadOrCreateSupplier(data.user.id);
+        const supplierRecord = await loadOrCreateSupplier(data.user.id, data.user.user_metadata as Record<string, unknown>);
         setSupplier(supplierRecord); setMessage(t.received);
       } else {
         const { data, error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
         if (error) throw error;
         if (!data.user) throw new Error(t.error);
-        const supplierRecord = await loadOrCreateSupplier(data.user.id);
+        const supplierRecord = await loadOrCreateSupplier(data.user.id, data.user.user_metadata as Record<string, unknown>);
         setSupplier(supplierRecord);
         const status = supplierRecord.status === "approved" ? t.approved : supplierRecord.status === "rejected" ? t.rejected : t.pending;
         setMessage(t.welcome + status);
