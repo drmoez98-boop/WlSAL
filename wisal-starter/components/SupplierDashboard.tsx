@@ -19,10 +19,13 @@ type Product = {
 export default function SupplierDashboard({
   supplier,
   onSignOut,
+  language = "ar",
 }: {
   supplier: Supplier;
   onSignOut: () => void;
+  language?: "ar" | "zh";
 }) {
+  const zh = language === "zh";
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
@@ -61,7 +64,7 @@ export default function SupplierDashboard({
       setCategories((categoryResult.data ?? []) as Category[]);
     }
     setLoading(false);
-  }, [supplier.id]);
+  }, [supplier.id, zh]);
 
   useEffect(() => {
     void loadDashboard();
@@ -120,7 +123,7 @@ export default function SupplierDashboard({
   }
 
   return (
-    <section className="mt-6 rounded-2xl bg-white p-5 text-[#183b36] shadow-sm md:p-7">
+    <section lang={zh ? "zh-CN" : "ar"} dir={zh ? "ltr" : "rtl"} className="mt-6 rounded-2xl bg-white p-5 text-[#183b36] shadow-sm md:p-7">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="text-sm font-bold text-[#28745d]">{zh ? "供应商控制台" : "لوحة المورد"}</p>
