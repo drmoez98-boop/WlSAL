@@ -9,7 +9,7 @@ type Product = {
   id: string;
   name: string;
   description: string | null;
-  price: number;
+  supplier_supply_price: number;
   stock: number | null;
   image_url: string | null;
   is_active: boolean | null;
@@ -30,7 +30,7 @@ export default function SupplierDashboard({
   const [message, setMessage] = useState("");
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
-  const [price, setPrice] = useState("");
+  const [supplyPrice, setSupplyPrice] = useState("");
   const [stock, setStock] = useState("0");
   const [categoryId, setCategoryId] = useState("");
   const [imageUrl, setImageUrl] = useState("");
@@ -45,7 +45,7 @@ export default function SupplierDashboard({
     const [productResult, categoryResult] = await Promise.all([
       supabase
         .from("products")
-        .select("id,name,description,price,stock,image_url,is_active,created_at")
+        .select("id,name,description,supplier_supply_price,stock,image_url,is_active,created_at")
         .eq("supplier_id", supplier.id)
         .order("created_at", { ascending: false }),
       supabase.from("categories").select("id,name").eq("is_active", true).order("name"),
@@ -78,7 +78,7 @@ export default function SupplierDashboard({
       setMessage("إضافة المنتجات متاحة بعد اعتماد المتجر من الإدارة.");
       return;
     }
-    const parsedPrice = Number(price);
+    const parsedPrice = Number(supplyPrice);
     const parsedStock = Number(stock);
     if (!categoryId || !categories.some((category) => category.id === categoryId)) {
       setMessage("يرجى اختيار تصنيف صحيح للمنتج.");
@@ -98,7 +98,7 @@ export default function SupplierDashboard({
       category_id: categoryId,
       name: name.trim(),
       description: description.trim() || null,
-      price: parsedPrice,
+      supplier_supply_price: parsedPrice,
       stock: parsedStock,
       image_url: imageUrl.trim() || null,
       is_active: false,
@@ -110,7 +110,7 @@ export default function SupplierDashboard({
     }
     setName("");
     setDescription("");
-    setPrice("");
+    setSupplyPrice("");
     setStock("0");
     setCategoryId("");
     setImageUrl("");
@@ -147,8 +147,8 @@ export default function SupplierDashboard({
             <label className="text-sm font-bold">اسم المنتج
               <input required value={name} onChange={(e) => setName(e.target.value)} className="mt-1 w-full rounded-xl border border-[#dce4de] px-3 py-3 font-normal outline-none focus:border-[#28745d]" />
             </label>
-            <label className="text-sm font-bold">السعر
-              <input required type="number" min="0.01" step="0.01" value={price} onChange={(e) => setPrice(e.target.value)} className="mt-1 w-full rounded-xl border border-[#dce4de] px-3 py-3 font-normal outline-none focus:border-[#28745d]" placeholder="0.00" />
+            <label className="text-sm font-bold">سعر التوريد المتفق عليه (لا يظهر للعملاء)
+              <input required type="number" min="0.01" step="0.01" value={supplyPrice} onChange={(e) => setSupplyPrice(e.target.value)} className="mt-1 w-full rounded-xl border border-[#dce4de] px-3 py-3 font-normal outline-none focus:border-[#28745d]" placeholder="0.00" />
             </label>
             <label className="text-sm font-bold">التصنيف
               <select required value={categoryId} onChange={(e) => setCategoryId(e.target.value)} className="mt-1 w-full rounded-xl border border-[#dce4de] bg-white px-3 py-3 font-normal">
@@ -184,7 +184,7 @@ export default function SupplierDashboard({
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-bold">{product.name}</p>
-                  <p className="mt-1 text-sm text-[#68766f]">{Number(product.price).toFixed(2)} · المخزون: {product.stock ?? 0}</p>
+                  <p className="mt-1 text-sm text-[#68766f]">{Number(product.supplier_supply_price).toFixed(2)} · المخزون: {product.stock ?? 0}</p>
                   <span className={product.is_active ? "mt-2 inline-block rounded-full bg-[#e4f3e9] px-2 py-1 text-xs font-bold text-[#28745d]" : "mt-2 inline-block rounded-full bg-[#fff3d9] px-2 py-1 text-xs font-bold text-[#8a641c]"}>
                     {product.is_active ? "منشور" : "مسودة"}
                   </span>
