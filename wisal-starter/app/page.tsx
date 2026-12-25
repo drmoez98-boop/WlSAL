@@ -176,11 +176,11 @@ export default function HomePage() {
   }
 
   return (
-    <main dir={isArabic ? "rtl" : "ltr"} className="min-h-screen overflow-hidden bg-[#f8f8f5] text-[#173c36]">
-      <header className="sticky top-0 z-30 border-b border-[#e7ebe6] bg-white/95 backdrop-blur">
+    <main dir={isArabic ? "rtl" : "ltr"} className="min-h-screen overflow-hidden bg-[#f5f1e8] text-[#173c36]">
+      <header className="sticky top-0 z-30 border-b border-[#d8d0bf] bg-[#fbf8f1]/95 backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 md:px-8">
           <a href="/" className="flex items-center gap-2" aria-label="WISAL home">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#174b40] text-lg font-black text-white">W</span>
+            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#173f37] text-lg font-black text-[#e4c783] shadow-lg shadow-[#173f37]/20">W</span>
             <span className="leading-tight"><span className="block text-xl font-black tracking-wide text-[#173c36]">WISAL<span className="text-[#c49b4a]">.</span></span><span className="block text-[10px] font-semibold tracking-[.22em] text-[#80918a]">GLOBAL MARKETPLACE</span></span>
           </a>
           <nav className="order-3 flex w-full items-center gap-5 overflow-x-auto whitespace-nowrap text-sm font-semibold text-[#52675f] md:order-none md:w-auto">
@@ -196,43 +196,46 @@ export default function HomePage() {
         </div>
       </header>
 
-      <section className="relative isolate">
-        <div className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_15%_15%,rgba(207,178,112,.20),transparent_30%),linear-gradient(125deg,#f7f8f4_0%,#edf3ef_52%,#f8f5ed_100%)]" />
-        <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 md:grid-cols-[1.05fr_.95fr] md:items-center md:px-8 md:py-24">
+      <section className="relative isolate border-b border-[#d8cfbd]">
+        <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_78%_18%,rgba(207,178,112,.28),transparent_32%),radial-gradient(ellipse_at_12%_88%,rgba(23,63,55,.10),transparent_34%),linear-gradient(118deg,#f7f2e8_0%,#eee8d9_48%,#f8f5ed_100%)]" />
+        <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 md:grid-cols-[1.05fr_.95fr] md:items-center md:px-8 md:py-28">
           <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#d7e4dc] bg-white/80 px-4 py-2 text-xs font-bold text-[#39715e] shadow-sm">
+            <div className="inline-flex items-center gap-3 border-y border-[#b99b60] bg-[#fffaf0]/70 px-4 py-2.5 text-[10px] font-black tracking-[.24em] text-[#8c6a32]">
               <span className="h-2 w-2 rounded-full bg-[#c49b4a]" /> {t.eyebrow}
             </div>
-            <h1 className="mt-6 max-w-3xl text-4xl font-black leading-[1.25] tracking-tight text-[#153b34] md:text-6xl">
-              {t.titleA}<br /><span className="text-[#28745d]">{t.titleB}</span>
+            <h1 className="mt-7 max-w-3xl text-5xl font-black leading-[1.18] tracking-[-.045em] text-[#123b32] md:text-7xl lg:text-[5.6rem]">
+              {t.titleA}<br /><span className="relative inline-block text-[#a57d3e]">{t.titleB}<span className="absolute -bottom-2 right-0 h-[3px] w-2/3 bg-gradient-to-l from-[#c9a45e] to-transparent" /></span>
             </h1>
-            <p className="mt-6 max-w-2xl text-base leading-8 text-[#64766e] md:text-lg">{t.intro}</p>
+            <p className="mt-7 max-w-xl border-r-2 border-[#c8a45e] pr-5 text-base leading-9 text-[#5d6b61] md:text-lg">{t.intro}</p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <a href="#products" className="rounded-xl bg-[#174b40] px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-[#174b40]/15 transition hover:-translate-y-0.5 hover:bg-[#103c33]">{t.explore}</a>
-              <a href="/supplier" className="rounded-xl border border-[#b9ccc1] bg-white/80 px-6 py-3.5 text-sm font-bold text-[#174b40] transition hover:bg-white">{t.partner}</a>
+              <a href="#products" className="rounded-full bg-[#173f37] px-8 py-4 text-sm font-black text-[#fffaf0] shadow-xl shadow-[#173f37]/20 transition hover:-translate-y-1 hover:bg-[#0f332c]">{t.explore}</a>
+              <a href="/supplier" className="rounded-full border border-[#b99b60] bg-[#fffaf0]/70 px-8 py-4 text-sm font-bold text-[#765a2d] transition hover:bg-white">{t.partner}</a>
             </div>
-            <div className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-3 border-t border-[#dce5de] pt-6 text-xs font-semibold text-[#63776e]">
+            <div className="mt-10 flex flex-wrap items-center gap-x-7 gap-y-3 border-t border-[#cfc4ae] pt-6 text-[11px] font-bold tracking-wide text-[#68776d]">
               <span className="flex items-center gap-2"><span className="text-[#b48a3c]">✦</span>{t.network}</span>
               <span className="flex items-center gap-2"><span className="text-[#b48a3c]">✦</span>{t.safe}</span>
             </div>
           </div>
           <div className="relative mx-auto w-full max-w-xl">
-            <div className="absolute -inset-4 rounded-[2.5rem] bg-gradient-to-br from-[#d9e8df] via-[#f1ead9] to-[#e5eee8] blur-xl" />
-            <div className="relative overflow-hidden rounded-[2rem] border border-white/80 bg-white p-4 shadow-2xl shadow-[#244c3d]/10 md:p-6">
-              <div className="flex items-center justify-between border-b border-[#edf0eb] pb-4">
-                <div><p className="text-xs font-bold uppercase tracking-[.2em] text-[#8b9a91]">WISAL / DISCOVER</p><p className="mt-1 text-lg font-black text-[#173c36]">{isArabic ? "اكتشف خيارات أوسع" : "Discover more choices"}</p></div>
-                <span className="rounded-full bg-[#f6f1e5] px-3 py-1.5 text-[10px] font-bold text-[#98743a]">MULTI-VENDOR</span>
+            <div className="absolute -inset-5 rounded-[3rem] bg-gradient-to-br from-[#d8c18d]/70 via-[#e7dfcb] to-[#9fb8a8]/60 blur-2xl" />
+            <div className="relative min-h-[480px] overflow-hidden border border-[#fff9e9]/80 bg-[#173f37] p-6 text-[#fffaf0] shadow-[0_35px_90px_-30px_rgba(21,53,44,.55)] md:min-h-[570px] md:p-9">
+              <div className="absolute -left-20 -top-16 h-72 w-72 rounded-full border border-[#e6cf98]/25" />
+              <div className="absolute -left-8 -top-4 h-48 w-48 rounded-full border border-[#e6cf98]/20" />
+              <div className="absolute -bottom-24 -right-16 h-80 w-80 rounded-full bg-[radial-gradient(circle,rgba(213,180,111,.34),rgba(213,180,111,0)_68%)]" />
+              <div className="relative flex items-center justify-between border-b border-white/20 pb-5">
+                <div><p className="text-[10px] font-black tracking-[.32em] text-[#d9bd82]">WISAL · THE WORLD EDITION</p><p className="mt-2 text-xs text-[#d7e1d9]">{isArabic ? "اختيارات تعكس ذوقك" : "A world of considered choices"}</p></div>
+                <span className="flex h-12 w-12 items-center justify-center rounded-full border border-[#d9bd82]/70 text-xl font-black text-[#e6cf98]">W.</span>
               </div>
-              <div className="grid grid-cols-2 gap-3 py-4">
-                <div className="rounded-2xl bg-[#eef4ef] p-5"><span className="text-3xl">🌍</span><p className="mt-4 text-sm font-black">{isArabic ? "أسواق متعددة" : "Multiple markets"}</p><p className="mt-1 text-xs leading-5 text-[#74867c]">{isArabic ? "شبكة توريد تتوسع عبر الحدود" : "A supplier network across borders"}</p></div>
-                <div className="rounded-2xl bg-[#f7f3e9] p-5"><span className="text-3xl">🛍️</span><p className="mt-4 text-sm font-black">{isArabic ? "اختيارات متنوعة" : "More variety"}</p><p className="mt-1 text-xs leading-5 text-[#8b8069]">{isArabic ? "منتجات من فئات متعددة" : "Products across categories"}</p></div>
-                <div className="col-span-2 rounded-2xl bg-[#173f37] p-5 text-white">
-                  <p className="text-[10px] font-bold tracking-[.2em] text-[#c7d9ce]">ONE MARKETPLACE · MANY POSSIBILITIES</p>
-                  <p className="mt-2 text-2xl font-black">{isArabic ? "وِصال يقرّب المسافات التجارية." : "WISAL brings markets closer."}</p>
-                  <p className="mt-2 text-xs leading-6 text-[#d0dfd7]">{isArabic ? "نبني روابط توريد وتجربة شراء أكثر وضوحًا للعملاء والشركاء." : "Building supplier connections and a clearer experience for customers and partners."}</p>
-                </div>
+              <div className="relative mt-12">
+                <p className="text-[10px] font-bold tracking-[.3em] text-[#d9bd82]">CURATED · DISTINCTIVE · WISAL</p>
+                <p className="mt-5 text-5xl font-black leading-[1.2] tracking-tight md:text-6xl">{isArabic ? "العالم بين يديك." : "The world, in your hands."}</p>
+                <p className="mt-5 max-w-xs text-sm leading-8 text-[#d4e0d7]">{isArabic ? "نختار، نعيد تقديم، ونمنح كل منتج مساحة تليق به." : "Selected, reimagined and presented with intention."}</p>
               </div>
-              <div className="flex items-center justify-between rounded-xl bg-[#f8faf7] px-4 py-3 text-[11px] font-semibold text-[#74867c]"><span>WISAL Marketplace</span><span>Arab & Global Markets</span></div>
+              <div className="relative mt-14 grid grid-cols-[1fr_auto] items-end gap-4 border-t border-white/20 pt-6">
+                <div><p className="text-[9px] font-black tracking-[.25em] text-[#d9bd82]">A NEW PERSPECTIVE</p><p className="mt-2 text-lg font-bold">{isArabic ? "تجربة تسوّق بطابع مختلف" : "A different way to discover"}</p></div>
+                <span className="text-5xl font-extralight text-[#d9bd82]">✳</span>
+              </div>
+              <div className="absolute bottom-5 left-6 text-[9px] tracking-[.25em] text-[#a9c1b4] md:left-9">WISALMARKETPLACE.COM</div>
             </div>
           </div>
         </div>
@@ -246,16 +249,16 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section id="categories" className="mx-auto max-w-7xl px-4 py-14 md:px-8 md:py-20">
+      <section id="categories" className="mx-auto max-w-7xl px-4 py-16 md:px-8 md:py-24">
         <div className="mb-7"><p className="text-xs font-black tracking-[.18em] text-[#b18a43]">DISCOVER BY CATEGORY</p><h2 className="mt-2 text-3xl font-black">{t.categories}</h2><p className="mt-2 text-sm text-[#78877f]">{t.categoriesSub}</p></div>
-        {loading ? <p className="rounded-2xl bg-white p-5 text-sm text-[#71817a]">{t.loading}</p> : categories.length === 0 ? <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">{(isArabic ? ["الإلكترونيات","الأزياء","المنزل والمطبخ","الجمال والعناية","الأطفال","الرياضة","الكتب","المستلزمات المكتبية"] : ["Electronics","Fashion","Home & Kitchen","Beauty & Care","Children","Sports","Books","Office Supplies"]).map((name,index)=><div key={name} className="rounded-2xl border border-[#e6ebe5] bg-white p-5"><span className="text-2xl">{categoryIcons[index]}</span><p className="mt-3 text-sm font-bold">{name}</p></div>)}</div> : <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">{categories.map((category,index)=><button type="button" key={category.id} onClick={()=>chooseCategory(category.id)} aria-pressed={selectedCategory===category.id} className={`rounded-2xl border p-5 text-start transition hover:-translate-y-0.5 hover:border-[#8aab98] hover:shadow-md ${selectedCategory===category.id ? "border-[#28745d] bg-[#edf4ef]" : "border-[#e6ebe5] bg-white"}`}><span className="text-2xl">{iconForCategory(category.name,index)}</span><p className="mt-3 text-sm font-bold">{category.name}</p></button>)}</div>}
+        {loading ? <p className="rounded-2xl bg-white p-5 text-sm text-[#71817a]">{t.loading}</p> : categories.length === 0 ? <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">{(isArabic ? ["الإلكترونيات","الأزياء","المنزل والمطبخ","الجمال والعناية","الأطفال","الرياضة","الكتب","المستلزمات المكتبية"] : ["Electronics","Fashion","Home & Kitchen","Beauty & Care","Children","Sports","Books","Office Supplies"]).map((name,index)=><div key={name} className="border border-[#e1d8c6] bg-[#fffdf8] p-5 shadow-sm"><span className="text-2xl">{categoryIcons[index]}</span><p className="mt-3 text-sm font-bold">{name}</p></div>)}</div> : <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">{categories.map((category,index)=><button type="button" key={category.id} onClick={()=>chooseCategory(category.id)} aria-pressed={selectedCategory===category.id} className={`rounded-2xl border p-5 text-start transition hover:-translate-y-0.5 hover:border-[#8aab98] hover:shadow-md ${selectedCategory===category.id ? "border-[#28745d] bg-[#edf4ef]" : "border-[#e6ebe5] bg-white"}`}><span className="text-2xl">{iconForCategory(category.name,index)}</span><p className="mt-3 text-sm font-bold">{category.name}</p></button>)}</div>}
       </section>
 
       <section id="products" className="bg-[#f0f4f0] py-14 md:py-20">
         <div className="mx-auto max-w-7xl px-4 md:px-8">
           <div className="flex flex-wrap items-end justify-between gap-4"><div><p className="text-xs font-black tracking-[.18em] text-[#b18a43]">THE WISAL SELECTION</p><h2 className="mt-2 text-3xl font-black">{t.products}</h2><p className="mt-2 text-sm text-[#71817a]">{t.productsSub}</p></div>{selectedCategory && <button type="button" onClick={()=>setSelectedCategory(null)} className="rounded-xl border border-[#cbd8d1] bg-white px-4 py-2 text-sm font-bold text-[#28745d]">{t.allProducts}</button>}</div>
           {loadError && <p role="alert" className="mt-6 rounded-xl bg-[#fff3d9] p-4 text-sm text-[#795b20]">{loadError}</p>}
-          {loading ? <p className="mt-6 rounded-xl bg-white p-5 text-sm text-[#71817a]">{t.loading}</p> : visibleProducts.length===0 ? <p className="mt-6 rounded-2xl border border-dashed border-[#cbd8d1] bg-white p-10 text-center text-sm leading-7 text-[#71817a]">{t.noProducts}</p> : <div className="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{visibleProducts.map(product=><article key={product.id} className="overflow-hidden rounded-2xl border border-[#e2e9e3] bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg"><div className="flex h-52 items-center justify-center overflow-hidden bg-[#f1f3ef]">{product.image_url ? <img src={product.image_url} alt={product.name} loading="lazy" className="h-full w-full object-cover"/> : <span className="text-5xl">📦</span>}</div><div className="p-5"><h3 className="font-bold text-[#173c36]">{product.name}</h3>{product.description && <p className="mt-2 line-clamp-2 text-sm leading-6 text-[#78877f]">{product.description}</p>}<p className="mt-4 text-lg font-black text-[#28745d]">{Number(product.price).toFixed(2)} ر.س</p><p className="mt-1 text-[11px] text-[#8b9891]">{t.currency}</p></div></article>)}</div>}
+          {loading ? <p className="mt-6 rounded-xl bg-white p-5 text-sm text-[#71817a]">{t.loading}</p> : visibleProducts.length===0 ? <p className="mt-6 rounded-2xl border border-dashed border-[#cbd8d1] bg-white p-10 text-center text-sm leading-7 text-[#71817a]">{t.noProducts}</p> : <div className="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{visibleProducts.map(product=><article key={product.id} className="group overflow-hidden border border-[#e1d8c6] bg-[#fffdf8] shadow-[0_10px_35px_-24px_rgba(34,52,43,.4)] transition duration-500 hover:-translate-y-1 hover:shadow-[0_25px_55px_-25px_rgba(34,52,43,.5)]"><div className="flex aspect-[4/5] items-center justify-center overflow-hidden bg-[#eee9dd]">{product.image_url ? <img src={product.image_url} alt={product.name} loading="lazy" className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]"/> : <span className="text-5xl">📦</span>}</div><div className="p-5 md:p-6"><h3 className="font-bold tracking-wide text-[#173c36]">{product.name}</h3>{product.description && <p className="mt-2 line-clamp-2 text-sm leading-6 text-[#78877f]">{product.description}</p>}<p className="mt-4 text-lg font-black text-[#28745d]">{Number(product.price).toFixed(2)} ر.س</p><p className="mt-1 text-[11px] text-[#8b9891]">{t.currency}</p></div></article>)}</div>}
           <p className="mt-6 rounded-xl border border-[#dce7de] bg-white/70 px-4 py-3 text-xs leading-6 text-[#71817a]">{t.status}</p>
         </div>
       </section>
