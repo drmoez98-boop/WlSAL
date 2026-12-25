@@ -54,6 +54,7 @@ Never put the `service_role` key in browser code or any `NEXT_PUBLIC_` variable.
 
 The SQL files change database permissions and product visibility. Do not run them blindly on a live database.
 
+0. Run `supabase/preflight-private-pricing.sql` first. It is read-only and reports the live product columns, legacy price problems, supplier/profile counts, admin-account status, current RLS policies, grants, and any existing order tables. Save or share its results before applying the setup scripts.
 1. Confirm that the intended WISAL admin account exists and that `wisalmarketplace@gmail.com` is the correct administration email.
 2. Take a database backup/export and inspect existing `products` rows, especially the `price` column. The migration requires every existing product to have a positive supply price.
 3. In Supabase SQL Editor, run `supabase/admin-dashboard.sql` first. It promotes the intended WISAL account to admin and adds admin access to supplier applications.
