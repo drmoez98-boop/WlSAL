@@ -113,14 +113,14 @@ export default function SupplierRegistration({ language = "ar" }: { language?: "
         }
         const supplierRecord = await loadOrCreateSupplier(data.user.id);
         setSupplier(supplierRecord);
-        setMessage(`تم استلام طلب متجر «${supplierRecord.store_name}». حالة الطلب: قيد المراجعة. لن تتمكن من نشر المنتجات قبل اعتماد الإدارة.`);
+        setMessage(zh ? `已收到店铺“${supplierRecord.store_name}”的申请。当前状态：审核中。获得平台批准前，您无法发布产品。` : `تم استلام طلب متجر «${supplierRecord.store_name}». حالة الطلب: قيد المراجعة. لن تتمكن من نشر المنتجات قبل اعتماد الإدارة.`);
       } else {
         const { data, error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
         if (error) throw error;
         if (!data.user) throw new Error("تعذر التحقق من الحساب.");
         const supplierRecord = await loadOrCreateSupplier(data.user.id);
         setSupplier(supplierRecord);
-        setMessage(`مرحبًا بعودتك. متجر «${supplierRecord.store_name}» — حالة الطلب: ${supplierRecord.status === "approved" ? "معتمد" : supplierRecord.status === "rejected" ? "غير معتمد" : "قيد المراجعة"}.`);
+        setMessage(zh ? `欢迎回来。店铺“${supplierRecord.store_name}” — 状态：${supplierRecord.status === "approved" ? "已批准" : supplierRecord.status === "rejected" ? "未获批准" : "审核中"}。` : `مرحبًا بعودتك. متجر «${supplierRecord.store_name}» — حالة الطلب: ${supplierRecord.status === "approved" ? "معتمد" : supplierRecord.status === "rejected" ? "غير معتمد" : "قيد المراجعة"}。`);
       }
     } catch (error) {
       const detail = error instanceof Error ? error.message : "حدث خطأ غير متوقع.";
@@ -152,9 +152,9 @@ export default function SupplierRegistration({ language = "ar" }: { language?: "
         </div>
         <label className="mb-1 block text-sm font-bold" htmlFor="supplier-email">{zh ? "电子邮箱" : "البريد الإلكتروني"}</label>
         <input id="supplier-email" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className="mb-3 w-full rounded-xl border border-[#dce4de] px-3 py-3 outline-none focus:border-[#28745d]" placeholder="name@example.com" />
-        <label className="mb-1 block text-sm font-bold" htmlFor="supplier-password">{mode === "recovery" ? "新密码" : "密码"}</label>
+        <label className="mb-1 block text-sm font-bold" htmlFor="supplier-password">{mode === "recovery" ? (zh ? "新密码" : "كلمة المرور الجديدة") : (zh ? "密码" : "كلمة المرور")}</label>
         <div className="relative mb-3">
-          <input id="supplier-password" type={showPassword ? "text" : "password"} required minLength={6} autoComplete={mode === "signup" ? "new-password" : "current-password"} value={password} onChange={(e) => setPassword(e.target.value)} className="w-full rounded-xl border border-[#dce4de] px-3 py-3 pl-20 outline-none focus:border-[#28745d]" placeholder="至少六个字符" />
+          <input id="supplier-password" type={showPassword ? "text" : "password"} required minLength={6} autoComplete={mode === "signup" ? "new-password" : "current-password"} value={password} onChange={(e) => setPassword(e.target.value)} className="w-full rounded-xl border border-[#dce4de] px-3 py-3 pl-20 outline-none focus:border-[#28745d]" placeholder={zh ? "至少六个字符" : "ستة أحرف على الأقل"} />
           <button type="button" onClick={() => setShowPassword((visible) => !visible)} aria-label={showPassword ? (zh ? "隐藏密码" : "إخفاء كلمة المرور") : (zh ? "显示密码" : "إظهار كلمة المرور")} className="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-bold text-[#28745d]">{showPassword ? (zh ? "隐藏" : "إخفاء") : (zh ? "显示" : "إظهار")}</button>
         </div>
         {mode !== "recovery" && <>
@@ -163,8 +163,8 @@ export default function SupplierRegistration({ language = "ar" }: { language?: "
         <label className="mb-1 block text-sm font-bold" htmlFor="supplier-phone">{zh ? "联系电话" : "رقم الهاتف"} {mode === "login" ? (zh ? "（如需完成注册）" : "(إذا كنت تكمل التسجيل)") : ""}</label>
         <input id="supplier-phone" type="tel" required={mode === "signup"} value={phone} onChange={(e) => setPhone(e.target.value)} className="mb-3 w-full rounded-xl border border-[#dce4de] px-3 py-3 outline-none focus:border-[#28745d]" placeholder="+966..." />
         {mode === "signup" && <>
-          <label className="mb-1 block text-sm font-bold" htmlFor="supplier-description">业务介绍（选填）</label>
-          <textarea id="supplier-description" rows={3} value={description} onChange={(e) => setDescription(e.target.value)} className="mb-3 w-full rounded-xl border border-[#dce4de] px-3 py-3 outline-none focus:border-[#28745d]" placeholder="请介绍您的店铺所提供的产品或服务" />
+          <label className="mb-1 block text-sm font-bold" htmlFor="supplier-description">{zh ? "业务介绍（选填）" : "وصف النشاط (اختياري)"}</label>
+          <textarea id="supplier-description" rows={3} value={description} onChange={(e) => setDescription(e.target.value)} className="mb-3 w-full rounded-xl border border-[#dce4de] px-3 py-3 outline-none focus:border-[#28745d]" placeholder={zh ? "请介绍您的店铺所提供的产品或服务" : "ما المنتجات أو الخدمات التي يقدمها متجرك؟"} />
         </>}
         </>}
         <button disabled={busy} type="submit" className="w-full rounded-xl bg-[#28745d] px-5 py-3 font-bold text-white disabled:opacity-60">{busy ? (zh ? "处理中..." : "جارٍ المعالجة...") : mode === "signup" ? (zh ? "创建账户并提交申请" : "إنشاء حساب وإرسال الطلب") : mode === "recovery" ? (zh ? "保存新密码" : "حفظ كلمة المرور الجديدة") : (zh ? "登录" : "تسجيل الدخول")}</button>
@@ -183,7 +183,7 @@ export default function SupplierRegistration({ language = "ar" }: { language?: "
           setBusy(false);
           setMessage(error ? error.message : zh ? "如果该邮箱已注册，您将收到密码重置邮件。请检查收件箱和垃圾邮件。" : "إذا كان البريد مسجلًا، فستصلك رسالة لإعادة تعيين كلمة المرور. افحص الوارد والرسائل غير المرغوب فيها.");
         }} className="mt-3 text-sm font-bold text-[#28745d] underline">{zh ? "忘记密码？" : "نسيت كلمة المرور؟"}</button>}
-        {mode === "recovery" && <button type="button" onClick={() => { setMode("login"); setPassword(""); setMessage(""); }} className="mt-3 text-sm font-bold text-[#28745d] underline">返回登录</button>}
+        {mode === "recovery" && <button type="button" onClick={() => { setMode("login"); setPassword(""); setMessage(""); }} className="mt-3 text-sm font-bold text-[#28745d] underline">{zh ? "返回登录" : "العودة إلى تسجيل الدخول"}</button>}
         {message && <p role="status" className="mt-4 rounded-xl bg-[#edf4f0] p-3 text-sm leading-7">{message}</p>}
         <p className="mt-3 text-xs leading-6 text-[#7b8982]">{zh ? "目前尚未开放在线支付或购物功能。" : "لا توجد مدفوعات أو عمليات شراء مفعّلة في هذه المرحلة."}</p>
       </form>}
