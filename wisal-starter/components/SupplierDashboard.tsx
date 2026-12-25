@@ -49,7 +49,7 @@ const copy = {
   },
 } as const;
 
-export default function SupplierDashboard({
+const categoryNamesZh: Record<string, string> = {\n  "الإلكترونيات": "电子产品", "الأزياء والملابس": "服装鞋包", "الأطفال": "母婴与儿童",\n  "الجمال والعناية": "美妆与个人护理", "الرياضة": "运动与户外", "الكتب": "图书",\n  "المستلزمات المكتبية": "办公用品", "المنزل والمطبخ": "家居与厨房",\n};\n\nexport default function SupplierDashboard({
   supplier,
   onSignOut,
   language = "ar",
@@ -147,7 +147,7 @@ export default function SupplierDashboard({
             <label className="text-sm font-bold">{t.category}
               <select required value={categoryId} onChange={(e) => setCategoryId(e.target.value)} className="mt-1 w-full rounded-xl border border-[#dce4de] bg-white px-3 py-3 font-normal">
                 <option value="" disabled>{t.choose}</option>
-                {categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
+                {categories.map((category) => <option key={category.id} value={category.id}>{language === "zh" ? (categoryNamesZh[category.name] ?? category.name) : category.name}</option>)}
               </select>
             </label>
             <label className="text-sm font-bold">{t.stock}
