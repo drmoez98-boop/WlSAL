@@ -122,52 +122,6 @@ const copy = {
     safe: "A clear shopping experience",
     safeText: "Order, payment, shipping, and return policies will be presented before checkout."
   },
-  zh: {
-    navShop: "开始选购",
-    navHow: "如何运作",
-    navSuppliers: "供应商合作",
-    navAbout: "关于 WISAL",
-    supplierCta: "加入供应商网络",
-    eyebrow: "连接世界市场",
-    titleA: "让世界更近，",
-    titleB: "让选择因 WISAL 而更广阔。",
-    intro: "WISAL 是一个国际多供应商电子商务平台，致力于连接阿拉伯地区及全球市场的供应商、商业伙伴与消费者，让优质商品跨越市场边界，触达更多客户。",
-    explore: "探索精选商品",
-    partner: "成为 WISAL 合作伙伴",
-    network: "连接阿拉伯与全球供应网络",
-    networkText: "持续拓展跨市场供应商与商业伙伴网络。",
-    choice: "多元品类与丰富选择",
-    choiceText: "在一个精心组织的平台中发现不同品类与商品。",
-    clarity: "每一步都清晰透明",
-    clarityText: "购买前清楚了解商品信息、订单、配送及退货政策。",
-    categories: "探索 WISAL 的世界",
-    categoriesSub: "多元品类，发现更多灵感与选择。",
-    products: "精选商品",
-    productsSub: "探索 WISAL 市场中的精选商品。",
-    allProducts: "全部商品",
-    noProducts: "我们正在准备首批精选商品，敬请期待。",
-    loading: "正在加载商品……",
-    loadError: "商店信息暂时无法加载。",
-    howTitle: "从挑选到收货，体验简单清晰",
-    how1: "发现心仪好物",
-    how1Text: "浏览商品与分类，在决定购买前了解商品详情。",
-    how2: "完成预付款订单",
-    how2Text: "在线购物启用后，平台仅接受预付款订单。",
-    how3: "跟踪配送与收货",
-    how3Text: "供应、配送及订单更新均按照公布的服务政策进行。",
-    supplierTitle: "您是供应商或品牌方吗？",
-    supplierText: "加入 WISAL 商业网络，展示您的商品，拓展进入阿拉伯及国际市场的合作机会。",
-    supplierButton: "了解合作方式",
-    aboutTitle: "WISAL——连接世界市场的商业平台",
-    aboutText: "我们正在打造一个国际电子商务体验，将多元供应资源与清晰可靠的服务相结合，推动跨市场商业合作，让商品与机会连接更广阔的世界。",
-    aboutButton: "了解 WISAL",
-    status: "目前可浏览商品。待支付与运营服务准备就绪后，将开放在线下单。",
-    footer: "版权所有。",
-    language: "语言",
-    currency: "显示价格以沙特里亚尔计价",
-    safe: "清晰安心的购物体验",
-    safeText: "订单、支付、配送及退货政策将在结账前向客户清楚展示。"
-  }
 };
 
 export default function Home() {
@@ -176,11 +130,10 @@ export default function Home() {
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
-  const [language, setLanguage] = useState<"ar" | "en" | "zh">("ar");
+  const [language, setLanguage] = useState<"ar" | "en">("ar");
 
   const t = copy[language];
   const isArabic = language === "ar";
-  const isChinese = language === "zh";
 
   useEffect(() => {
     let active = true;
@@ -223,7 +176,7 @@ export default function Home() {
   }
 
   return (
-    <main lang={language === "zh" ? "zh-CN" : language} dir={isArabic ? "rtl" : "ltr"} className="min-h-screen overflow-hidden bg-[#f5f1e8] text-[#173c36]">
+    <main lang={language} dir={isArabic ? "rtl" : "ltr"} className="min-h-screen overflow-hidden bg-[#f5f1e8] text-[#173c36]">
       <header className="relative z-30 border-b border-[#ded8cc] bg-[#faf8f3]">
         <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-4 px-5 py-4 md:px-10 lg:px-14">
           <a href="/" className="group flex items-center gap-3" aria-label="WISAL home">
@@ -250,7 +203,7 @@ export default function Home() {
         <div className="pointer-events-none absolute inset-0 opacity-60" style={{backgroundImage:"radial-gradient(#c7b991 0.65px, transparent 0.65px)",backgroundSize:"17px 17px"}} />
         <div className="relative mx-auto grid max-w-[1440px] gap-10 px-5 py-12 md:px-10 md:py-16 lg:grid-cols-[.92fr_1.08fr] lg:items-center lg:gap-16 lg:px-14 lg:py-20">
           <div className="relative z-10 max-w-2xl">
-            <div className="mb-7 flex items-center gap-3 text-[9px] font-bold tracking-[.3em] text-[#a27d42]"><span className="h-px w-10 bg-[#b48d4d]" /> {isChinese ? "WISAL · 全球精选" : isArabic ? "وِصال · الإصدار العالمي" : "WISAL · GLOBAL EDITION"} <span className="h-px w-10 bg-[#b48d4d]" /></div>
+            <div className="mb-7 flex items-center gap-3 text-[9px] font-bold tracking-[.3em] text-[#a27d42]"><span className="h-px w-10 bg-[#b48d4d]" /> {isArabic ? "وِصال · الإصدار العالمي" : "WISAL · GLOBAL EDITION"} <span className="h-px w-10 bg-[#b48d4d]" /></div>
             <h1 className="font-serif text-[3.25rem] font-medium leading-[1.17] tracking-[-.045em] text-[#173d35] sm:text-6xl lg:text-[5.3rem] xl:text-[6.1rem]">
               {t.titleA}<br /><span className="italic text-[#a98245]">{t.titleB}</span>
             </h1>
@@ -270,7 +223,7 @@ export default function Home() {
               <div className="relative row-span-2 overflow-hidden bg-[#d8d0c2]">
                 <img src="https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=1100&q=88" alt="Contemporary fashion editorial" className="h-full w-full object-cover object-center" />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#172f29]/55 via-transparent to-transparent" />
-                <div className="absolute bottom-6 right-6 text-white"><p className="text-[9px] font-semibold tracking-[.28em]">{isChinese ? "WISAL 精选" : isArabic ? "اختيارات وِصال" : "THE WISAL EDIT"}</p><p className="mt-2 font-serif text-3xl sm:text-4xl">{isArabic ? "ذوقٌ بلا حدود" : isChinese ? "品味无界" : "Beyond borders"}</p></div>
+                <div className="absolute bottom-6 right-6 text-white"><p className="text-[9px] font-semibold tracking-[.28em]">{isArabic ? "اختيارات وِصال" : "THE WISAL EDIT"}</p><p className="mt-2 font-serif text-3xl sm:text-4xl">{isArabic ? "ذوقٌ بلا حدود" : "Beyond borders"}</p></div>
               </div>
               <div className="relative overflow-hidden bg-[#e1d8c9]">
                 <img src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=800&q=88" alt="Refined contemporary interior" className="h-full w-full object-cover" />
@@ -279,11 +232,11 @@ export default function Home() {
               <div className="relative overflow-hidden bg-[#d8d0c2]">
                 <img src="https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=800&q=88" alt="Luxury fragrance still life" className="h-full w-full object-cover" />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#172f29]/35 to-transparent" />
-                <span className="absolute bottom-4 left-4 border border-white/70 px-3 py-2 text-[8px] font-semibold tracking-[.25em] text-white">{isChinese ? "探索更多" : isArabic ? "اكتشف المزيد" : "DISCOVER MORE"}</span>
+                <span className="absolute bottom-4 left-4 border border-white/70 px-3 py-2 text-[8px] font-semibold tracking-[.25em] text-white">{isArabic ? "اكتشف المزيد" : "DISCOVER MORE"}</span>
               </div>
               <div className="absolute -left-4 top-8 hidden border border-[#b48d4d] bg-[#f8f5ee] px-5 py-4 shadow-xl sm:block"><p className="font-serif text-2xl text-[#173d35]">W.</p><p className="mt-1 text-[7px] font-bold tracking-[.22em] text-[#a27d42]">A WORLD OF CHOICE</p></div>
             </div>
-            <div className="mt-4 flex items-center justify-between text-[8px] font-semibold tracking-[.2em] text-[#8b877b]"><span>{isChinese ? "风格 · 生活 · 发现" : isArabic ? "الأناقة · الحياة · الاكتشاف" : "STYLE · LIVING · DISCOVERY"}</span><span>WISAL / 001</span></div>
+            <div className="mt-4 flex items-center justify-between text-[8px] font-semibold tracking-[.2em] text-[#8b877b]"><span>{isArabic ? "الأناقة · الحياة · الاكتشاف" : "STYLE · LIVING · DISCOVERY"}</span><span>WISAL / 001</span></div>
           </div>
         </div>
       </section>
@@ -298,7 +251,7 @@ export default function Home() {
 
       <section id="categories" className="mx-auto max-w-7xl px-4 py-16 md:px-8 md:py-24">
         <div className="mb-7"><p className="text-xs font-black tracking-[.18em] text-[#b18a43]">DISCOVER BY CATEGORY</p><h2 className="mt-2 text-3xl font-black">{t.categories}</h2><p className="mt-2 text-sm text-[#78877f]">{t.categoriesSub}</p></div>
-        {loading ? <p className="rounded-2xl bg-white p-5 text-sm text-[#71817a]">{t.loading}</p> : categories.length === 0 ? <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">{(isArabic ? ["الإلكترونيات","الأزياء","المنزل والمطبخ","الجمال والعناية","الأطفال","الرياضة","الكتب","المستلزمات المكتبية"] : isChinese ? ["电子产品","时尚服饰","家居与厨房","美容与护理","儿童用品","运动户外","图书","办公用品"] : ["Electronics","Fashion","Home & Kitchen","Beauty & Care","Children","Sports","Books","Office Supplies"]).map((name,index)=><div key={name} className="border border-[#e1d8c6] bg-[#fffdf8] p-5 shadow-sm"><span className="text-2xl">{categoryIcons[index]}</span><p className="mt-3 text-sm font-bold">{name}</p></div>)}</div> : <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">{categories.map((category,index)=><button type="button" key={category.id} onClick={()=>chooseCategory(category.id)} aria-pressed={selectedCategory===category.id} className={`rounded-2xl border p-5 text-start transition hover:-translate-y-0.5 hover:border-[#8aab98] hover:shadow-md ${selectedCategory===category.id ? "border-[#28745d] bg-[#edf4ef]" : "border-[#e6ebe5] bg-white"}`}><span className="text-2xl">{iconForCategory(category.name,index)}</span><p className="mt-3 text-sm font-bold">{category.name}</p></button>)}</div>}
+        {loading ? <p className="rounded-2xl bg-white p-5 text-sm text-[#71817a]">{t.loading}</p> : categories.length === 0 ? <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">{(isArabic ? ["الإلكترونيات","الأزياء","المنزل والمطبخ","الجمال والعناية","الأطفال","الرياضة","الكتب","المستلزمات المكتبية"] : ["Electronics","Fashion","Home & Kitchen","Beauty & Care","Children","Sports","Books","Office Supplies"]).map((name,index)=><div key={name} className="border border-[#e1d8c6] bg-[#fffdf8] p-5 shadow-sm"><span className="text-2xl">{categoryIcons[index]}</span><p className="mt-3 text-sm font-bold">{name}</p></div>)}</div> : <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">{categories.map((category,index)=><button type="button" key={category.id} onClick={()=>chooseCategory(category.id)} aria-pressed={selectedCategory===category.id} className={`rounded-2xl border p-5 text-start transition hover:-translate-y-0.5 hover:border-[#8aab98] hover:shadow-md ${selectedCategory===category.id ? "border-[#28745d] bg-[#edf4ef]" : "border-[#e6ebe5] bg-white"}`}><span className="text-2xl">{iconForCategory(category.name,index)}</span><p className="mt-3 text-sm font-bold">{category.name}</p></button>)}</div>}
       </section>
 
       <section id="products" className="bg-[#f0f4f0] py-14 md:py-20">
@@ -337,7 +290,7 @@ export default function Home() {
           <div><p className="font-bold">{t.navShop}</p><div className="mt-3 flex flex-col gap-2 text-sm text-[#bdcec4]"><a href="#categories" className="hover:text-white">{t.categories}</a><a href="#products" className="hover:text-white">{t.products}</a></div></div>
           <div><p className="font-bold">{t.navSuppliers}</p><div className="mt-3 flex flex-col gap-2 text-sm text-[#bdcec4]"><a href="/supplier" className="hover:text-white">{t.supplierCta}</a><a href="mailto:wisalmarketplace@gmail.com" className="hover:text-white">wisalmarketplace@gmail.com</a></div></div>
         </div>
-        <div className="border-t border-white/10"><div className="mx-auto flex max-w-7xl flex-wrap justify-between gap-2 px-4 py-5 text-xs text-[#a8bdb2] md:px-8"><span>© {new Date().getFullYear()} WISAL. {t.footer}</span><span>{isChinese ? "连接阿拉伯市场与全球市场" : isArabic ? "الأسواق العربية والعالمية" : "Arab & Global Markets"}</span></div></div>
+        <div className="border-t border-white/10"><div className="mx-auto flex max-w-7xl flex-wrap justify-between gap-2 px-4 py-5 text-xs text-[#a8bdb2] md:px-8"><span>© {new Date().getFullYear()} WISAL. {t.footer}</span><span>{isArabic ? "الأسواق العربية والعالمية" : "Arab & Global Markets"}</span></div></div>
       </footer>
     </main>
   );
