@@ -185,7 +185,7 @@ export default function AdminDashboard() {
   async function toggleProduct(product: Product) {
     if (!supabase) return;
     const next = !product.is_active;
-    const hasChineseText = /[\\u3400-\\u9FFF]/.test(`${product.name} ${product.description ?? ""}`);
+    const hasChineseText = /[\u3400-\u9FFF]/.test(`${product.name} ${product.description ?? ""}`);
     if (next && hasChineseText) {
       setMessage("لا يمكن نشر هذا المنتج بعد؛ بياناته تتضمن نصًا صينيًا ولم تُجهز ترجمته العربية والإنجليزية بعد.");
       return;
