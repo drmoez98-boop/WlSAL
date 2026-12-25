@@ -56,7 +56,7 @@ END $$;
 
 -- Remove all previous product policies so the old public table path cannot
 -- reveal supplier IDs, source prices, or supplier-submitted media.
-DO $$$
+DO $
 DECLARE p record;
 BEGIN
   FOR p IN
