@@ -49,7 +49,18 @@ const copy = {
   },
 } as const;
 
-const categoryNamesZh: Record<string, string> = {\n  "الإلكترونيات": "电子产品", "الأزياء والملابس": "服装鞋包", "الأطفال": "母婴与儿童",\n  "الجمال والعناية": "美妆与个人护理", "الرياضة": "运动与户外", "الكتب": "图书",\n  "المستلزمات المكتبية": "办公用品", "المنزل والمطبخ": "家居与厨房",\n};\n\nexport default function SupplierDashboard({
+const categoryNamesZh: Record<string, string> = {
+  "الإلكترونيات": "电子产品",
+  "الأزياء والملابس": "服装鞋包",
+  "الأطفال": "母婴与儿童",
+  "الجمال والعناية": "美妆与个人护理",
+  "الرياضة": "运动与户外",
+  "الكتب": "图书",
+  "المستلزمات المكتبية": "办公用品",
+  "المنزل والمطبخ": "家居与厨房",
+};
+
+export default function SupplierDashboard({
   supplier,
   onSignOut,
   language = "ar",
