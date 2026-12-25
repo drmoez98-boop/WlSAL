@@ -6,7 +6,8 @@ import SupplierDashboard from "./SupplierDashboard";
 
 type SupplierRecord = { id: string; status: string; store_name: string };
 
-export default function SupplierRegistration({ language = "ar" }: { language?: "ar" | "zh" }) {\n  const zh = language === "zh";
+export default function SupplierRegistration({ language = "ar" }: { language?: "ar" | "zh" }) {
+  const zh = language === "zh";
   const [mode, setMode] = useState<"signup" | "login" | "recovery">("signup");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
