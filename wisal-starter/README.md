@@ -35,4 +35,4 @@ Do not use the `service_role` key in browser code.
 4. Add secure order creation and supplier/customer access policies.
 6. Add payment provider integration only after order and refund rules are defined.
 
-WISAL has not finalized a commission or alternative revenue model. Do not display, calculate, or collect any commission until a new business decision is approved.
+WISAL does not charge suppliers a percentage commission. The supplier and WISAL agree on a supply price; WISAL independently sets the final customer-facing resale price. Internal pricing must account for applicable shipping, customs, taxes, other costs, and a WISAL margin selected by the business. Do not expose the internal margin as a separate line item to suppliers or customers. Customers see the final offer price and any legally required tax or fee disclosures. The product data model and admin workflow must keep supplier supply price separate from customer-facing sale price before real checkout is enabled.
