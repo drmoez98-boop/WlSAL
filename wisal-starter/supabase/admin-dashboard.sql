@@ -1,5 +1,5 @@
 -- WISAL admin dashboard setup
--- Run after the private supplier-pricing migration.
+-- Run this first, before the private supplier-pricing migration.
 -- Promotes only the confirmed WISAL administration account and grants
 -- the minimum RLS policies required to review supplier applications.
 DO $$
