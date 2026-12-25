@@ -168,7 +168,9 @@ const copy = {
     safe: "清晰安心的购物体验",
     safeText: "订单、支付、配送及退货政策将在结账前向客户清楚展示。"
   }
-}; {
+};
+
+export default function Home() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
