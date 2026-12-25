@@ -39,11 +39,11 @@ alter table public.commissions
   alter column commission_rate drop not null,
   alter column commission_amount drop default,
   alter column commission_amount drop not null,
-  add column status text not null default 'pending';
+  add column status text;
 
 alter table public.commissions
   add constraint commissions_status_valid
-  check (status in ('pending', 'approved', 'payable', 'paid', 'reversed'));
+  check (status is null or status in ('pending', 'approved', 'payable', 'paid', 'reversed'));
 
 -- 3) Record payment attempts/results. Client-side inserts/updates are not permitted.
 create table if not exists public.payments (
