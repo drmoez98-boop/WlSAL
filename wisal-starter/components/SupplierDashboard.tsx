@@ -9,7 +9,7 @@ type Product = {
   id: string;
   name: string;
   description: string | null;
-  price: number;
+  supplier_supply_price: number;
   stock: number | null;
   image_url: string | null;
   is_active: boolean | null;
@@ -22,7 +22,7 @@ const copy = {
     approval: "حالة اعتماد المتجر", approved: "معتمد", rejected: "غير معتمد", pending: "قيد المراجعة",
     waiting: "يمكنك متابعة بيانات المتجر، لكن إضافة المنتجات والنشر غير متاحين حتى اعتماد الإدارة.",
     add: "إضافة منتج جديد", draftNote: "سيُحفظ المنتج كمسودة غير منشورة، ولا يمكن نشره من حساب المورد.",
-    productName: "اسم المنتج", price: "السعر", category: "التصنيف", choose: "اختر التصنيف", stock: "الكمية المتاحة",
+    productName: "اسم المنتج", price: "سعر التوريد المتفق عليه (داخلي)", category: "التصنيف", choose: "اختر التصنيف", stock: "الكمية المتاحة",
     image: "رابط صورة المنتج (اختياري)", description: "وصف المنتج (اختياري)", save: "حفظ كمسودة", saving: "جارٍ الحفظ...",
     myProducts: "منتجات متجري", item: "منتج", loading: "جارٍ تحميل المنتجات...", empty: "لا توجد منتجات مسجلة في متجرك حتى الآن.",
     published: "منشور", draft: "مسودة", db: "تعذر الاتصال بقاعدة البيانات. راجع إعدادات الموقع.",
@@ -37,7 +37,7 @@ const copy = {
     approval: "店铺审核状态", approved: "已通过", rejected: "未通过", pending: "审核中",
     waiting: "您可以查看店铺资料。店铺通过审核后，方可添加商品；商品发布由WISAL管理团队负责。",
     add: "添加新商品", draftNote: "商品将保存为未发布的草稿，供应商账户不能直接发布商品。买家端的阿拉伯语和英语商品展示尚未完成，请先保存草稿，暂勿申请发布。",
-    productName: "商品名称", price: "价格", category: "商品分类", choose: "请选择分类", stock: "可售库存",
+    productName: "商品名称", price: "约定供货价（仅WISAL内部可见）", category: "商品分类", choose: "请选择分类", stock: "可售库存",
     image: "商品图片链接（选填）", description: "商品描述（选填）", save: "保存为草稿", saving: "正在保存…",
     myProducts: "我的商品", item: "件商品", loading: "正在加载商品…", empty: "您的店铺目前还没有商品。",
     published: "已发布", draft: "草稿", db: "无法连接数据库，请检查网站设置。",
@@ -90,7 +90,7 @@ export default function SupplierDashboard({
     }
     setLoading(true);
     const [productResult, categoryResult] = await Promise.all([
-      supabase.from("products").select("id,name,description,price,stock,image_url,is_active,created_at").eq("supplier_id", supplier.id).order("created_at", { ascending: false }),
+      supabase.from("products").select("id,name,description,supplier_supply_price,stock,image_url,is_active,created_at").eq("supplier_id", supplier.id).order("created_at", { ascending: false }),
       supabase.from("categories").select("id,name").eq("is_active", true).order("name"),
     ]);
     if (productResult.error) setMessage(t.loadProducts + productResult.error.message);
@@ -115,7 +115,7 @@ export default function SupplierDashboard({
     setSaving(true);
     const { error } = await supabase.from("products").insert({
       supplier_id: supplier.id, category_id: categoryId, name: name.trim(),
-      description: description.trim() || null, price: parsedPrice, stock: parsedStock,
+      description: description.trim() || null, supplier_supply_price: parsedPrice, stock: parsedStock,
       image_url: imageUrl.trim() || null, is_active: false,
     });
     setSaving(false);
@@ -188,7 +188,7 @@ export default function SupplierDashboard({
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-bold">{product.name}</p>
-                  <p className="mt-1 text-sm text-[#68766f]">{Number(product.price).toFixed(2)} · {t.stock}: {product.stock ?? 0}</p>
+                  <p className="mt-1 text-sm text-[#68766f]">{Number(product.supplier_supply_price).toFixed(2)} · {t.stock}: {product.stock ?? 0}</p>
                   <span className={product.is_active ? "mt-2 inline-block rounded-full bg-[#e4f3e9] px-2 py-1 text-xs font-bold text-[#28745d]" : "mt-2 inline-block rounded-full bg-[#fff3d9] px-2 py-1 text-xs font-bold text-[#8a641c]"}>{product.is_active ? t.published : t.draft}</span>
                 </div>
               </article>
