@@ -199,7 +199,7 @@ export default function AdminDashboard() {
       setMessage("أدخل تكاليف المنتج وهامش وِصال واحفظ سعر العرض أولًا.");
       return;
     }
-    const { error } = await supabase.from("products").update({ is_active: next }).eq("id", product.id);
+    const { error } = await supabase.rpc("wisal_admin_set_product_active", { p_product_id: product.id, p_is_active: next });
     setBusyId("");
     if (error) {
       setMessage("تعذر تحديث المنتج: " + error.message);
@@ -239,16 +239,16 @@ export default function AdminDashboard() {
     }
     const customerPrice = Number((supply + shipping + customs + other + margin).toFixed(2));
     setBusyId(product.id);
-    const { error } = await supabase.from("products").update({
-      shipping_cost: shipping,
-      customs_cost: customs,
-      other_costs: other,
-      wisal_margin: margin,
-      customer_price: customerPrice,
-      storefront_name: storefrontName,
-      storefront_description: storefrontDescription || null,
-      storefront_image_url: storefrontImage || null,
-    }).eq("id", product.id);
+    const { error } = await supabase.rpc("wisal_admin_save_product", {
+      p_product_id: product.id,
+      p_shipping_cost: shipping,
+      p_customs_cost: customs,
+      p_other_costs: other,
+      p_wisal_margin: margin,
+      p_storefront_name: storefrontName,
+      p_storefront_description: storefrontDescription || null,
+      p_storefront_image_url: storefrontImage || null,
+    });
     setBusyId("");
     if (error) {
       setMessage("تعذر حفظ تسعير وعرض المنتج: " + error.message);
