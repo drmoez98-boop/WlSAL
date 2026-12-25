@@ -75,6 +75,13 @@ WITH CHECK (
   )
 );
 
+-- Strip inherited table privileges, then grant suppliers only the minimum
+-- needed to submit and review their own source product records.
+REVOKE ALL ON public.products FROM PUBLIC, anon, authenticated;
+GRANT SELECT ON public.products TO authenticated;
+GRANT INSERT (supplier_id, category_id, name, description, price, supplier_supply_price, stock, image_url, is_active)
+ON public.products TO authenticated;
+
 -- The public catalog deliberately contains only WISAL-approved presentation
 -- fields. Supplier IDs, source URLs, supply price, costs, and margin are absent.
 DROP VIEW IF EXISTS public.wisal_storefront_products;
