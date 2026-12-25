@@ -1,39 +1,73 @@
-# WISAL — starter website
+# WISAL — marketplace starter
 
-This is a fresh, responsive Next.js starter for the WISAL Arabic marketplace.
+Responsive Next.js storefront and supplier/admin portal for WISAL.
 
-## Important status
-- This is a **starter interface**, not a production marketplace.
-- It does not process orders, payments, supplier approvals, or commissions.
-- Product/category cards are placeholders until the exact existing Supabase column names and access policies are reviewed.
-- No database tables or policies are created or changed by this project.
+## Current implementation status
 
-## Requirements
+This branch is a marketplace foundation, **not yet a production-ready checkout**.
+
+Implemented in the application:
+- Arabic and English customer storefront.
+- Supplier registration, sign-in, password recovery, and supplier dashboard.
+- Admin sign-in, supplier review, product presentation, and pricing controls.
+- Separation of internal supplier sourcing data from the public WISAL catalog.
+- Public product listing through the curated `wisal_storefront_products` view.
+
+Not yet implemented:
+- Customer cart, order creation, order tracking, refunds, or a live payment provider.
+- Automated supplier settlement and shipping integrations.
+- Production readiness tests against the live Supabase project.
+
+The Chinese language is intentionally excluded from the customer shopping language selector. Chinese localization belongs to WISAL's supplier-facing introduction and Chinese supplier onboarding experience; that dedicated experience still needs to be completed.
+
+## Important business model
+
+WISAL agrees an internal supply price with each supplier. WISAL independently determines the final customer-facing resale price. The internal price difference/margin is not displayed as a separate line item to suppliers or customers. Do not implement a supplier percentage commission unless the business explicitly changes this model.
+
+Customer-facing product data must not reveal supplier names, supplier IDs, supplier contact details, supplier-submitted source image URLs, supply prices, internal costs, or WISAL margin.
+
+## Requirements and local development
+
 - Node.js 18.17 or newer
 - npm
 
-## Run locally
 ```bash
 npm install
 cp .env.example .env.local
 npm run dev
 ```
-Then open http://localhost:3000.
+
+Open http://localhost:3000.
 
 ## Supabase environment
-Add the existing project's URL and the **anon/public key** to `.env.local`:
+
+Set the existing project's URL and the **anon/public key** in `.env.local` and in the hosting environment:
+
 ```env
 NEXT_PUBLIC_SUPABASE_URL=https://YOUR_PROJECT.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=YOUR_ANON_KEY
 ```
-Do not use the `service_role` key in browser code.
 
-## Next implementation sequence
-1. Confirm the existing `products` and `categories` column names.
-2. Connect the storefront to approved/active products using safe public read policies.
-3. Build authentication and supplier onboarding.
-4. Add secure order creation and supplier/customer access policies.
-5. Add server-side commission calculation and admin-only commission settings.
-6. Add payment provider integration only after order and refund rules are defined.
+Never put the `service_role` key in browser code or any `NEXT_PUBLIC_` variable.
 
-The agreed initial commission direction is 10% of product value only, excluding shipping and taxes; category-specific rates and temporary supplier discounts should be managed by administrators. This is a business rule to implement later, not an active payment calculation in this starter.
+## Supabase setup — read before running SQL
+
+The SQL files change database permissions and product visibility. Do not run them blindly on a live database.
+
+1. Confirm that the intended WISAL admin account exists and that `wisalmarketplace@gmail.com` is the correct administration email.
+2. Take a database backup/export and inspect existing `products` rows, especially the `price` column. The migration requires every existing product to have a positive supply price.
+3. In Supabase SQL Editor, run `supabase/admin-dashboard.sql` first. It promotes the intended WISAL account to admin and adds admin access to supplier applications.
+4. Review `supabase/migrations/20261225070000_wisal_private_supplier_pricing.sql` before running it. It:
+   - Adds internal supply-price, cost, margin, and WISAL storefront fields.
+   - Copies each existing `products.price` into `supplier_supply_price` where needed.
+   - Pauses **all existing product listings** by setting `is_active = false` and clears customer prices. This is deliberate: legacy prices must not be exposed as customer resale prices.
+   - Removes existing product-table policies and replaces them with supplier/admin-only reads, approved-supplier draft inserts, and admin-only pricing/publishing RPC functions.
+   - Creates the public `wisal_storefront_products` view with only WISAL-approved customer-facing fields.
+5. Only after reviewing the impact and confirming the backup, run the migration in Supabase SQL Editor.
+6. Test admin login, supplier approval, supplier product submission, admin pricing, and public catalog visibility using separate test accounts before enabling any real customer checkout.
+
+If the migration stops because a legacy product has a missing or non-positive price, do not bypass the check or invent a price. Inspect and correct the affected records deliberately, then retry.
+
+## Launch blockers
+
+Before accepting real orders, WISAL still needs a defined and tested customer checkout, prepaid payment provider, order records and state transitions, cancellation/refund handling, supplier fulfilment workflow, shipping rules, and operational/legal review for the markets served. Do not claim that payments or purchases are active until those systems have been integrated and tested.
