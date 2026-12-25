@@ -62,23 +62,4 @@ WITH CHECK (
   )
 );
 
--- 4) Admin-only permission to manage category commission rates.
-DROP POLICY IF EXISTS "Admins can update categories" ON public.categories;
-CREATE POLICY "Admins can update categories"
-ON public.categories FOR UPDATE TO authenticated
-USING (
-  EXISTS (
-    SELECT 1 FROM public.profiles
-    WHERE profiles.id = auth.uid() AND profiles.role = 'admin'
-  )
-)
-WITH CHECK (
-  EXISTS (
-    SELECT 1 FROM public.profiles
-    WHERE profiles.id = auth.uid() AND profiles.role = 'admin'
-  )
-);
-
--- 5) Set the agreed launch commission to 3% for every existing category.
-UPDATE public.categories
-SET commission_rate = 3;
+-- Commission settings are intentionally omitted until WISAL defines a new revenue model.
