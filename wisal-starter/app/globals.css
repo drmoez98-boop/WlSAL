@@ -1,9 +1,27 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700;800&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-:root { color-scheme: light; }
+:root {
+  color-scheme: light;
+  --wisal-forest: #173d35;
+  --wisal-gold: #b48d4d;
+  --wisal-ivory: #faf8f3;
+}
 * { box-sizing: border-box; }
-html { direction: rtl; }
-body { margin: 0; background: #faf9f6; color: #183b36; font-family: Arial, Tahoma, sans-serif; }
+html { direction: rtl; scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--wisal-ivory);
+  color: var(--wisal-forest);
+  font-family: 'Noto Sans Arabic', 'DM Sans', 'Segoe UI', Tahoma, sans-serif;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, .font-serif {
+  font-family: 'Cormorant Garamond', 'Noto Sans Arabic', Georgia, serif;
+}
 button, a { -webkit-tap-highlight-color: transparent; }
+::selection { background: #d8c49a; color: #173d35; }
