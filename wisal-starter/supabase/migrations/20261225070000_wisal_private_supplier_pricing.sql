@@ -17,7 +17,7 @@ UPDATE public.products
 SET supplier_supply_price = COALESCE(supplier_supply_price, price),
     storefront_name = COALESCE(storefront_name, name),
     storefront_description = COALESCE(storefront_description, description),
-    storefront_image_url = COALESCE(storefront_image_url, image_url);
+    storefront_image_url = NULL;
 
 -- Never expose legacy supplier-entered prices as customer prices.
 -- Existing listings are paused until WISAL reviews and prices them.
