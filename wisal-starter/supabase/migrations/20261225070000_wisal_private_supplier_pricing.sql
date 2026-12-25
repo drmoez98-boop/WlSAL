@@ -25,7 +25,7 @@ UPDATE public.products SET is_active = false, customer_price = NULL;
 
 -- Fail clearly before enforcing constraints if legacy product rows have no
 -- usable supplier price. This avoids silently inventing a source price.
-DO $
+DO $$
 BEGIN
   IF EXISTS (
     SELECT 1 FROM public.products
@@ -33,12 +33,12 @@ BEGIN
   ) THEN
     RAISE EXCEPTION 'Migration paused: one or more products have a missing or non-positive supplier price. Review legacy product rows before retrying.';
   END IF;
-END $;
+END $$;
 
 ALTER TABLE public.products
   ALTER COLUMN supplier_supply_price SET NOT NULL;
 
-DO $
+DO $$
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'products_supplier_supply_price_positive') THEN
     ALTER TABLE public.products ADD CONSTRAINT products_supplier_supply_price_positive
@@ -52,11 +52,11 @@ BEGIN
     ALTER TABLE public.products ADD CONSTRAINT products_customer_price_nonnegative
       CHECK (customer_price IS NULL OR customer_price > 0);
   END IF;
-END $;
+END $$;
 
 -- Remove all previous product policies so the old public table path cannot
 -- reveal supplier IDs, source prices, or supplier-submitted media.
-DO $$
+DO $$$
 DECLARE p record;
 BEGIN
   FOR p IN
