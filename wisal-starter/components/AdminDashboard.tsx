@@ -16,6 +16,7 @@ type Product = {
   id: string;
   supplier_id: string;
   name: string;
+  description: string | null;
   price: number;
   stock: number | null;
   is_active: boolean | null;
@@ -39,7 +40,7 @@ export default function AdminDashboard() {
     setLoading(true);
     const [supplierResult, productResult] = await Promise.all([
       supabase.from("suppliers").select("id,user_id,store_name,phone,description,status,created_at").order("created_at", { ascending: false }),
-      supabase.from("products").select("id,supplier_id,name,price,stock,is_active,created_at").order("created_at", { ascending: false }),
+      supabase.from("products").select("id,supplier_id,name,description,price,stock,is_active,created_at").order("created_at", { ascending: false }),
     ]);
     if (supplierResult.error || productResult.error) {
       setMessage(
@@ -183,8 +184,13 @@ export default function AdminDashboard() {
 
   async function toggleProduct(product: Product) {
     if (!supabase) return;
-    setBusyId(product.id);
     const next = !product.is_active;
+    const hasChineseText = /[\\u3400-\\u9FFF]/.test(`${product.name} ${product.description ?? ""}`);
+    if (next && hasChineseText) {
+      setMessage("لا يمكن نشر هذا المنتج بعد؛ بياناته تتضمن نصًا صينيًا ولم تُجهز ترجمته العربية والإنجليزية بعد.");
+      return;
+    }
+    setBusyId(product.id);
     const { error } = await supabase.from("products").update({ is_active: next }).eq("id", product.id);
     setBusyId("");
     if (error) {
