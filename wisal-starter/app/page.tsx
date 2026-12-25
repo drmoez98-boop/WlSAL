@@ -239,7 +239,7 @@ export default function Home() {
           </nav>
           <div className="flex items-center gap-2.5">
             <div className="flex items-center gap-1 border border-[#e4ded2] p-1" aria-label="Language">
-              {([["ar","العربية"],["en","EN"],["zh","中文"]] as const).map(([code,label]) => <button key={code} type="button" onClick={() => setLanguage(code)} aria-pressed={language===code} className={`px-2 py-1.5 text-[9px] font-bold transition ${language===code ? "bg-[#173d35] text-white" : "text-[#59685f] hover:text-[#b48d4d]"}`}>{label}</button>)}
+              {([["ar","العربية"],["en","EN"]] as const).map(([code,label]) => <button key={code} type="button" onClick={() => setLanguage(code)} aria-pressed={language===code} className={`px-2 py-1.5 text-[9px] font-bold transition ${language===code ? "bg-[#173d35] text-white" : "text-[#59685f] hover:text-[#b48d4d]"}`}>{label}</button>)}
             </div>
             <a href="/supplier" className="border border-[#173d35] bg-[#173d35] px-4 py-3 text-[10px] font-bold tracking-[.08em] text-[#fffdf7] transition hover:bg-[#b48d4d] hover:border-[#b48d4d]">{t.supplierCta}</a>
           </div>
