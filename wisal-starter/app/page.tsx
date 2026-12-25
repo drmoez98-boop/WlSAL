@@ -117,6 +117,7 @@ const copy = {
     aboutButton: "Discover WISAL",
     status: "Product browsing is available. Online checkout will be enabled when payment and operational readiness are complete.",
     footer: "All rights reserved.",
+    language: "العربية",
     currency: "Displayed prices are in Saudi riyals",
     safe: "A clear shopping experience",
     safeText: "Order, payment, shipping, and return policies will be presented before checkout."
