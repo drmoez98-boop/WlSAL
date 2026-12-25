@@ -115,7 +115,10 @@ export default function SupplierDashboard({
     setSaving(true);
     const { error } = await supabase.from("products").insert({
       supplier_id: supplier.id, category_id: categoryId, name: name.trim(),
-      description: description.trim() || null, supplier_supply_price: parsedPrice, stock: parsedStock,
+      description: description.trim() || null,
+      // Keep the legacy NOT NULL price column populated for existing schemas.
+      // Customer-facing pages read only wisal_storefront_products, never this value.
+      price: parsedPrice, supplier_supply_price: parsedPrice, stock: parsedStock,
       image_url: imageUrl.trim() || null, is_active: false,
     });
     setSaving(false);
