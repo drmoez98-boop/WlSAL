@@ -21,7 +21,6 @@ type Product = {
   is_active: boolean | null;
   created_at: string | null;
 };
-type Category = { id: string; name: string; commission_rate: number | null };
 
 export default function AdminDashboard() {
   const [email, setEmail] = useState("wisalmarketplace@gmail.com");
@@ -31,8 +30,6 @@ export default function AdminDashboard() {
   const [admin, setAdmin] = useState(false);
   const [suppliers, setSuppliers] = useState<Supplier[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
-  const [categories, setCategories] = useState<Category[]>([]);
-  const [rates, setRates] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(false);
   const [busyId, setBusyId] = useState("");
   const [message, setMessage] = useState("");
@@ -40,22 +37,18 @@ export default function AdminDashboard() {
   const loadData = useCallback(async () => {
     if (!supabase) return;
     setLoading(true);
-    const [supplierResult, productResult, categoryResult] = await Promise.all([
+    const [supplierResult, productResult] = await Promise.all([
       supabase.from("suppliers").select("id,user_id,store_name,phone,description,status,created_at").order("created_at", { ascending: false }),
       supabase.from("products").select("id,supplier_id,name,price,stock,is_active,created_at").order("created_at", { ascending: false }),
-      supabase.from("categories").select("id,name,commission_rate").order("name"),
     ]);
-    if (supplierResult.error || productResult.error || categoryResult.error) {
+    if (supplierResult.error || productResult.error) {
       setMessage(
         "تعذر تحميل بيانات الإدارة. تأكد من تنفيذ إعدادات صلاحيات المدير في Supabase. " +
-        [supplierResult.error?.message, productResult.error?.message, categoryResult.error?.message].filter(Boolean).join(" | ")
+        [supplierResult.error?.message, productResult.error?.message].filter(Boolean).join(" | ")
       );
     } else {
       setSuppliers((supplierResult.data ?? []) as Supplier[]);
       setProducts((productResult.data ?? []) as Product[]);
-      const rows = (categoryResult.data ?? []) as Category[];
-      setCategories(rows);
-      setRates(Object.fromEntries(rows.map((row) => [row.id, String(row.commission_rate ?? 3)])));
       setMessage("");
     }
     setLoading(false);
@@ -202,31 +195,12 @@ export default function AdminDashboard() {
     setMessage(next ? "تم نشر المنتج." : "تم إيقاف نشر المنتج.");
   }
 
-  async function saveRate(category: Category) {
-    if (!supabase) return;
-    const rate = Number(rates[category.id]);
-    if (!Number.isFinite(rate) || rate < 0 || rate > 100) {
-      setMessage("أدخل نسبة عمولة بين 0 و100.");
-      return;
-    }
-    setBusyId(category.id);
-    const { error } = await supabase.from("categories").update({ commission_rate: rate }).eq("id", category.id);
-    setBusyId("");
-    if (error) {
-      setMessage("تعذر حفظ العمولة: " + error.message);
-      return;
-    }
-    setCategories((current) => current.map((item) => item.id === category.id ? { ...item, commission_rate: rate } : item));
-    setMessage("تم حفظ عمولة التصنيف.");
-  }
-
   async function signOut() {
     if (!supabase) return;
     await supabase.auth.signOut();
     setAdmin(false);
     setSuppliers([]);
     setProducts([]);
-    setCategories([]);
     setMessage("تم تسجيل الخروج.");
   }
 
@@ -297,11 +271,6 @@ export default function AdminDashboard() {
           {products.length === 0 ? <p className="mt-4 rounded-xl bg-[#f7f8f5] p-4 text-sm text-[#71817a]">لا توجد منتجات مسجلة.</p> : <div className="mt-4 space-y-3">{products.map((product) => <article key={product.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#e6e9e4] p-4"><div><h3 className="font-bold">{product.name}</h3><p className="mt-1 text-sm text-[#71817a]">{Number(product.price).toFixed(2)} · المخزون: {product.stock ?? 0}</p></div><div className="flex items-center gap-2"><span className="text-xs font-bold">{product.is_active ? "منشور" : "مسودة"}</span><button disabled={busyId === product.id} onClick={() => void toggleProduct(product)} className="rounded-lg bg-[#28745d] px-3 py-2 text-sm font-bold text-white">{product.is_active ? "إيقاف النشر" : "نشر المنتج"}</button></div></article>)}</div>}
         </section>
 
-        <section className="mt-6 rounded-2xl bg-white p-5 shadow-sm">
-          <h2 className="text-xl font-black">عمولات التصنيفات</h2>
-          <p className="mt-1 text-sm leading-6 text-[#71817a]">النسبة تُحسب على قيمة المنتجات فقط، ولا تشمل الشحن أو الضرائب. النسبة الافتتاحية المعتمدة لوِصال هي 3%.</p>
-          <div className="mt-4 space-y-3">{categories.map((category) => <div key={category.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#e6e9e4] p-3"><div className="font-bold">{category.name}</div><div className="flex items-center gap-2"><input aria-label={"عمولة " + category.name} type="number" min="0" max="100" step="0.1" value={rates[category.id] ?? "3"} onChange={(event) => setRates((current) => ({ ...current, [category.id]: event.target.value }))} className="w-24 rounded-lg border border-[#dce4de] px-3 py-2" /><span className="text-sm">%</span><button disabled={busyId === category.id} onClick={() => void saveRate(category)} className="rounded-lg bg-[#28745d] px-3 py-2 text-sm font-bold text-white">حفظ</button></div></div>)}</div>
-        </section>
         {message && <p role="status" className="mt-5 rounded-xl bg-[#edf4f0] p-4 text-sm leading-7">{message}</p>}
         <p className="py-6 text-center text-xs text-[#87928c]">وِصال WISAL — لوحة إدارة داخلية</p>
       </div>
