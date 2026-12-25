@@ -95,7 +95,8 @@ SELECT
   storefront_description AS description,
   customer_price AS price,
   stock,
-  storefront_image_url AS image_url
+  storefront_image_url AS image_url,
+  created_at
 FROM public.products
 WHERE is_active = true AND customer_price IS NOT NULL;
 
