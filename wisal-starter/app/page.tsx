@@ -248,7 +248,7 @@ const copy = {
         <div className="pointer-events-none absolute inset-0 opacity-60" style={{backgroundImage:"radial-gradient(#c7b991 0.65px, transparent 0.65px)",backgroundSize:"17px 17px"}} />
         <div className="relative mx-auto grid max-w-[1440px] gap-10 px-5 py-12 md:px-10 md:py-16 lg:grid-cols-[.92fr_1.08fr] lg:items-center lg:gap-16 lg:px-14 lg:py-20">
           <div className="relative z-10 max-w-2xl">
-            <div className="mb-7 flex items-center gap-3 text-[9px] font-bold tracking-[.3em] text-[#a27d42]"><span className="h-px w-10 bg-[#b48d4d]" /> WISAL · GLOBAL EDITION <span className="h-px w-10 bg-[#b48d4d]" /></div>
+            <div className="mb-7 flex items-center gap-3 text-[9px] font-bold tracking-[.3em] text-[#a27d42]"><span className="h-px w-10 bg-[#b48d4d]" /> {isChinese ? "WISAL · 全球精选" : isArabic ? "وِصال · الإصدار العالمي" : "WISAL · GLOBAL EDITION"} <span className="h-px w-10 bg-[#b48d4d]" /></div>
             <h1 className="font-serif text-[3.25rem] font-medium leading-[1.17] tracking-[-.045em] text-[#173d35] sm:text-6xl lg:text-[5.3rem] xl:text-[6.1rem]">
               {t.titleA}<br /><span className="italic text-[#a98245]">{t.titleB}</span>
             </h1>
@@ -268,7 +268,7 @@ const copy = {
               <div className="relative row-span-2 overflow-hidden bg-[#d8d0c2]">
                 <img src="https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=1100&q=88" alt="Contemporary fashion editorial" className="h-full w-full object-cover object-center" />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#172f29]/55 via-transparent to-transparent" />
-                <div className="absolute bottom-6 right-6 text-white"><p className="text-[9px] font-semibold tracking-[.28em]">THE WISAL EDIT</p><p className="mt-2 font-serif text-3xl sm:text-4xl">{isArabic ? "ذوقٌ بلا حدود" : isChinese ? "品味无界" : "Beyond borders"}</p></div>
+                <div className="absolute bottom-6 right-6 text-white"><p className="text-[9px] font-semibold tracking-[.28em]">{isChinese ? "WISAL 精选" : isArabic ? "اختيارات وِصال" : "THE WISAL EDIT"}</p><p className="mt-2 font-serif text-3xl sm:text-4xl">{isArabic ? "ذوقٌ بلا حدود" : isChinese ? "品味无界" : "Beyond borders"}</p></div>
               </div>
               <div className="relative overflow-hidden bg-[#e1d8c9]">
                 <img src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=800&q=88" alt="Refined contemporary interior" className="h-full w-full object-cover" />
@@ -277,11 +277,11 @@ const copy = {
               <div className="relative overflow-hidden bg-[#d8d0c2]">
                 <img src="https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=800&q=88" alt="Luxury fragrance still life" className="h-full w-full object-cover" />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#172f29]/35 to-transparent" />
-                <span className="absolute bottom-4 left-4 border border-white/70 px-3 py-2 text-[8px] font-semibold tracking-[.25em] text-white">DISCOVER MORE</span>
+                <span className="absolute bottom-4 left-4 border border-white/70 px-3 py-2 text-[8px] font-semibold tracking-[.25em] text-white">{isChinese ? "探索更多" : isArabic ? "اكتشف المزيد" : "DISCOVER MORE"}</span>
               </div>
               <div className="absolute -left-4 top-8 hidden border border-[#b48d4d] bg-[#f8f5ee] px-5 py-4 shadow-xl sm:block"><p className="font-serif text-2xl text-[#173d35]">W.</p><p className="mt-1 text-[7px] font-bold tracking-[.22em] text-[#a27d42]">A WORLD OF CHOICE</p></div>
             </div>
-            <div className="mt-4 flex items-center justify-between text-[8px] font-semibold tracking-[.2em] text-[#8b877b]"><span>STYLE · LIVING · DISCOVERY</span><span>WISAL / 001</span></div>
+            <div className="mt-4 flex items-center justify-between text-[8px] font-semibold tracking-[.2em] text-[#8b877b]"><span>{isChinese ? "风格 · 生活 · 发现" : isArabic ? "الأناقة · الحياة · الاكتشاف" : "STYLE · LIVING · DISCOVERY"}</span><span>WISAL / 001</span></div>
           </div>
         </div>
       </section>
@@ -303,7 +303,7 @@ const copy = {
         <div className="mx-auto max-w-7xl px-4 md:px-8">
           <div className="flex flex-wrap items-end justify-between gap-4"><div><p className="text-xs font-black tracking-[.18em] text-[#b18a43]">THE WISAL SELECTION</p><h2 className="mt-2 text-3xl font-black">{t.products}</h2><p className="mt-2 text-sm text-[#71817a]">{t.productsSub}</p></div>{selectedCategory && <button type="button" onClick={()=>setSelectedCategory(null)} className="rounded-xl border border-[#cbd8d1] bg-white px-4 py-2 text-sm font-bold text-[#28745d]">{t.allProducts}</button>}</div>
           {loadError && <p role="alert" className="mt-6 rounded-xl bg-[#fff3d9] p-4 text-sm text-[#795b20]">{loadError}</p>}
-          {loading ? <p className="mt-6 rounded-xl bg-white p-5 text-sm text-[#71817a]">{t.loading}</p> : visibleProducts.length===0 ? <p className="mt-6 rounded-2xl border border-dashed border-[#cbd8d1] bg-white p-10 text-center text-sm leading-7 text-[#71817a]">{t.noProducts}</p> : <div className="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{visibleProducts.map(product=><article key={product.id} className="group overflow-hidden border border-[#e1d8c6] bg-[#fffdf8] shadow-[0_10px_35px_-24px_rgba(34,52,43,.4)] transition duration-500 hover:-translate-y-1 hover:shadow-[0_25px_55px_-25px_rgba(34,52,43,.5)]"><div className="flex aspect-[4/5] items-center justify-center overflow-hidden bg-[#eee9dd]">{product.image_url ? <img src={product.image_url} alt={product.name} loading="lazy" className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]"/> : <span className="text-5xl">📦</span>}</div><div className="p-5 md:p-6"><h3 className="font-bold tracking-wide text-[#173c36]">{product.name}</h3>{product.description && <p className="mt-2 line-clamp-2 text-sm leading-6 text-[#78877f]">{product.description}</p>}<p className="mt-4 text-lg font-black text-[#28745d]">{Number(product.price).toFixed(2)} ر.س</p><p className="mt-1 text-[11px] text-[#8b9891]">{t.currency}</p></div></article>)}</div>}
+          {loading ? <p className="mt-6 rounded-xl bg-white p-5 text-sm text-[#71817a]">{t.loading}</p> : visibleProducts.length===0 ? <p className="mt-6 rounded-2xl border border-dashed border-[#cbd8d1] bg-white p-10 text-center text-sm leading-7 text-[#71817a]">{t.noProducts}</p> : <div className="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{visibleProducts.map(product=><article key={product.id} className="group overflow-hidden border border-[#e1d8c6] bg-[#fffdf8] shadow-[0_10px_35px_-24px_rgba(34,52,43,.4)] transition duration-500 hover:-translate-y-1 hover:shadow-[0_25px_55px_-25px_rgba(34,52,43,.5)]"><div className="flex aspect-[4/5] items-center justify-center overflow-hidden bg-[#eee9dd]">{product.image_url ? <img src={product.image_url} alt={product.name} loading="lazy" className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]"/> : <span className="text-5xl">📦</span>}</div><div className="p-5 md:p-6"><h3 className="font-bold tracking-wide text-[#173c36]">{product.name}</h3>{product.description && <p className="mt-2 line-clamp-2 text-sm leading-6 text-[#78877f]">{product.description}</p>}<p className="mt-4 text-lg font-black text-[#28745d]">{Number(product.price).toFixed(2)} {isArabic ? "ر.س" : "SAR"}</p><p className="mt-1 text-[11px] text-[#8b9891]">{t.currency}</p></div></article>)}</div>}
           <p className="mt-6 rounded-xl border border-[#dce7de] bg-white/70 px-4 py-3 text-xs leading-6 text-[#71817a]">{t.status}</p>
         </div>
       </section>
@@ -335,7 +335,7 @@ const copy = {
           <div><p className="font-bold">{t.navShop}</p><div className="mt-3 flex flex-col gap-2 text-sm text-[#bdcec4]"><a href="#categories" className="hover:text-white">{t.categories}</a><a href="#products" className="hover:text-white">{t.products}</a></div></div>
           <div><p className="font-bold">{t.navSuppliers}</p><div className="mt-3 flex flex-col gap-2 text-sm text-[#bdcec4]"><a href="/supplier" className="hover:text-white">{t.supplierCta}</a><a href="mailto:wisalmarketplace@gmail.com" className="hover:text-white">wisalmarketplace@gmail.com</a></div></div>
         </div>
-        <div className="border-t border-white/10"><div className="mx-auto flex max-w-7xl flex-wrap justify-between gap-2 px-4 py-5 text-xs text-[#a8bdb2] md:px-8"><span>© {new Date().getFullYear()} WISAL. {t.footer}</span><span>Arab & Global Markets</span></div></div>
+        <div className="border-t border-white/10"><div className="mx-auto flex max-w-7xl flex-wrap justify-between gap-2 px-4 py-5 text-xs text-[#a8bdb2] md:px-8"><span>© {new Date().getFullYear()} WISAL. {t.footer}</span><span>{isChinese ? "连接阿拉伯市场与全球市场" : isArabic ? "الأسواق العربية والعالمية" : "Arab & Global Markets"}</span></div></div>
       </footer>
     </main>
   );
