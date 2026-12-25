@@ -138,7 +138,7 @@ export default function SupplierRegistration({ language = "ar" }: { language?: "
         <p className="mt-2 text-sm leading-7 text-[#d1dfd9]">{zh ? "创建您的供应商账户并提交资料审核。获得平台批准后，方可添加产品。" : "أنشئ حسابًا لمتجرك وأرسل بياناتك للمراجعة. اعتماد الإدارة مطلوب قبل إضافة المنتجات أو نشرها."}</p>
         <p className="mt-3 text-xs leading-6 text-[#d1dfd9]">{zh ? "您的申请状态由 WISAL 管理，供应商账户无法自行更改审核状态。" : "نحافظ على حالة طلبك تحت إدارة وِصال، ولا يمكن تعديلها من حساب المورد."}</p>
       </div>
-      {supplier ? <SupplierDashboard supplier={supplier} onSignOut={async () => {
+      {supplier ? <SupplierDashboard supplier={supplier} language={language} onSignOut={async () => {
         if (!supabase) return;
         const { error } = await supabase.auth.signOut();
         if (error) { setMessage("تعذر تسجيل الخروج: " + error.message); return; }
