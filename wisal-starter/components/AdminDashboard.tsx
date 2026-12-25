@@ -16,6 +16,7 @@ type Product = {
   id: string;
   supplier_id: string;
   name: string;
+  description: string | null;
   supplier_supply_price: number;
   shipping_cost: number;
   customs_cost: number;
