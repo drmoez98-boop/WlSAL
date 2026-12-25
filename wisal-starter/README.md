@@ -33,7 +33,6 @@ Do not use the `service_role` key in browser code.
 2. Connect the storefront to approved/active products using safe public read policies.
 3. Build authentication and supplier onboarding.
 4. Add secure order creation and supplier/customer access policies.
-5. Add server-side commission calculation and admin-only commission settings.
 6. Add payment provider integration only after order and refund rules are defined.
 
-The agreed initial commission direction is 10% of product value only, excluding shipping and taxes; category-specific rates and temporary supplier discounts should be managed by administrators. This is a business rule to implement later, not an active payment calculation in this starter.
+WISAL has not finalized a commission or alternative revenue model. Do not display, calculate, or collect any commission until a new business decision is approved.
