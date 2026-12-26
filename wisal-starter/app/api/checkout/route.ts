@@ -8,6 +8,13 @@ import type { CheckoutSession } from "../../../lib/payments/provider";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
+// Keep this hard-disabled until server-side delivery and tax calculations exist.
+// Do not replace with an environment toggle: a configuration mistake must not
+// permit charging the customer an incomplete order total.
+function checkoutPricingReady(): boolean {
+  return false;
+}
+
 type CheckoutBody = {
   items?: Array<{ product_id: string; quantity: number }>;
   shipping?: {
@@ -24,6 +31,13 @@ type CheckoutBody = {
 
 export async function POST(request: NextRequest) {
   try {
+    // Fail closed until delivery and tax totals are calculated and reviewed server-side.
+    if (!checkoutPricingReady()) {
+      return NextResponse.json(
+        { error: "إتمام الطلب غير متاح بعد. سنفعّله بعد احتساب رسوم التوصيل والضرائب وإظهار الإجمالي النهائي قبل الدفع." },
+        { status: 503 }
+      );
+    }
     const authorization = request.headers.get("authorization") ?? "";
     const token = authorization.startsWith("Bearer ") ? authorization.slice(7) : "";
     if (!token) return NextResponse.json({ error: "يلزم تسجيل الدخول لإتمام الطلب." }, { status: 401 });
