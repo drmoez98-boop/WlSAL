@@ -3,6 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import { randomUUID } from "node:crypto";
 import { getConfiguredPaymentProvider } from "../../../lib/payments";
 import { createSupabaseAdminClient } from "../../../lib/supabase-admin";
+import type { CheckoutSession } from "../../../lib/payments/provider";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -84,24 +85,24 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "طلب الدفع قيد التجهيز بالفعل. أعد المحاولة بعد قليل." }, { status: 409 });
     }
 
-    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
-    if (!siteUrl) throw new Error("NEXT_PUBLIC_SITE_URL must be configured");
-    const base = new URL(siteUrl);
-    if (base.protocol !== "https:" && base.hostname !== "localhost") throw new Error("Checkout site URL must use HTTPS");
-    const provider = getConfiguredPaymentProvider();
-    let session: Awaited<ReturnType<typeof provider.createCheckoutSession>>;
+    let session: CheckoutSession;
     try {
+      const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
+      if (!siteUrl) throw new Error("NEXT_PUBLIC_SITE_URL must be configured");
+      const base = new URL(siteUrl);
+      if (base.protocol !== "https:" && base.hostname !== "localhost") throw new Error("Checkout site URL must use HTTPS");
+      const provider = getConfiguredPaymentProvider();
       session = await provider.createCheckoutSession({
-      orderId: order.order_id,
-      amountMinor: Math.round(Number(order.total_amount) * 100),
-      currency: "SAR",
-      customerEmail: email,
-      customerFirstName: firstName,
-      customerLastName: lastName,
-      customerPhone: phone,
-      customerCountry: "SA",
-      returnUrl: new URL("/payment/return", base).toString(),
-      notificationUrl: new URL("/api/payments/paymob/webhook", base).toString(),
+        orderId: order.order_id,
+        amountMinor: Math.round(Number(order.total_amount) * 100),
+        currency: "SAR",
+        customerEmail: email,
+        customerFirstName: firstName,
+        customerLastName: lastName,
+        customerPhone: phone,
+        customerCountry: "SA",
+        returnUrl: new URL("/payment/return", base).toString(),
+        notificationUrl: new URL("/api/payments/paymob/webhook", base).toString(),
         idempotencyKey,
       });
     } catch (providerError) {
