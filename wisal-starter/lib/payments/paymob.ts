@@ -7,8 +7,8 @@ type PaymobCallback = {
   type?: string;
   obj?: {
     id?: number; amount_cents?: number; currency?: string; success?: boolean;
-    pending?: boolean; is_auth?: boolean; is_capture?: boolean; is_voided?: boolean;
-    is_refunded?: boolean; order?: { id?: number };
+    pending?: boolean; is_auth?: boolean; is_capture?: boolean; is_standalone_payment?: boolean;
+    is_voided?: boolean; is_refunded?: boolean; order?: { id?: number };
   };
 };
 
@@ -59,8 +59,11 @@ export class PaymobProvider implements PaymentProvider {
     const txn = body.obj;
     if (body.type !== "TRANSACTION" || !txn?.id || !txn.order?.id ||
         !Number.isSafeInteger(txn.amount_cents) || !txn.currency) throw new Error("Paymob webhook payload is incomplete");
+    // Paymob standalone successful captures can have is_capture=false; success+non-pending
+    // is authoritative when not an authorization-only, voided, or refunded transaction.
     const paid = txn.success === true && txn.pending === false && txn.is_auth === false &&
-      txn.is_capture === true && txn.is_voided !== true && txn.is_refunded !== true;
+      (txn.is_capture === true || txn.is_standalone_payment === true) &&
+      txn.is_voided !== true && txn.is_refunded !== true;
     return {
       provider: this.name, providerEventId: String(txn.id), providerTransactionId: String(txn.id),
       orderId: String(txn.order.id), amountMinor: txn.amount_cents, currency: txn.currency,
