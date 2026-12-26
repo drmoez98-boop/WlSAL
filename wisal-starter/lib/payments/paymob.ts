@@ -3,7 +3,7 @@ import { getPaymentRuntimeConfig } from "./config";
 import { verifyPaymobTransactionHmac } from "./paymob-hmac";
 import type { CheckoutRequest, CheckoutSession, PaymentProvider, VerifiedPaymentEvent } from "./provider";
 
-type PaymobIntentionResponse = { id?: string; intention_order_id?: number; client_secret?: string; detail?: string; message?: string };
+type PaymobIntentionResponse = { id?: string; intention_order_id?: number; order_id?: number; client_secret?: string; detail?: string; message?: string };
 type PaymobCallback = { type?: string; obj?: {
   id?: number; amount_cents?: number; currency?: string; success?: boolean; pending?: boolean;
   is_auth?: boolean; is_capture?: boolean; is_standalone_payment?: boolean;
@@ -35,8 +35,9 @@ export class PaymobProvider implements PaymentProvider {
     });
     const data = await response.json() as PaymobIntentionResponse;
     if (!response.ok) throw new Error(data.detail || data.message || `Paymob intention request failed (${response.status})`);
-    if (!data.client_secret || !data.id || !data.intention_order_id) {
-      throw new Error("Paymob response is missing client secret or intention order ID");
+    const paymobOrderId = data.intention_order_id ?? data.order_id;
+    if (!data.client_secret || !data.id || !paymobOrderId) {
+      throw new Error("Paymob response is missing client secret or order ID; refusing an untrackable checkout");
     }
     const checkout = new URL("/unifiedcheckout/", config.paymobBaseUrl);
     checkout.searchParams.set("publicKey", config.paymobPublicKey);
@@ -44,7 +45,7 @@ export class PaymobProvider implements PaymentProvider {
     return {
       provider: this.name,
       providerSessionId: String(data.id),
-      providerOrderId: String(data.intention_order_id),
+      providerOrderId: String(paymobOrderId),
       redirectUrl: checkout.toString(),
     };
   }
@@ -66,7 +67,7 @@ export class PaymobProvider implements PaymentProvider {
       providerOrderId: String(txn.order.id),
       amountMinor: txn.amount_cents,
       currency: txn.currency,
-      outcome: paid ? "paid" : txn.success === false ? "failed" : "cancelled",
+      outcome: paid ? "paid" : txn.success === false ? "failed" : txn.is_voided === true ? "cancelled" : "pending",
     };
   }
 }
