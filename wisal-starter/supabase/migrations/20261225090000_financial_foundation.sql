@@ -55,8 +55,8 @@ $$;
 alter table public.commissions
   alter column commission_rate drop default,
   alter column commission_rate drop not null,
-  alter column amount drop default,
-  alter column amount drop not null,
+  alter column commission_amount drop default,
+  alter column commission_amount drop not null,
   add column if not exists status text;
 
 do $$
