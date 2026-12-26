@@ -1,4 +1,5 @@
-const CACHE_NAME = "wisal-shell-v1";
+const CACHE_NAME = "wisal-shell-v2";
+const CACHE_PREFIX = "wisal-";
 const APP_SHELL = ["/"];
 
 self.addEventListener("install", (event) => {
@@ -8,11 +9,16 @@ self.addEventListener("install", (event) => {
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key)))
-    )
+    caches.keys()
+      .then((keys) =>
+        Promise.all(
+          keys
+            .filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME)
+            .map((key) => caches.delete(key))
+        )
+      )
+      .then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
 self.addEventListener("fetch", (event) => {
@@ -27,7 +33,7 @@ self.addEventListener("fetch", (event) => {
       .then((response) => {
         if (response.ok && url.pathname === "/") {
           const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put("/", copy));
+          void caches.open(CACHE_NAME).then((cache) => cache.put("/", copy));
         }
         return response;
       })
