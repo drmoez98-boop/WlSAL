@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "next lint",
     "payments:check": "node scripts/check-payment-env.mjs",
-    "payments:test": "node scripts/test-payment-env.mjs && node scripts/test-paymob-hmac.mjs"
+    "payments:test": "node scripts/test-payment-env.mjs && node --experimental-strip-types scripts/test-paymob-hmac.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.49.1",
