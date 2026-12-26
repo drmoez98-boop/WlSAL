@@ -10,9 +10,16 @@ export const dynamic = "force-dynamic";
 
 type CheckoutBody = {
   items?: Array<{ product_id: string; quantity: number }>;
-  firstName?: string;
-  lastName?: string;
-  phone?: string;
+  shipping?: {
+    recipientName?: string;
+    phone?: string;
+    city?: string;
+    district?: string;
+    addressLine1?: string;
+    addressLine2?: string;
+    postalCode?: string;
+    notes?: string;
+  };
 };
 
 export async function POST(request: NextRequest) {
@@ -35,21 +42,33 @@ export async function POST(request: NextRequest) {
     if (!Array.isArray(body.items) || body.items.length < 1 || body.items.length > 50) {
       return NextResponse.json({ error: "سلة المشتريات غير صالحة." }, { status: 400 });
     }
-    const firstName = body.firstName?.trim() ?? "";
-    const lastName = body.lastName?.trim() ?? "";
-    const phone = body.phone?.trim() ?? "";
-    if (firstName.length < 2 || lastName.length < 2 || !/^\+?[0-9]{8,15}$/.test(phone)) {
-      return NextResponse.json({ error: "أدخل الاسم ورقم هاتف صحيحين لإرسال بيانات الفاتورة." }, { status: 400 });
-    }
     for (const item of body.items) {
       if (!item || !/^[0-9a-f-]{36}$/i.test(item.product_id) ||
           !Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > 20) {
         return NextResponse.json({ error: "يوجد منتج أو كمية غير صالحة." }, { status: 400 });
       }
     }
+
+    const shipping = body.shipping;
+    const recipientName = shipping?.recipientName?.trim() ?? "";
+    const phone = shipping?.phone?.trim() ?? "";
+    const city = shipping?.city?.trim() ?? "";
+    const district = shipping?.district?.trim() ?? "";
+    const addressLine1 = shipping?.addressLine1?.trim() ?? "";
+    const addressLine2 = shipping?.addressLine2?.trim() ?? "";
+    const postalCode = shipping?.postalCode?.trim() ?? "";
+    const notes = shipping?.notes?.trim() ?? "";
+    if (recipientName.length < 2 || recipientName.length > 100 ||
+        !/^\+?[0-9]{8,15}$/.test(phone) ||
+        city.length < 2 || city.length > 80 ||
+        district.length < 2 || district.length > 80 ||
+        addressLine1.length < 5 || addressLine1.length > 240 ||
+        addressLine2.length > 240 || !/^[0-9]{5}$/.test(postalCode) || notes.length > 500) {
+      return NextResponse.json({ error: "أكمل بيانات التوصيل السعودية بشكل صحيح، بما فيها الرمز البريدي المكوّن من خمسة أرقام." }, { status: 400 });
+    }
+
     const email = authData.user.email;
     if (!email) return NextResponse.json({ error: "أضف بريدًا إلكترونيًا إلى حسابك أولًا." }, { status: 400 });
-
     const admin = createSupabaseAdminClient();
     const { data: profile, error: profileError } = await admin
       .from("profiles").select("role").eq("id", authData.user.id).maybeSingle();
@@ -67,6 +86,16 @@ export async function POST(request: NextRequest) {
       p_items: body.items,
       p_currency: "SAR",
       p_idempotency_key: idempotencyKey,
+      p_shipping_details: {
+        recipient_name: recipientName,
+        recipient_phone: phone,
+        city,
+        district,
+        address_line1: addressLine1,
+        address_line2: addressLine2 || null,
+        postal_code: postalCode,
+        delivery_notes: notes || null,
+      },
     }).single();
     if (orderError) throw orderError;
     const order = created as { order_id: string; total_amount: number; payment_id: string; reused: boolean };
@@ -88,6 +117,9 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "طلب الدفع السابق قيد المراجعة. لا تنشئ طلبًا مكررًا؛ أعد المحاولة لاحقًا." }, { status: 409 });
     }
 
+    const nameParts = recipientName.split(/\s+/);
+    const firstName = nameParts[0] || recipientName;
+    const lastName = nameParts.slice(1).join(" ") || firstName;
     let session: CheckoutSession;
     try {
       const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
@@ -114,8 +146,6 @@ export async function POST(request: NextRequest) {
       if (providerError instanceof PaymentProviderError && providerError.safeToReleaseStock) {
         await admin.rpc("wisal_fail_checkout", { p_payment_id: order.payment_id });
       }
-      // Network errors and provider 5xx/malformed success responses are ambiguous.
-      // Keep stock reserved until the provider-side intention is reconciled.
       throw providerError;
     }
 
@@ -130,8 +160,6 @@ export async function POST(request: NextRequest) {
       updated_at: new Date().toISOString(),
     }).eq("id", order.payment_id);
     if (updateError) {
-      // The provider session may already be payable. Do not fail the payment or
-      // release stock until its provider reference has been reconciled.
       return NextResponse.json({
         error: "تعذر حفظ جلسة الدفع بأمان. لم نعرض رابط الدفع؛ لا تكرر الطلب حتى تتم مراجعة المحاولة.",
         orderId: order.order_id,
