@@ -46,7 +46,7 @@ export class PaymobProvider implements PaymentProvider {
     if (!config.paymobHmacSecret) throw new Error("PAYMOB_HMAC_SECRET is not configured");
     if (!verifyPaymobTransactionHmac(payload, signature, config.paymobHmacSecret)) throw new Error("Invalid Paymob webhook HMAC");
     const body = payload as PaymobCallback, txn = body.obj;
-    if (body.type !== "TRANSACTION" || !txn?.id || !txn.order?.id || !Number.isSafeInteger(txn.amount_cents) || !txn.currency) {
+    if (body.type !== "TRANSACTION" || !txn?.id || !txn.order?.id || typeof txn.amount_cents !== "number" || !Number.isSafeInteger(txn.amount_cents) || !txn.currency) {
       throw new Error("Paymob webhook payload is incomplete");
     }
     const paid = txn.success === true && txn.pending === false && txn.is_auth === false &&
