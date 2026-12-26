@@ -72,7 +72,10 @@ export async function POST(request: NextRequest) {
 
     const { data: payment, error: paymentReadError } = await admin.from("payments")
       .select("metadata,status").eq("id", order.payment_id).single();
-    if (paymentReadError || !payment) throw paymentReadError ?? new Error("Payment record was not found");
+    if (paymentReadError || !payment) {
+      await admin.rpc("wisal_fail_checkout", { p_payment_id: order.payment_id });
+      throw paymentReadError ?? new Error("Payment record was not found");
+    }
     const existingUrl = (payment.metadata as Record<string, unknown> | null)?.checkout_url;
     if (order.reused && payment.status !== "pending") {
       return NextResponse.json({ error: "محاولة الدفع السابقة انتهت. ابدأ طلبًا جديدًا." }, { status: 409 });
