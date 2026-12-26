@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
-import { createSupabaseAdminClient } from "../../../../lib/supabase-admin";
+import { createSupabaseAdminClient } from "../../../lib/supabase-admin";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -50,7 +50,7 @@ export async function POST(request: NextRequest) {
         city.length < 2 || city.length > 80 ||
         district.length < 2 || district.length > 80 ||
         address.length < 5 || address.length > 300 ||
-        !/^\\+?[0-9]{8,15}$/.test(phone)) {
+        !/^\+?[0-9]{8,15}$/.test(phone)) {
       return NextResponse.json({ error: "راجع تفاصيل الطلب والكمية والمدينة والحي والعنوان ورقم الجوال." }, { status: 400 });
     }
 
