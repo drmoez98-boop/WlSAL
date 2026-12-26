@@ -91,7 +91,7 @@ WHERE table_schema = 'public'
   AND (
     (table_name = 'orders' AND column_name IN ('id', 'customer_id', 'total_amount', 'status')) OR
     (table_name = 'order_items' AND column_name IN ('id', 'order_id', 'supplier_id')) OR
-    (table_name = 'commissions' AND column_name IN ('id', 'commission_rate', 'amount'))
+    (table_name = 'commissions' AND column_name IN ('id', 'commission_rate', 'commission_amount'))
   )
 ORDER BY table_name, ordinal_position;
 
@@ -101,4 +101,4 @@ SELECT
   EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='orders' AND column_name='customer_id') AS orders_customer_id_exists,
   EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='orders' AND column_name='total_amount') AS orders_total_amount_exists,
   EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='order_items' AND column_name='supplier_id') AS order_items_supplier_id_exists,
-  EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='commissions' AND column_name='amount') AS commissions_amount_exists;
+  EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='commissions' AND column_name='amount') AS commissions_commission_amount_exists;
