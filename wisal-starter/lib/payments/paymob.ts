@@ -35,11 +35,18 @@ export class PaymobProvider implements PaymentProvider {
     });
     const data = await response.json() as PaymobIntentionResponse;
     if (!response.ok) throw new Error(data.detail || data.message || `Paymob intention request failed (${response.status})`);
-    if (!data.client_secret || !data.id) throw new Error("Paymob response is missing checkout session identifiers");
+    if (!data.client_secret || !data.id || !data.intention_order_id) {
+      throw new Error("Paymob response is missing client secret or intention order ID");
+    }
     const checkout = new URL("/unifiedcheckout/", config.paymobBaseUrl);
     checkout.searchParams.set("publicKey", config.paymobPublicKey);
     checkout.searchParams.set("clientSecret", data.client_secret);
-    return { provider: this.name, providerSessionId: String(data.id), redirectUrl: checkout.toString() };
+    return {
+      provider: this.name,
+      providerSessionId: String(data.id),
+      providerOrderId: String(data.intention_order_id),
+      redirectUrl: checkout.toString(),
+    };
   }
   async verifyWebhook(payload: unknown, signature: string | null): Promise<VerifiedPaymentEvent> {
     const config = getPaymentRuntimeConfig();
@@ -49,10 +56,17 @@ export class PaymobProvider implements PaymentProvider {
     if (body.type !== "TRANSACTION" || !txn?.id || !txn.order?.id || typeof txn.amount_cents !== "number" || !Number.isSafeInteger(txn.amount_cents) || !txn.currency) {
       throw new Error("Paymob webhook payload is incomplete");
     }
-    const paid = txn.success === true && txn.pending === false && txn.is_auth === false &&
-      (txn.is_capture === true || txn.is_standalone_payment === true) && txn.is_voided !== true && txn.is_refunded !== true;
-    return { provider: this.name, providerEventId: String(txn.id), providerTransactionId: String(txn.id),
-      orderId: String(txn.order.id), amountMinor: txn.amount_cents, currency: txn.currency,
-      outcome: paid ? "paid" : txn.success === false ? "failed" : "cancelled" };
+    const paid = txn.success === true && txn.pending === false &&
+      (txn.is_capture === true || txn.is_standalone_payment === true) &&
+      txn.is_voided !== true && txn.is_refunded !== true;
+    return {
+      provider: this.name,
+      providerEventId: String(txn.id),
+      providerTransactionId: String(txn.id),
+      providerOrderId: String(txn.order.id),
+      amountMinor: txn.amount_cents,
+      currency: txn.currency,
+      outcome: paid ? "paid" : txn.success === false ? "failed" : "cancelled",
+    };
   }
 }
