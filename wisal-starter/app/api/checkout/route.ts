@@ -38,7 +38,7 @@ export async function POST(request: NextRequest) {
     const firstName = body.firstName?.trim() ?? "";
     const lastName = body.lastName?.trim() ?? "";
     const phone = body.phone?.trim() ?? "";
-    if (firstName.length < 2 || lastName.length < 2 || !/^\\+?[0-9]{8,15}$/.test(phone)) {
+    if (firstName.length < 2 || lastName.length < 2 || !/^\+?[0-9]{8,15}$/.test(phone)) {
       return NextResponse.json({ error: "أدخل الاسم ورقم هاتف صحيحين لإرسال بيانات الفاتورة." }, { status: 400 });
     }
     for (const item of body.items) {
