@@ -31,7 +31,14 @@ type Product = {
   created_at: string | null;
 
 };
-type OrderFinancial = { id: string; total_amount: number; currency: string | null; status: string | null; payment_status: string | null; created_at: string | null };
+type OrderFinancial = {
+  id: string; total_amount: number; currency: string | null; status: string | null;
+  payment_status: string | null; created_at: string | null;
+  recipient_name?: string | null; recipient_phone?: string | null;
+  shipping_city?: string | null; shipping_district?: string | null;
+  shipping_address_line1?: string | null; shipping_address_line2?: string | null;
+  shipping_postal_code?: string | null;
+};
 type CommissionFinancial = { id: string; commission_rate: number | null; commission_amount: number | null; status: string | null; created_at: string | null };
 type PaymentFinancial = { id: string; amount: number; currency: string; provider: string; status: string; created_at: string | null };
 type RefundFinancial = { id: string; amount: number; currency: string; status: string; created_at: string | null };
@@ -62,7 +69,7 @@ export default function AdminDashboard() {
     const [supplierResult, productResult, orderResult, commissionResult, paymentResult, refundResult, payoutResult] = await Promise.all([
       supabase.from("suppliers").select("id,user_id,store_name,phone,description,status,created_at").order("created_at", { ascending: false }),
       supabase.from("products").select("id,supplier_id,name,supplier_supply_price,shipping_cost,customs_cost,other_costs,wisal_margin,customer_price,storefront_name,storefront_description,storefront_image_url,stock,is_active,created_at").order("created_at", { ascending: false }),
-      supabase.from("orders").select("id,total_amount,currency,status,payment_status,created_at").order("created_at", { ascending: false }).limit(10),
+      supabase.from("orders").select("id,total_amount,currency,status,payment_status,created_at,recipient_name,recipient_phone,shipping_city,shipping_district,shipping_address_line1,shipping_address_line2,shipping_postal_code").order("created_at", { ascending: false }).limit(10),
       supabase.from("commissions").select("id,commission_rate,commission_amount,status,created_at").order("created_at", { ascending: false }).limit(10),
       supabase.from("payments").select("id,amount,currency,provider,status,created_at").order("created_at", { ascending: false }).limit(10),
       supabase.from("refunds").select("id,order_id,amount,currency,status,created_at").order("created_at", { ascending: false }).limit(10),
@@ -394,7 +401,7 @@ export default function AdminDashboard() {
             <div className="rounded-xl bg-[#f7f8f5] p-4"><p className="text-xs text-[#71817a]">استردادات / تسويات</p><p className="mt-1 text-2xl font-black">{refunds.length} / {payouts.length}</p></div>
           </div>
           <div className="mt-5 grid gap-5 lg:grid-cols-2">
-            <div><h3 className="font-black">أحدث الطلبات</h3>{orders.length === 0 ? <p className="mt-2 text-sm text-[#87928c]">لا توجد طلبات ظاهرة.</p> : <div className="mt-2 space-y-2">{orders.map((order) => <div key={order.id} className="rounded-lg border border-[#e6e9e4] p-3 text-sm"><p className="font-bold">طلب #{order.id.slice(0, 8)} · {Number(order.total_amount).toFixed(2)} {order.currency ?? ""}</p><p className="mt-1 text-xs text-[#71817a]">حالة الطلب: {order.status ?? "—"} · حالة الدفع: {order.payment_status ?? "غير محددة"}</p></div>)}</div>}</div>
+            <div><h3 className="font-black">أحدث الطلبات</h3>{orders.length === 0 ? <p className="mt-2 text-sm text-[#87928c]">لا توجد طلبات ظاهرة.</p> : <div className="mt-2 space-y-2">{orders.map((order) => <div key={order.id} className="rounded-lg border border-[#e6e9e4] p-3 text-sm"><p className="font-bold">طلب #{order.id.slice(0, 8)} · {Number(order.total_amount).toFixed(2)} {order.currency ?? ""}</p><p className="mt-1 text-xs text-[#71817a]">حالة الطلب: {order.status ?? "—"} · حالة الدفع: {order.payment_status ?? "غير محددة"}</p>{order.recipient_name && <p className="mt-2 text-xs leading-6 text-[#52645f]">المستلم: {order.recipient_name} · {order.recipient_phone ?? ""}<br/>{order.shipping_city ?? ""}، {order.shipping_district ?? ""}، {order.shipping_address_line1 ?? ""} {order.shipping_address_line2 ?? ""} · {order.shipping_postal_code ?? ""}</p>}</div>)}</div>}</div>
             <div><h3 className="font-black">أحدث المدفوعات</h3>{payments.length === 0 ? <p className="mt-2 text-sm text-[#87928c]">لا توجد مدفوعات مسجلة.</p> : <div className="mt-2 space-y-2">{payments.map((payment) => <div key={payment.id} className="rounded-lg border border-[#e6e9e4] p-3 text-sm"><p className="font-bold">{Number(payment.amount).toFixed(2)} {payment.currency} · {payment.provider}</p><p className="mt-1 text-xs text-[#71817a]">الحالة: {payment.status}</p></div>)}</div>}</div>
             <div><h3 className="font-black">العمولات المسجلة</h3>{commissions.length === 0 ? <p className="mt-2 text-sm text-[#87928c]">لا توجد سجلات عمولات ظاهرة.</p> : <div className="mt-2 space-y-2">{commissions.map((item) => <div key={item.id} className="rounded-lg border border-[#e6e9e4] p-3 text-sm"><p className="font-bold">المبلغ: {item.commission_amount == null ? "غير محدد" : Number(item.commission_amount).toFixed(2)} · النسبة المسجلة: {item.commission_rate == null ? "غير محددة" : String(item.commission_rate) + "%"}</p><p className="mt-1 text-xs text-[#71817a]">الحالة: {item.status ?? "غير محددة"}</p></div>)}</div>}</div>
             <div><h3 className="font-black">الاستردادات وتسويات الموردين</h3>{refunds.length === 0 && payouts.length === 0 ? <p className="mt-2 text-sm text-[#87928c]">لا توجد سجلات استرداد أو تسوية.</p> : <div className="mt-2 space-y-2">{refunds.map((item) => <div key={item.id} className="rounded-lg border border-[#e6e9e4] p-3 text-sm"><p className="font-bold">استرداد: {Number(item.amount).toFixed(2)} {item.currency}</p><p className="mt-1 text-xs text-[#71817a]">الحالة: {item.status}</p></div>)}{payouts.map((item) => <div key={item.id} className="rounded-lg border border-[#e6e9e4] p-3 text-sm"><p className="font-bold">تسوية مورد: {Number(item.amount).toFixed(2)} {item.currency}</p><p className="mt-1 text-xs text-[#71817a]">الحالة: {item.status}</p></div>)}</div>}</div>
