@@ -70,11 +70,18 @@ export async function POST(request: NextRequest) {
     if (orderError) throw orderError;
     const order = created as { order_id: string; total_amount: number; payment_id: string; reused: boolean };
 
-    const { data: payment } = await admin.from("payments")
+    const { data: payment, error: paymentReadError } = await admin.from("payments")
       .select("metadata,status").eq("id", order.payment_id).single();
-    const existingUrl = (payment?.metadata as Record<string, unknown> | null)?.checkout_url;
-    if (order.reused && payment?.status === "pending" && typeof existingUrl === "string") {
+    if (paymentReadError || !payment) throw paymentReadError ?? new Error("Payment record was not found");
+    const existingUrl = (payment.metadata as Record<string, unknown> | null)?.checkout_url;
+    if (order.reused && payment.status !== "pending") {
+      return NextResponse.json({ error: "محاولة الدفع السابقة انتهت. ابدأ طلبًا جديدًا." }, { status: 409 });
+    }
+    if (order.reused && payment.status === "pending" && typeof existingUrl === "string") {
       return NextResponse.json({ orderId: order.order_id, checkoutUrl: existingUrl, reused: true });
+    }
+    if (order.reused) {
+      return NextResponse.json({ error: "طلب الدفع قيد التجهيز بالفعل. أعد المحاولة بعد قليل." }, { status: 409 });
     }
 
     const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
