@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { getConfiguredPaymentProvider } from "../../../lib/payments";
 import { createSupabaseAdminClient } from "../../../lib/supabase-admin";
+import { PaymentProviderError } from "../../../lib/payments/provider";
 import type { CheckoutSession } from "../../../lib/payments/provider";
 
 export const runtime = "nodejs";
@@ -37,7 +38,7 @@ export async function POST(request: NextRequest) {
     const firstName = body.firstName?.trim() ?? "";
     const lastName = body.lastName?.trim() ?? "";
     const phone = body.phone?.trim() ?? "";
-    if (firstName.length < 2 || lastName.length < 2 || !/^\+?[0-9]{8,15}$/.test(phone)) {
+    if (firstName.length < 2 || lastName.length < 2 || !/^\\+?[0-9]{8,15}$/.test(phone)) {
       return NextResponse.json({ error: "أدخل الاسم ورقم هاتف صحيحين لإرسال بيانات الفاتورة." }, { status: 400 });
     }
     for (const item of body.items) {
@@ -84,15 +85,17 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ orderId: order.order_id, checkoutUrl: existingUrl, reused: true });
     }
     if (order.reused) {
-      return NextResponse.json({ error: "طلب الدفع قيد التجهيز بالفعل. أعد المحاولة بعد قليل." }, { status: 409 });
+      return NextResponse.json({ error: "طلب الدفع السابق قيد المراجعة. لا تنشئ طلبًا مكررًا؛ أعد المحاولة لاحقًا." }, { status: 409 });
     }
 
     let session: CheckoutSession;
     try {
       const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
-      if (!siteUrl) throw new Error("NEXT_PUBLIC_SITE_URL must be configured");
+      if (!siteUrl) throw new PaymentProviderError("NEXT_PUBLIC_SITE_URL must be configured", true);
       const base = new URL(siteUrl);
-      if (base.protocol !== "https:" && base.hostname !== "localhost") throw new Error("Checkout site URL must use HTTPS");
+      if (base.protocol !== "https:" && base.hostname !== "localhost") {
+        throw new PaymentProviderError("Checkout site URL must use HTTPS", true);
+      }
       const provider = getConfiguredPaymentProvider();
       session = await provider.createCheckoutSession({
         orderId: order.order_id,
@@ -108,9 +111,14 @@ export async function POST(request: NextRequest) {
         idempotencyKey,
       });
     } catch (providerError) {
-      await admin.rpc("wisal_fail_checkout", { p_payment_id: order.payment_id });
+      if (providerError instanceof PaymentProviderError && providerError.safeToReleaseStock) {
+        await admin.rpc("wisal_fail_checkout", { p_payment_id: order.payment_id });
+      }
+      // Network errors and provider 5xx/malformed success responses are ambiguous.
+      // Keep stock reserved until the provider-side intention is reconciled.
       throw providerError;
     }
+
     const { error: updateError } = await admin.from("payments").update({
       metadata: {
         ...(payment?.metadata as Record<string, unknown> ?? {}),
@@ -122,8 +130,13 @@ export async function POST(request: NextRequest) {
       updated_at: new Date().toISOString(),
     }).eq("id", order.payment_id);
     if (updateError) {
-      await admin.rpc("wisal_fail_checkout", { p_payment_id: order.payment_id });
-      throw updateError;
+      // The provider session may already be payable. Do not fail the payment or
+      // release stock until its provider reference has been reconciled.
+      return NextResponse.json({
+        error: "تعذر حفظ جلسة الدفع بأمان. لم نعرض رابط الدفع؛ لا تكرر الطلب حتى تتم مراجعة المحاولة.",
+        orderId: order.order_id,
+        paymentPendingReview: true,
+      }, { status: 503 });
     }
     return NextResponse.json({ orderId: order.order_id, checkoutUrl: session.redirectUrl });
   } catch (error) {
