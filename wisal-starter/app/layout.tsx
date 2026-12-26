@@ -3,6 +3,8 @@ import "./globals.css";
 import PwaRegister from "./PwaRegister";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://wisal-marketplace.vercel.app"),
+  alternates: { canonical: "/" },
   title: "WISAL | International Multi-Vendor Marketplace",
   description: "WISAL is an international multi-vendor e-commerce marketplace building a network of suppliers and business partners across Arab and global markets.",
   applicationName: "WISAL",
@@ -15,6 +17,7 @@ export const metadata: Metadata = {
     description: "An international multi-vendor marketplace connecting suppliers, business partners, and customers across markets.",
     siteName: "WISAL",
     type: "website",
+    url: "https://wisal-marketplace.vercel.app",
   },
 };
 
