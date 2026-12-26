@@ -15,12 +15,12 @@ export function getPaymentRuntimeConfig(env: NodeJS.ProcessEnv = process.env): P
   if (mode !== "sandbox" && mode !== "live") throw new Error("PAYMENT_MODE must be sandbox or live");
   const liveEnabled = env.PAYMENT_LIVE_ENABLED === "true";
   if (mode === "live" && !liveEnabled) throw new Error("Live payments are locked: PAYMENT_LIVE_ENABLED must be true");
+  if (mode === "live" && env.VERCEL_ENV !== "production") throw new Error("Live payments are allowed only in the Vercel Production environment");
   const provider = (env.PAYMENT_PROVIDER ?? "paymob").trim().toLowerCase();
   if (provider !== "paymob") throw new Error("Only Paymob is configured as the initial payment provider");
   const region = (env.PAYMOB_REGION ?? "EGY").toUpperCase() as PaymobRegion;
   if (!(region in REGION_URLS)) throw new Error("PAYMOB_REGION must be EGY, KSA, OMN, or UAE");
-  const secretKey = env.PAYMOB_SECRET_KEY ?? "";
-  const publicKey = env.PAYMOB_PUBLIC_KEY ?? "";
+  const secretKey = env.PAYMOB_SECRET_KEY ?? "", publicKey = env.PAYMOB_PUBLIC_KEY ?? "";
   const hmacSecret = env.PAYMOB_HMAC_SECRET ?? "";
   const integrationId = Number(env.PAYMOB_INTEGRATION_ID ?? "");
   if (mode === "live" && (!secretKey.startsWith("sk_live_") || !publicKey.startsWith("pk_live_"))) throw new Error("Live mode requires Paymob live secret and public keys");
