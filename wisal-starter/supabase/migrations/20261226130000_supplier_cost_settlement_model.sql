@@ -88,6 +88,25 @@ set search_path = ''
 as $$
 begin
   if old.status is distinct from 'succeeded' and new.status = 'succeeded' then
+    -- Never mark a paid order without a complete, immutable supplier payable basis.
+    if not exists (
+      select 1 from public.order_items oi where oi.order_id = new.order_id
+    ) or exists (
+      select 1 from public.order_items oi
+      where oi.order_id = new.order_id
+        and (oi.supplier_id is null or oi.supplier_supply_price_snapshot is null
+             or oi.supplier_supply_price_snapshot <= 0 or oi.quantity <= 0)
+    ) then
+      raise exception 'Cannot record supplier payable: order items lack valid supply-price snapshots';
+    end if;
+
+    if round(new.amount, 2) <> (
+      select round(sum(oi.unit_price * oi.quantity), 2)
+      from public.order_items oi where oi.order_id = new.order_id
+    ) then
+      raise exception 'Payment amount does not match the order item total';
+    end if;
+
     insert into public.supplier_payouts
       (supplier_id, order_id, payment_id, amount, currency, status, period_start, period_end)
     select
