@@ -138,7 +138,7 @@ export async function POST(request: NextRequest) {
         customerLastName: lastName,
         customerPhone: phone,
         customerCountry: "SA",
-        returnUrl: new URL("/payment/return", base).toString(),
+        returnUrl: (() => { const returnUrl = new URL("/payment/return", base); returnUrl.searchParams.set("orderId", order.order_id); return returnUrl.toString(); })(),
         notificationUrl: new URL("/api/payments/paymob/webhook", base).toString(),
         idempotencyKey,
       });
