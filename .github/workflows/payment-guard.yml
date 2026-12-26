@@ -1,0 +1,32 @@
+name: Payment environment safety
+on:
+  pull_request:
+    paths:
+      - "wisal-starter/lib/payments/**"
+      - "wisal-starter/scripts/*payment*"
+      - "wisal-starter/.env.example"
+      - ".github/workflows/payment-guard.yml"
+  push:
+    branches:
+      - "feature/wisal-sandbox-payment-foundation"
+    paths:
+      - "wisal-starter/lib/payments/**"
+      - "wisal-starter/scripts/*payment*"
+      - "wisal-starter/.env.example"
+      - ".github/workflows/payment-guard.yml"
+
+jobs:
+  payment-environment-guard:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: wisal-starter
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test safe payment environment modes
+        run: npm run payments:test
+      - name: Verify sandbox-safe defaults
+        run: npm run payments:check
