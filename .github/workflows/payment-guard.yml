@@ -1,0 +1,40 @@
+name: Payment environment safety
+on:
+  pull_request:
+    paths:
+      - "wisal-starter/lib/payments/**"
+      - "wisal-starter/scripts/*payment*"
+      - "wisal-starter/.env.example"
+      - ".github/workflows/payment-guard.yml"
+  push:
+    branches:
+      - "feature/wisal-sandbox-payment-foundation"
+    paths:
+      - "wisal-starter/lib/payments/**"
+      - "wisal-starter/scripts/*payment*"
+      - "wisal-starter/.env.example"
+      - ".github/workflows/payment-guard.yml"
+
+jobs:
+  payment-environment-guard:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: wisal-starter
+    steps:
+      # The WISAL repository uses SHA-256 Git object format; configure the runner before checkout.
+      - name: Configure Git object format
+        run: git config --global init.defaultObjectFormat sha256
+        working-directory: .
+      # Check out the PR source branch, not its synthetic merge SHA.
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
+          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test safe payment environment modes
+        run: npm run payments:test
+      - name: Verify sandbox-safe defaults
+        run: npm run payments:check
