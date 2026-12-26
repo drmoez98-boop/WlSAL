@@ -270,4 +270,16 @@ using (
 -- No client INSERT/UPDATE/DELETE policies on commissions or financial tables.
 -- Trusted server-side payment and admin workflows must be implemented separately.
 
+-- Make the read policies usable by authenticated clients.
+-- RLS still limits rows to the customer, supplier, or administrator policies above.
+-- No INSERT, UPDATE, or DELETE privileges are granted here.
+GRANT SELECT ON public.orders,
+  public.order_items,
+  public.commissions,
+  public.payments,
+  public.refunds,
+  public.supplier_payouts,
+  public.financial_audit_log
+TO authenticated;
+
 commit;
