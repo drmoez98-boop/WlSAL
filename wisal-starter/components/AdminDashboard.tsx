@@ -352,7 +352,7 @@ export default function AdminDashboard() {
       <div className="mx-auto max-w-6xl">
         <header className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-white p-5 shadow-sm">
           <div><p className="text-sm font-bold text-[#28745d]">WISAL ADMIN</p><h1 className="mt-1 text-2xl font-black">لوحة إدارة وِصال</h1><p className="mt-1 text-sm text-[#71817a]">إدارة الموردين ومراجعة المنتجات.</p></div>
-          <div className="flex gap-2"><a href="/" className="rounded-xl border border-[#dce4de] px-4 py-2 text-sm font-bold">الموقع</a><button onClick={signOut} className="rounded-xl bg-[#183b36] px-4 py-2 text-sm font-bold text-white">تسجيل الخروج</button></div>
+          <div className="flex gap-2"><a href="/admin/nearby" className="rounded-xl border border-[#dce4de] px-4 py-2 text-sm font-bold">طلبات حولك</a><a href="/" className="rounded-xl border border-[#dce4de] px-4 py-2 text-sm font-bold">الموقع</a><button onClick={signOut} className="rounded-xl bg-[#183b36] px-4 py-2 text-sm font-bold text-white">تسجيل الخروج</button></div>
         </header>
 
         <section className="mt-5 grid gap-3 sm:grid-cols-3">
