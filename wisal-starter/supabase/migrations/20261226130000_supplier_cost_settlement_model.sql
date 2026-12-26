@@ -85,7 +85,9 @@ returns trigger
 language plpgsql
 security definer
 set search_path = ''
-as $$
+as $
+declare
+  v_order_total numeric(12,2);
 begin
   if old.status is distinct from 'succeeded' and new.status = 'succeeded' then
     -- Never mark a paid order without a complete, immutable supplier payable basis.
@@ -100,11 +102,15 @@ begin
       raise exception 'Cannot record supplier payable: order items lack valid supply-price snapshots';
     end if;
 
-    if round(new.amount, 2) <> (
-      select round(sum(oi.unit_price * oi.quantity), 2)
-      from public.order_items oi where oi.order_id = new.order_id
-    ) then
-      raise exception 'Payment amount does not match the order item total';
+    -- Payment covers the complete customer order total, including any
+    -- separately calculated delivery, tax, or platform-fee components.
+    -- Supplier payables below remain based only on supplier supply-price snapshots.
+    select o.total_amount into v_order_total
+    from public.orders o
+    where o.id = new.order_id;
+
+    if v_order_total is null or round(new.amount, 2) <> round(v_order_total, 2) then
+      raise exception 'Payment amount does not match the complete order total';
     end if;
 
     insert into public.supplier_payouts
