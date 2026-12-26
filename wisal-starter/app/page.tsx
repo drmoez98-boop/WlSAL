@@ -48,27 +48,30 @@ export default function HomePage() {
         return;
       }
 
+      // Load each public storefront resource independently. A category query failure
+      // must not hide products, and a product query failure must not hide categories.
       const [categoryResult, productResult] = await Promise.all([
         supabase.from("categories").select("id,name").eq("is_active", true).order("name"),
         supabase
-          .from("products")
+          .from("wisal_storefront_products")
           .select("id,name,description,price,stock,image_url,category_id")
-          .eq("is_active", true)
           .order("created_at", { ascending: false }),
       ]);
 
       if (!active) return;
 
-      if (categoryResult.error || productResult.error) {
-        setLoadError(
-          "تعذر تحميل بيانات المتجر. " +
-            [categoryResult.error?.message, productResult.error?.message].filter(Boolean).join(" | ")
-        );
-      } else {
+      const errors = [categoryResult.error, productResult.error].filter(Boolean);
+      if (!categoryResult.error) {
         setCategories((categoryResult.data ?? []) as Category[]);
-        setProducts((productResult.data ?? []) as Product[]);
-        setLoadError("");
       }
+      if (!productResult.error) {
+        setProducts((productResult.data ?? []) as Product[]);
+      }
+      setLoadError(
+        errors.length
+          ? "تعذر تحميل بعض بيانات المتجر. يرجى تحديث الصفحة لاحقًا."
+          : ""
+      );
       setLoading(false);
     }
 
