@@ -14,6 +14,7 @@ export type CheckoutRequest = {
 export type CheckoutSession = {
   provider: string;
   providerSessionId: string;
+  providerOrderId: string;
   redirectUrl: string;
   expiresAt?: string;
 };
@@ -21,7 +22,7 @@ export type VerifiedPaymentEvent = {
   provider: string;
   providerEventId: string;
   providerTransactionId: string;
-  orderId: string;
+  providerOrderId: string;
   amountMinor: number;
   currency: string;
   outcome: "paid" | "failed" | "cancelled";
