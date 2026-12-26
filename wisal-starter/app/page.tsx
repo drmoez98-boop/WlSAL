@@ -53,7 +53,7 @@ export default function HomePage() {
       const [categoryResult, productResult] = await Promise.all([
         supabase.from("categories").select("id,name").eq("is_active", true).order("name"),
         supabase
-          .from("products")
+          .from("wisal_storefront_products")
           .select("id,name,description,price,stock,image_url,category_id")
           .eq("is_active", true)
           .order("created_at", { ascending: false }),
