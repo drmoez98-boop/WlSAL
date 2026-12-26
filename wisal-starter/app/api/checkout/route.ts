@@ -82,7 +82,9 @@ export async function POST(request: NextRequest) {
     const base = new URL(siteUrl);
     if (base.protocol !== "https:" && base.hostname !== "localhost") throw new Error("Checkout site URL must use HTTPS");
     const provider = getConfiguredPaymentProvider();
-    const session = await provider.createCheckoutSession({
+    let session;
+    try {
+      session = await provider.createCheckoutSession({
       orderId: order.order_id,
       amountMinor: Math.round(Number(order.total_amount) * 100),
       currency: "SAR",
@@ -93,19 +95,26 @@ export async function POST(request: NextRequest) {
       customerCountry: "SA",
       returnUrl: new URL("/payment/return", base).toString(),
       notificationUrl: new URL("/api/payments/paymob/webhook", base).toString(),
-      idempotencyKey,
-    });
+        idempotencyKey,
+      });
+    } catch (providerError) {
+      await admin.rpc("wisal_fail_checkout", { p_payment_id: order.payment_id });
+      throw providerError;
+    }
     const { error: updateError } = await admin.from("payments").update({
       metadata: {
         ...(payment?.metadata as Record<string, unknown> ?? {}),
         client_reference: idempotencyKey,
         checkout_url: session.redirectUrl,
         paymob_intention_id: session.providerSessionId,
-        paymob_order_id: (session as typeof session & { providerOrderId?: string }).providerOrderId ?? null,
+        paymob_order_id: session.providerOrderId,
       },
       updated_at: new Date().toISOString(),
     }).eq("id", order.payment_id);
-    if (updateError) throw updateError;
+    if (updateError) {
+      await admin.rpc("wisal_fail_checkout", { p_payment_id: order.payment_id });
+      throw updateError;
+    }
     return NextResponse.json({ orderId: order.order_id, checkoutUrl: session.redirectUrl });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Checkout could not be created";
