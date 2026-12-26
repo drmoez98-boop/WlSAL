@@ -50,8 +50,9 @@ begin
   end if;
 
   if exists (
-    select 1 from jsonb_array_elements(p_items) x
-    group by (x ->> 'product_id')
+    select 1
+    from jsonb_array_elements(p_items) as e(value)
+    group by (value ->> 'product_id')
     having count(*) > 1
   ) then
     raise exception 'Duplicate product lines are not allowed';
@@ -118,6 +119,39 @@ begin
   return query select v_order_id, v_total, v_payment_id, false;
 end;
 $$;
+
+create or replace function public.wisal_fail_checkout(p_payment_id uuid)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $
+declare
+  v_order_id uuid;
+  v_item record;
+begin
+  select pay.order_id into v_order_id
+  from public.payments pay
+  where pay.id = p_payment_id and pay.status = 'pending'
+  for update;
+  if not found then return; end if;
+
+  update public.payments set status = 'failed', updated_at = now()
+  where id = p_payment_id and status = 'pending';
+  if not found then return; end if;
+
+  update public.orders
+    set payment_status = 'failed', status = 'cancelled'
+  where id = v_order_id;
+
+  for v_item in
+    select product_id, quantity from public.order_items where order_items.order_id = v_order_id
+  loop
+    update public.products set stock = coalesce(stock, 0) + v_item.quantity
+    where id = v_item.product_id;
+  end loop;
+end;
+$;
 
 create or replace function public.wisal_record_paymob_event(
   p_provider_order_id text,
@@ -214,7 +248,9 @@ $$;
 
 revoke all on function public.wisal_create_pending_order(uuid,jsonb,text,text) from public, anon, authenticated;
 revoke all on function public.wisal_record_paymob_event(text,text,numeric,text,text,jsonb) from public, anon, authenticated;
+revoke all on function public.wisal_fail_checkout(uuid) from public, anon, authenticated;
 grant execute on function public.wisal_create_pending_order(uuid,jsonb,text,text) to service_role;
 grant execute on function public.wisal_record_paymob_event(text,text,numeric,text,text,jsonb) to service_role;
+grant execute on function public.wisal_fail_checkout(uuid) to service_role;
 
 commit;
