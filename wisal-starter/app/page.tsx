@@ -136,7 +136,7 @@ export default function HomePage() {
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4">
           <a href="/" className="text-2xl font-black text-wisal-ink">وِصال<span className="text-wisal-gold">.</span></a>
           <nav className="order-3 flex w-full flex-wrap gap-x-5 gap-y-2 text-xs font-semibold text-[#52645f] md:order-none md:w-auto md:gap-6 md:text-sm">
-            <a href="#categories">التصنيفات</a><a href="/how" className="rounded-lg px-1 py-2">كيف يعمل وِصال؟</a><a href="/supplier">بوابة الموردين</a>
+            <a href="#categories">التصنيفات</a><a href="/nearby" className="font-bold text-wisal-green">اطلب من حولك</a><a href="/how" className="rounded-lg px-1 py-2">كيف يعمل وِصال؟</a><a href="/supplier">بوابة الموردين</a>
           </nav>
           <div className="flex items-center gap-2">
             <a href="/account" className="rounded-xl border border-[#cbd8d1] px-3 py-2 text-xs font-bold text-wisal-ink">حساب العميل</a>
