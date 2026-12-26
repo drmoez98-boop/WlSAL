@@ -7,6 +7,7 @@ import { supabase } from "../../lib/supabase";
 type CartLine = { productId: string; quantity: number };
 type StoreProduct = { id: string; name: string; price: number; image_url: string | null; stock: number | null };
 const CART_KEY = "wisal-cart-v1";
+const IDEMPOTENCY_KEY = "wisal-checkout-idempotency-v1";
 
 export default function CheckoutPage() {
   const router = useRouter();
@@ -89,12 +90,17 @@ export default function CheckoutPage() {
     }
     setBusy(true);
     try {
+      let idempotencyKey = localStorage.getItem(IDEMPOTENCY_KEY);
+      if (!idempotencyKey) {
+        idempotencyKey = crypto.randomUUID();
+        localStorage.setItem(IDEMPOTENCY_KEY, idempotencyKey);
+      }
       const response = await fetch("/api/checkout", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
-          "Idempotency-Key": crypto.randomUUID(),
+          "Idempotency-Key": idempotencyKey,
         },
         body: JSON.stringify({
           items: lines.map((line) => ({ product_id: line.productId, quantity: line.quantity })),
@@ -107,7 +113,8 @@ export default function CheckoutPage() {
         setBusy(false);
         return;
       }
-      localStorage.removeItem(CART_KEY);
+      // Keep the cart and idempotency key until a trusted order-status flow
+      // confirms payment. A browser redirect alone is not proof of payment.
       window.location.assign(result.checkoutUrl);
     } catch {
       setMessage("حدث خطأ في الاتصال. تحقق من حالة الطلب قبل إعادة المحاولة.");
