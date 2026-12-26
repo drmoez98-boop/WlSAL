@@ -25,4 +25,13 @@ const candidates = [
 assert.deepEqual(rankDeliveryCandidates(candidates).map((x) => x.provider), [
   "fast-cheap", "fast-expensive", "slow",
 ]);
+
+// Do not compare minor-unit prices across different currencies.
+const crossCurrency = [
+  { provider: "sar-provider", eligible: true, serviceAreaMatch: true, estimatedMinutes: 15, quotedAmountMinor: 900, currency: "SAR", reliabilityScore: 70 },
+  { provider: "usd-provider", eligible: true, serviceAreaMatch: true, estimatedMinutes: 15, quotedAmountMinor: 100, currency: "USD", reliabilityScore: 95 },
+];
+assert.deepEqual(rankDeliveryCandidates(crossCurrency).map((x) => x.provider), [
+  "usd-provider", "sar-provider",
+]);
 console.log("WISAL delivery core tests passed");
