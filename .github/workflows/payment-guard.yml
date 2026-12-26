@@ -22,11 +22,11 @@ jobs:
       run:
         working-directory: wisal-starter
     steps:
-      # Use the PR head commit instead of GitHub's synthetic merge ref. This
-      # keeps checkout deterministic when the merge ref is temporarily absent.
+      # Check out the PR source branch, not its synthetic merge SHA.
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          repository: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
+          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
