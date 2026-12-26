@@ -125,7 +125,7 @@ returns void
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $fail$
 declare
   v_order_id uuid;
   v_item record;
@@ -140,8 +140,7 @@ begin
   where id = p_payment_id and status = 'pending';
   if not found then return; end if;
 
-  update public.orders
-    set payment_status = 'failed', status = 'cancelled'
+  update public.orders set payment_status = 'failed', status = 'cancelled'
   where id = v_order_id;
 
   for v_item in
@@ -151,7 +150,7 @@ begin
     where id = v_item.product_id;
   end loop;
 end;
-$;
+$fail$;
 
 create or replace function public.wisal_record_paymob_event(
   p_provider_order_id text,
