@@ -29,6 +29,9 @@ jobs:
       - name: Install dependencies
         working-directory: wisal-starter
         run: npm install --no-audit --no-fund
+      - name: Test delivery provider core
+        working-directory: wisal-starter
+        run: npm run delivery:test
       - name: Build Next.js application
         working-directory: wisal-starter
         env:
