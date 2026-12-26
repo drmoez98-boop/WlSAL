@@ -35,6 +35,28 @@ export default function HomePage() {
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
+  const [cartItems, setCartItems] = useState<Array<{ productId: string; quantity: number }>>([]);
+  const [cartLoaded, setCartLoaded] = useState(false);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("wisal-cart-v1");
+      const parsed = saved ? JSON.parse(saved) : [];
+      if (Array.isArray(parsed)) {
+        setCartItems(parsed.filter((item) =>
+          item && typeof item.productId === "string" &&
+          Number.isInteger(item.quantity) && item.quantity > 0
+        ));
+      }
+    } catch {
+      setCartItems([]);
+    }
+    setCartLoaded(true);
+  }, []);
+
+  useEffect(() => {
+    if (cartLoaded) localStorage.setItem("wisal-cart-v1", JSON.stringify(cartItems));
+  }, [cartItems, cartLoaded]);
 
   useEffect(() => {
     let active = true;
@@ -94,6 +116,20 @@ export default function HomePage() {
     document.getElementById("products")?.scrollIntoView({ behavior: "smooth" });
   }
 
+  function addToCart(product: Product) {
+    setCartItems((current) => {
+      const existing = current.find((item) => item.productId === product.id);
+      if (existing) {
+        return current.map((item) => item.productId === product.id
+          ? { ...item, quantity: Math.min(20, item.quantity + 1, product.stock ?? 20) }
+          : item);
+      }
+      return [...current, { productId: product.id, quantity: 1 }];
+    });
+  }
+
+  const cartCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
+
   return (
     <main className="min-h-screen">
       <header className="border-b border-[#e7e3da] bg-white">
@@ -102,7 +138,11 @@ export default function HomePage() {
           <nav className="order-3 flex w-full flex-wrap gap-x-5 gap-y-2 text-xs font-semibold text-[#52645f] md:order-none md:w-auto md:gap-6 md:text-sm">
             <a href="#categories">التصنيفات</a><a href="/how" className="rounded-lg px-1 py-2">كيف يعمل وِصال؟</a><a href="/supplier">بوابة الموردين</a>
           </nav>
-          <a href="/supplier" className="rounded-xl bg-wisal-green px-4 py-2 text-sm font-bold text-white">انضم كمورد</a>
+          <div className="flex items-center gap-2">
+            <a href="/account" className="rounded-xl border border-[#cbd8d1] px-3 py-2 text-xs font-bold text-wisal-ink">حساب العميل</a>
+            <a href="/checkout" className="rounded-xl bg-wisal-green px-4 py-2 text-sm font-bold text-white">السلة ({cartCount})</a>
+            <a href="/supplier" className="hidden rounded-xl border border-[#cbd8d1] px-3 py-2 text-xs font-bold text-wisal-green sm:inline-flex">انضم كمورد</a>
+          </div>
         </div>
       </header>
 
@@ -169,6 +209,9 @@ export default function HomePage() {
                   {product.description && <p className="mt-2 line-clamp-2 text-sm leading-6 text-[#77837d]">{product.description}</p>}
                   <p className="mt-3 text-lg font-black text-wisal-green">{Number(product.price).toFixed(2)} ر.س</p>
                   {product.category_id && <p className="mt-1 text-xs text-[#87928c]">{categories.find((item) => item.id === product.category_id)?.name ?? ""}</p>}
+                  <button type="button" onClick={() => addToCart(product)} disabled={product.stock !== null && product.stock < 1} className="mt-4 w-full rounded-xl bg-wisal-green px-4 py-2.5 text-sm font-bold text-white disabled:opacity-40">
+                    {product.stock !== null && product.stock < 1 ? "غير متوفر حاليًا" : "أضف إلى السلة"}
+                  </button>
                 </div>
               </article>
             ))}

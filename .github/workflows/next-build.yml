@@ -1,0 +1,37 @@
+name: WISAL Next.js build
+on:
+  pull_request:
+    paths:
+      - "wisal-starter/**"
+      - ".github/workflows/next-build.yml"
+  push:
+    branches:
+      - "feature/wisal-customer-checkout-ui-v1"
+    paths:
+      - "wisal-starter/**"
+      - ".github/workflows/next-build.yml"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Configure Git object format
+        run: git config --global init.defaultObjectFormat sha256
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
+          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: wisal-starter/package.json
+      - name: Install dependencies
+        working-directory: wisal-starter
+        run: npm install --no-audit --no-fund
+      - name: Build Next.js application
+        working-directory: wisal-starter
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: public-build-placeholder
+        run: npm run build
