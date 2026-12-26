@@ -15,19 +15,29 @@ alter table public.orders
   add column if not exists shipping_postal_code text,
   add column if not exists delivery_notes text;
 
-alter table public.orders
-  add constraint orders_sa_delivery_details_valid
-  check (
-    (shipping_country is null or shipping_country = 'SA') and
-    (recipient_name is null or length(trim(recipient_name)) between 2 and 100) and
-    (recipient_phone is null or recipient_phone ~ '^\+?[0-9]{8,15}$') and
-    (shipping_city is null or length(trim(shipping_city)) between 2 and 80) and
-    (shipping_district is null or length(trim(shipping_district)) between 2 and 80) and
-    (shipping_address_line1 is null or length(trim(shipping_address_line1)) between 5 and 240) and
-    (shipping_address_line2 is null or length(trim(shipping_address_line2)) <= 240) and
-    (shipping_postal_code is null or shipping_postal_code ~ '^[0-9]{5}$') and
-    (delivery_notes is null or length(trim(delivery_notes)) <= 500)
-  ) not valid;
+do $$
+begin
+  if not exists (
+    select 1 from pg_constraint
+    where conrelid = 'public.orders'::regclass
+      and conname = 'orders_sa_delivery_details_valid'
+  ) then
+    alter table public.orders
+      add constraint orders_sa_delivery_details_valid
+      check (
+        (shipping_country is null or shipping_country = 'SA') and
+        (recipient_name is null or length(trim(recipient_name)) between 2 and 100) and
+        (recipient_phone is null or recipient_phone ~ '^\+?[0-9]{8,15}$') and
+        (shipping_city is null or length(trim(shipping_city)) between 2 and 80) and
+        (shipping_district is null or length(trim(shipping_district)) between 2 and 80) and
+        (shipping_address_line1 is null or length(trim(shipping_address_line1)) between 5 and 240) and
+        (shipping_address_line2 is null or length(trim(shipping_address_line2)) <= 240) and
+        (shipping_postal_code is null or shipping_postal_code ~ '^[0-9]{5}$') and
+        (delivery_notes is null or length(trim(delivery_notes)) <= 500)
+      ) not valid;
+  end if;
+end
+$$;
 
 -- Replace the service-role-only RPC with a version that persists delivery details.
 drop function if exists public.wisal_create_pending_order(uuid, jsonb, text, text);
