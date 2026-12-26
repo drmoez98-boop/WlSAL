@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
-import { randomUUID } from "node:crypto";
 import { getConfiguredPaymentProvider } from "../../../lib/payments";
 import { createSupabaseAdminClient } from "../../../lib/supabase-admin";
 import type { CheckoutSession } from "../../../lib/payments/provider";
@@ -58,7 +57,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "الشراء متاح من حساب عميل معتمد." }, { status: 403 });
     }
 
-    const idempotencyKey = request.headers.get("idempotency-key") || randomUUID();
+    const idempotencyKey = request.headers.get("idempotency-key") ?? "";
     if (!/^[0-9a-f-]{16,64}$/i.test(idempotencyKey)) {
       return NextResponse.json({ error: "معرّف الطلب غير صالح." }, { status: 400 });
     }
