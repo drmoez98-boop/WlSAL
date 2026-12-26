@@ -192,12 +192,12 @@ export default function CheckoutPage() {
               <textarea rows={2} maxLength={500} value={shipping.notes} onChange={(e) => updateShipping("notes", e.target.value)} className="mt-1 w-full rounded-xl border border-[#dce4de] px-3 py-3 font-normal" />
             </label>
           </div>
-          <p className="mt-4 rounded-xl bg-[#fff3d9] p-3 text-xs leading-6 text-[#795b20]">
-            ملاحظة: رسوم الشحن والضرائب النهائية لم تُفعّل بعد في هذه النسخة. لن نعتمد الطلبات الحقيقية قبل تثبيت تكلفة التوصيل وسياسة الضرائب وظهور المبلغ النهائي بوضوح.
+          <p role="status" className="mt-4 rounded-xl bg-[#fff3d9] p-3 text-sm leading-6 text-[#795b20]">
+            إتمام الطلب متوقف مؤقتًا. لم تُحتسب رسوم التوصيل والضرائب النهائية بعد، ولن نبدأ الدفع قبل إظهار الإجمالي الكامل بوضوح.
           </p>
           {message && <p role="alert" className="mt-4 rounded-xl bg-[#fff3d9] p-3 text-sm leading-6 text-[#795b20]">{message}</p>}
-          <button disabled={busy || loading || lines.length === 0} className="mt-5 w-full rounded-xl bg-[#28745d] px-5 py-3 font-bold text-white disabled:opacity-50">
-            {busy ? "جارٍ تجهيز الدفع..." : "المتابعة إلى الدفع"}
+          <button type="button" disabled className="mt-5 w-full cursor-not-allowed rounded-xl bg-[#87958f] px-5 py-3 font-bold text-white opacity-70">
+            الدفع غير متاح حاليًا
           </button>
           {!email && <p className="mt-3 text-center text-xs text-[#71817a]">سيُطلب منك تسجيل الدخول أو إنشاء حساب عميل قبل الدفع.</p>}
         </form>
