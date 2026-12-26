@@ -22,7 +22,7 @@ Set these as server-only variables (never prefix secrets with NEXT_PUBLIC):
 Never paste credentials into GitHub, SQL, or ChatGPT. Configure them in Vercel Environment Variables.
 
 ## API
-- `POST /api/checkout`: requires an authenticated customer Bearer token, product IDs/quantities, billing name and phone, and an optional UUID idempotency key in the `idempotency-key` header. The server obtains prices only from the approved public catalog and reserves stock transactionally.
+- `POST /api/checkout`: requires an authenticated customer Bearer token, product IDs/quantities, billing name and phone, and a required UUID idempotency key in the `idempotency-key` header. The server obtains prices only from the approved public catalog and reserves stock transactionally.
 - `POST /api/payments/paymob/webhook?hmac=...`: validates Paymob's signed transaction callback and calls a restricted database RPC. The verified Paymob order ID must match the ID returned by the intention API; amount and currency are checked against the stored order. Duplicate callbacks are idempotent.
 - Browser redirects never mark an order as paid.
 
