@@ -1,0 +1,114 @@
+import { NextRequest, NextResponse } from "next/server";
+import { createClient } from "@supabase/supabase-js";
+import { randomUUID } from "node:crypto";
+import { getConfiguredPaymentProvider } from "../../../lib/payments";
+import { createSupabaseAdminClient } from "../../../lib/supabase-admin";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+type CheckoutBody = {
+  items?: Array<{ product_id: string; quantity: number }>;
+  firstName?: string;
+  lastName?: string;
+  phone?: string;
+};
+
+export async function POST(request: NextRequest) {
+  try {
+    const authorization = request.headers.get("authorization") ?? "";
+    const token = authorization.startsWith("Bearer ") ? authorization.slice(7) : "";
+    if (!token) return NextResponse.json({ error: "يلزم تسجيل الدخول لإتمام الطلب." }, { status: 401 });
+
+    const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    if (!url || !anon) throw new Error("Supabase public configuration is missing");
+    const authClient = createClient(url, anon, {
+      auth: { autoRefreshToken: false, persistSession: false },
+      global: { headers: { Authorization: `Bearer ${token}` } },
+    });
+    const { data: authData, error: authError } = await authClient.auth.getUser(token);
+    if (authError || !authData.user) return NextResponse.json({ error: "جلسة الدخول غير صالحة." }, { status: 401 });
+
+    const body = await request.json() as CheckoutBody;
+    if (!Array.isArray(body.items) || body.items.length < 1 || body.items.length > 50) {
+      return NextResponse.json({ error: "سلة المشتريات غير صالحة." }, { status: 400 });
+    }
+    const firstName = body.firstName?.trim() ?? "";
+    const lastName = body.lastName?.trim() ?? "";
+    const phone = body.phone?.trim() ?? "";
+    if (firstName.length < 2 || lastName.length < 2 || !/^\+?[0-9]{8,15}$/.test(phone)) {
+      return NextResponse.json({ error: "أدخل الاسم ورقم هاتف صحيحين لإرسال بيانات الفاتورة." }, { status: 400 });
+    }
+    for (const item of body.items) {
+      if (!item || !/^[0-9a-f-]{36}$/i.test(item.product_id) ||
+          !Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > 20) {
+        return NextResponse.json({ error: "يوجد منتج أو كمية غير صالحة." }, { status: 400 });
+      }
+    }
+    const email = authData.user.email;
+    if (!email) return NextResponse.json({ error: "أضف بريدًا إلكترونيًا إلى حسابك أولًا." }, { status: 400 });
+
+    const admin = createSupabaseAdminClient();
+    const { data: profile, error: profileError } = await admin
+      .from("profiles").select("role").eq("id", authData.user.id).maybeSingle();
+    if (profileError) throw profileError;
+    if (!profile || profile.role !== "customer") {
+      return NextResponse.json({ error: "الشراء متاح من حساب عميل معتمد." }, { status: 403 });
+    }
+
+    const idempotencyKey = request.headers.get("idempotency-key") || randomUUID();
+    if (!/^[0-9a-f-]{16,64}$/i.test(idempotencyKey)) {
+      return NextResponse.json({ error: "معرّف الطلب غير صالح." }, { status: 400 });
+    }
+    const { data: created, error: orderError } = await admin.rpc("wisal_create_pending_order", {
+      p_customer_id: authData.user.id,
+      p_items: body.items,
+      p_currency: "SAR",
+      p_idempotency_key: idempotencyKey,
+    }).single();
+    if (orderError) throw orderError;
+    const order = created as { order_id: string; total_amount: number; payment_id: string; reused: boolean };
+
+    const { data: payment } = await admin.from("payments")
+      .select("metadata,status").eq("id", order.payment_id).single();
+    const existingUrl = (payment?.metadata as Record<string, unknown> | null)?.checkout_url;
+    if (order.reused && payment?.status === "pending" && typeof existingUrl === "string") {
+      return NextResponse.json({ orderId: order.order_id, checkoutUrl: existingUrl, reused: true });
+    }
+
+    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
+    if (!siteUrl) throw new Error("NEXT_PUBLIC_SITE_URL must be configured");
+    const base = new URL(siteUrl);
+    if (base.protocol !== "https:" && base.hostname !== "localhost") throw new Error("Checkout site URL must use HTTPS");
+    const provider = getConfiguredPaymentProvider();
+    const session = await provider.createCheckoutSession({
+      orderId: order.order_id,
+      amountMinor: Math.round(Number(order.total_amount) * 100),
+      currency: "SAR",
+      customerEmail: email,
+      customerFirstName: firstName,
+      customerLastName: lastName,
+      customerPhone: phone,
+      customerCountry: "SA",
+      returnUrl: new URL("/payment/return", base).toString(),
+      notificationUrl: new URL("/api/payments/paymob/webhook", base).toString(),
+      idempotencyKey,
+    });
+    const { error: updateError } = await admin.from("payments").update({
+      metadata: {
+        ...(payment?.metadata as Record<string, unknown> ?? {}),
+        client_reference: idempotencyKey,
+        checkout_url: session.redirectUrl,
+        paymob_intention_id: session.providerSessionId,
+        paymob_order_id: (session as typeof session & { providerOrderId?: string }).providerOrderId ?? null,
+      },
+      updated_at: new Date().toISOString(),
+    }).eq("id", order.payment_id);
+    if (updateError) throw updateError;
+    return NextResponse.json({ orderId: order.order_id, checkoutUrl: session.redirectUrl });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Checkout could not be created";
+    return NextResponse.json({ error: message }, { status: 400 });
+  }
+}
