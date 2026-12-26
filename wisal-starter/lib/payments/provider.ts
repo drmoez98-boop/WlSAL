@@ -6,6 +6,7 @@ export type CheckoutRequest = {
   customerFirstName: string;
   customerLastName: string;
   customerPhone: string;
+  customerCountry: string;
   returnUrl: string;
   notificationUrl: string;
   idempotencyKey: string;
