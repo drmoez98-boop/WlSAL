@@ -10,7 +10,7 @@ create table if not exists public.local_order_requests (
   city text not null check (char_length(trim(city)) between 2 and 80),
   district text not null check (char_length(trim(district)) between 2 and 80),
   delivery_address text not null check (char_length(trim(delivery_address)) between 5 and 300),
-  customer_phone text not null check (customer_phone ~ '^\\+?[0-9]{8,15}$'),
+  customer_phone text not null check (customer_phone ~ '^\+?[0-9]{8,15}$'),
   status text not null default 'pending_review'
     check (status in ('pending_review','merchant_confirmation','quote_prepared','awaiting_customer_approval','cancelled','fulfilled')),
   admin_notes text null,
