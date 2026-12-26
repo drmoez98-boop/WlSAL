@@ -7,4 +7,5 @@ assert.equal(run({ PAYMENT_MODE: "", PAYMENT_LIVE_ENABLED: "", PAYMENT_PROVIDER:
 assert.notEqual(run({ PAYMENT_MODE: "live", PAYMENT_LIVE_ENABLED: "false", PAYMENT_PROVIDER: "paymob" }).status, 0);
 assert.notEqual(run({ PAYMENT_MODE: "live", PAYMENT_LIVE_ENABLED: "true", PAYMENT_PROVIDER: "" }).status, 0);
 assert.notEqual(run({ PAYMENT_MODE: "production", PAYMENT_LIVE_ENABLED: "false", PAYMENT_PROVIDER: "paymob" }).status, 0);
-console.log("Payment environment tests: 5/5 passed");
+assert.notEqual(run({ PAYMENT_MODE: "live", PAYMENT_LIVE_ENABLED: "true", PAYMENT_PROVIDER: "paymob", VERCEL_ENV: "preview" }).status, 0);
+console.log("Payment environment tests: 6/6 passed");
