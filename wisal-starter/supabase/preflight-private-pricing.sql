@@ -101,4 +101,4 @@ SELECT
   EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='orders' AND column_name='customer_id') AS orders_customer_id_exists,
   EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='orders' AND column_name='total_amount') AS orders_total_amount_exists,
   EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='order_items' AND column_name='supplier_id') AS order_items_supplier_id_exists,
-  EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='commissions' AND column_name='amount') AS commissions_commission_amount_exists;
+  EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='commissions' AND column_name='commission_amount') AS commissions_commission_amount_exists;
