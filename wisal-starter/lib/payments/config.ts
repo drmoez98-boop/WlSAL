@@ -18,8 +18,13 @@ export function getPaymentRuntimeConfig(env: NodeJS.ProcessEnv = process.env): P
   if (mode === "live" && env.VERCEL_ENV !== "production") throw new Error("Live payments are allowed only in the Vercel Production environment");
   const provider = (env.PAYMENT_PROVIDER ?? "paymob").trim().toLowerCase();
   if (provider !== "paymob") throw new Error("Only Paymob is configured as the initial payment provider");
-  const region = (env.PAYMOB_REGION ?? "EGY").toUpperCase() as PaymobRegion;
-  if (!(region in REGION_URLS)) throw new Error("PAYMOB_REGION must be EGY, KSA, OMN, or UAE");
+
+  // Never silently route a Saudi-riyal checkout through the Egypt endpoint.
+  const regionValue = (env.PAYMOB_REGION ?? "").trim().toUpperCase();
+  if (!regionValue || !(regionValue in REGION_URLS)) {
+    throw new Error("PAYMOB_REGION must be explicitly set to the region of the approved Paymob merchant account (KSA for the initial Saudi launch)");
+  }
+  const region = regionValue as PaymobRegion;
   const secretKey = env.PAYMOB_SECRET_KEY ?? "", publicKey = env.PAYMOB_PUBLIC_KEY ?? "";
   const hmacSecret = env.PAYMOB_HMAC_SECRET ?? "";
   const integrationId = Number(env.PAYMOB_INTEGRATION_ID ?? "");
