@@ -61,7 +61,7 @@ The SQL files change database permissions and product visibility. Do not run the
 4. Review `supabase/migrations/20261225070000_wisal_private_supplier_pricing.sql` before running it. It:
    - Adds internal supply-price, cost, margin, and WISAL storefront fields.
    - Copies each existing `products.price` into `supplier_supply_price` where needed.
-   - Pauses **all existing product listings** by setting `is_active = false` and clears customer prices. This is deliberate: legacy prices must not be exposed as customer resale prices.
+   - Pauses only products whose `customer_price` is still `NULL`; products that already have an approved customer price are preserved. The migration does not clear existing customer prices. Review every legacy row before applying it, because any already-priced active product remains eligible for the public catalog.
    - Removes existing product-table policies and replaces them with supplier/admin-only reads, approved-supplier draft inserts, and admin-only pricing/publishing RPC functions.
    - Creates the public `wisal_storefront_products` view with only WISAL-approved customer-facing fields.
 5. Only after reviewing the impact and confirming the backup, run the migration in Supabase SQL Editor.
