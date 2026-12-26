@@ -1,6 +1,7 @@
 import "server-only";
 import { getPaymentRuntimeConfig } from "./config";
 import { verifyPaymobTransactionHmac } from "./paymob-hmac";
+import { PaymentProviderError } from "./provider";
 import type { CheckoutRequest, CheckoutSession, PaymentProvider, VerifiedPaymentEvent } from "./provider";
 
 type PaymobIntentionResponse = { id?: string; intention_order_id?: number; order_id?: number; client_secret?: string; detail?: string; message?: string };
@@ -13,31 +14,54 @@ type PaymobCallback = { type?: string; obj?: {
 export class PaymobProvider implements PaymentProvider {
   readonly name = "paymob";
   async createCheckoutSession(input: CheckoutRequest): Promise<CheckoutSession> {
-    const config = getPaymentRuntimeConfig();
-    if (!config.paymobSecretKey || !config.paymobPublicKey || !Number.isSafeInteger(config.paymobIntegrationId) || config.paymobIntegrationId <= 0) {
-      throw new Error("Paymob test credentials and integration ID are required");
+    let config;
+    try {
+      config = getPaymentRuntimeConfig();
+    } catch (error) {
+      throw new PaymentProviderError(error instanceof Error ? error.message : "Payment configuration is invalid", true);
     }
-    if (!Number.isSafeInteger(input.amountMinor) || input.amountMinor <= 0) throw new Error("Invalid checkout amount");
-    if (!/^[A-Z]{3}$/.test(input.currency) || !/^[A-Z]{2,3}$/.test(input.customerCountry)) throw new Error("Invalid currency or customer country");
-    const response = await fetch(`${config.paymobBaseUrl}/v1/intention/`, {
-      method: "POST",
-      headers: { Authorization: `Token ${config.paymobSecretKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        amount: input.amountMinor, currency: input.currency, payment_methods: [config.paymobIntegrationId],
-        items: [{ name: "WISAL order", amount: input.amountMinor, description: `Order ${input.orderId}`, quantity: 1 }],
-        billing_data: { apartment: "NA", first_name: input.customerFirstName, last_name: input.customerLastName,
-          street: "NA", building: "NA", phone_number: input.customerPhone, city: "NA",
-          country: input.customerCountry, email: input.customerEmail, floor: "NA", state: "NA" },
-        special_reference: input.idempotencyKey, notification_url: input.notificationUrl,
-        redirection_url: input.returnUrl, extras: { wisal_order_id: input.orderId },
-      }),
-      cache: "no-store",
-    });
-    const data = await response.json() as PaymobIntentionResponse;
-    if (!response.ok) throw new Error(data.detail || data.message || `Paymob intention request failed (${response.status})`);
+    if (!config.paymobSecretKey || !config.paymobPublicKey || !Number.isSafeInteger(config.paymobIntegrationId) || config.paymobIntegrationId <= 0) {
+      throw new PaymentProviderError("Paymob test credentials and integration ID are required", true);
+    }
+    if (!Number.isSafeInteger(input.amountMinor) || input.amountMinor <= 0) throw new PaymentProviderError("Invalid checkout amount", true);
+    if (!/^[A-Z]{3}$/.test(input.currency) || !/^[A-Z]{2,3}$/.test(input.customerCountry)) {
+      throw new PaymentProviderError("Invalid currency or customer country", true);
+    }
+
+    let response: Response;
+    try {
+      response = await fetch(`${config.paymobBaseUrl}/v1/intention/`, {
+        method: "POST",
+        headers: { Authorization: `Token ${config.paymobSecretKey}`, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          amount: input.amountMinor, currency: input.currency, payment_methods: [config.paymobIntegrationId],
+          items: [{ name: "WISAL order", amount: input.amountMinor, description: `Order ${input.orderId}`, quantity: 1 }],
+          billing_data: { apartment: "NA", first_name: input.customerFirstName, last_name: input.customerLastName,
+            street: "NA", building: "NA", phone_number: input.customerPhone, city: "NA",
+            country: input.customerCountry, email: input.customerEmail, floor: "NA", state: "NA" },
+          special_reference: input.idempotencyKey, notification_url: input.notificationUrl,
+          redirection_url: input.returnUrl, extras: { wisal_order_id: input.orderId },
+        }),
+        cache: "no-store",
+      });
+    } catch (error) {
+      // A network failure is ambiguous: Paymob may have created the intention.
+      throw new PaymentProviderError(error instanceof Error ? error.message : "Paymob network request failed", false);
+    }
+
+    let data: PaymobIntentionResponse;
+    try {
+      data = await response.json() as PaymobIntentionResponse;
+    } catch {
+      throw new PaymentProviderError("Paymob returned an unreadable response; checkout needs reconciliation", false);
+    }
+    if (!response.ok) {
+      const message = data.detail || data.message || `Paymob intention request failed (${response.status})`;
+      throw new PaymentProviderError(message, response.status >= 400 && response.status < 500);
+    }
     const paymobOrderId = data.intention_order_id ?? data.order_id;
     if (!data.client_secret || !data.id || !paymobOrderId) {
-      throw new Error("Paymob response is missing client secret or order ID; refusing an untrackable checkout");
+      throw new PaymentProviderError("Paymob response is missing client secret or order ID; checkout needs reconciliation", false);
     }
     const checkout = new URL("/unifiedcheckout/", config.paymobBaseUrl);
     checkout.searchParams.set("publicKey", config.paymobPublicKey);
@@ -49,6 +73,7 @@ export class PaymobProvider implements PaymentProvider {
       redirectUrl: checkout.toString(),
     };
   }
+
   async verifyWebhook(payload: unknown, signature: string | null): Promise<VerifiedPaymentEvent> {
     const config = getPaymentRuntimeConfig();
     if (!config.paymobHmacSecret) throw new Error("PAYMOB_HMAC_SECRET is not configured");
