@@ -9,7 +9,7 @@
     "lint": "next lint",
     "payments:check": "node scripts/check-payment-env.mjs",
     "payments:test": "node scripts/test-payment-env.mjs && node --experimental-strip-types scripts/test-paymob-hmac.mjs",
-    "delivery:test": "node --experimental-strip-types scripts/test-delivery-status.mjs"
+    "delivery:test": "node --experimental-strip-types --experimental-default-type=module scripts/test-delivery-status.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.49.1",
