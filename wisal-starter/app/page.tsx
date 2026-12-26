@@ -29,269 +29,158 @@ function iconForCategory(name: string, index: number) {
   return categoryIcons[index % categoryIcons.length];
 }
 
-const copy = {
-  ar: {
-    navShop: "تسوق",
-    navHow: "كيف يعمل وِصال",
-    navSuppliers: "شراكة الموردين",
-    navAbout: "عن وِصال",
-    supplierCta: "انضم كشريك توريد",
-    eyebrow: "تجارة تربط الأسواق",
-    titleA: "العالم أقرب،",
-    titleB: "والاختيار أوسع مع وِصال.",
-    intro: "منصة تجارة إلكترونية متعددة الموردين، تبني شبكة من الموردين والشركاء التجاريين لربط العملاء بالمنتجات من الأسواق العربية والعالمية.",
-    explore: "استكشف المنتجات",
-    partner: "كن شريكًا لوِصال",
-    network: "شبكة توريد عربية وعالمية",
-    networkText: "نوسّع شبكة الموردين والشركاء عبر أسواق متعددة.",
-    choice: "خيارات من فئات متنوعة",
-    choiceText: "تجربة تصفح منظمة تجمع المنتجات في مكان واحد.",
-    clarity: "وضوح في كل خطوة",
-    clarityText: "معلومات المنتج وسياسات الطلب والشحن والاسترجاع بوضوح قبل الشراء.",
-    categories: "اكتشف عالم وِصال",
-    categoriesSub: "فئات متنوعة، ومساحة أكبر للاختيار.",
-    products: "منتجات مختارة",
-    productsSub: "تعرّف على المنتجات المتاحة في متجر وِصال.",
-    allProducts: "كل المنتجات",
-    noProducts: "نعمل على تجهيز مجموعة المنتجات للعرض. عُد قريبًا لاكتشاف الجديد.",
-    loading: "جارٍ تحميل المنتجات...",
-    loadError: "تعذر تحميل بيانات المتجر حاليًا.",
-    howTitle: "تجربة واضحة من الاختيار حتى الاستلام",
-    how1: "اختر ما يناسبك",
-    how1Text: "تصفح المنتجات والفئات واكتشف التفاصيل قبل اتخاذ قرار الشراء.",
-    how2: "أكمل طلبك بالدفع",
-    how2Text: "تُقبل الطلبات المدفوعة مسبقًا فقط عند تفعيل الشراء الإلكتروني.",
-    how3: "تابع الشحن والاستلام",
-    how3Text: "تُدار عملية التوريد والشحن وتحديثات الطلب وفق السياسة المعلنة.",
-    supplierTitle: "هل أنت مورد أو علامة تجارية؟",
-    supplierText: "انضم إلى شبكة وِصال التجارية، واعرض منتجاتك أمام فرص الوصول إلى أسواق عربية ودولية.",
-    supplierButton: "تعرّف على الشراكة",
-    aboutTitle: "وِصال — شبكة تجارة تتجاوز الحدود",
-    aboutText: "نعمل على بناء تجربة تجارة إلكترونية تجمع تنوع الموردين مع وضوح الخدمة، وتفتح المجال لشراكات توريد عابرة للأسواق.",
-    aboutButton: "اعرف المزيد عن وِصال",
-    status: "تصفح المنتجات متاح. سيتم تفعيل إتمام الطلبات الإلكترونية بعد اكتمال جاهزية الدفع والتشغيل.",
-    footer: "جميع الحقوق محفوظة.",
-    language: "English",
-    currency: "السعر المعروض بالريال السعودي",
-    safe: "تجربة تسوق واضحة",
-    safeText: "سياسات الطلب والدفع والشحن والاسترجاع تُعرض للعميل قبل إتمام الشراء."
-  },
-  en: {
-    navShop: "Shop",
-    navHow: "How it works",
-    navSuppliers: "Supplier partnerships",
-    navAbout: "About WISAL",
-    supplierCta: "Become a supplier partner",
-    eyebrow: "Connecting markets",
-    titleA: "The world, closer.",
-    titleB: "More choice with WISAL.",
-    intro: "An international multi-vendor e-commerce marketplace building a network of suppliers and business partners across Arab and global markets.",
-    explore: "Explore products",
-    partner: "Partner with WISAL",
-    network: "Cross-market supplier network",
-    networkText: "Growing a network of suppliers and business partners across markets.",
-    choice: "A wider range of categories",
-    choiceText: "A structured shopping experience bringing product choices together.",
-    clarity: "Clarity at every step",
-    clarityText: "Product details and order, shipping, and return policies presented clearly before purchase.",
-    categories: "Explore WISAL",
-    categoriesSub: "A range of categories, more room to choose.",
-    products: "Featured products",
-    productsSub: "Discover products listed in the WISAL marketplace.",
-    allProducts: "All products",
-    noProducts: "We are preparing the product selection. Check back soon to discover what's new.",
-    loading: "Loading products...",
-    loadError: "Store information is temporarily unavailable.",
-    howTitle: "A clear experience from selection to delivery",
-    how1: "Find what you need",
-    how1Text: "Browse products and categories, and review the details before deciding.",
-    how2: "Place a prepaid order",
-    how2Text: "Only prepaid orders will be accepted when online purchasing is activated.",
-    how3: "Follow shipping and delivery",
-    how3Text: "Sourcing, shipping, and order updates are managed under the published policies.",
-    supplierTitle: "Are you a supplier or a brand?",
-    supplierText: "Join WISAL's business network and present your products for opportunities across Arab and international markets.",
-    supplierButton: "Explore partnership",
-    aboutTitle: "WISAL — commerce without borders",
-    aboutText: "We are building an e-commerce experience that brings supplier diversity together with service clarity and cross-market partnerships.",
-    aboutButton: "Discover WISAL",
-    status: "Product browsing is available. Online checkout will be enabled when payment and operational readiness are complete.",
-    footer: "All rights reserved.",
-    language: "العربية",
-    currency: "Displayed prices are in Saudi riyals",
-    safe: "A clear shopping experience",
-    safeText: "Order, payment, shipping, and return policies will be presented before checkout."
-  },
-};
-
-export default function Home() {
+export default function HomePage() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
-  const [language, setLanguage] = useState<"ar" | "en">("ar");
-
-  const t = copy[language];
-  const isArabic = language === "ar";
 
   useEffect(() => {
     let active = true;
+
     async function loadStore() {
       if (!supabase) {
         if (active) {
-          setLoadError(t.loadError);
+          setLoadError("المتجر غير متصل بقاعدة البيانات حاليًا.");
           setLoading(false);
         }
         return;
       }
+
+      // Load each public storefront resource independently. A category query failure
+      // must not hide products, and a product query failure must not hide categories.
       const [categoryResult, productResult] = await Promise.all([
         supabase.from("categories").select("id,name").eq("is_active", true).order("name"),
-        supabase.from("wisal_storefront_products")
+        supabase
+          .from("wisal_storefront_products")
           .select("id,name,description,price,stock,image_url,category_id")
-          .order("created_at", { ascending: false })
+          .eq("is_active", true)
+          .order("created_at", { ascending: false }),
       ]);
+
       if (!active) return;
-      if (categoryResult.error || productResult.error) {
-        setLoadError(t.loadError);
-      } else {
+
+      const errors = [categoryResult.error, productResult.error].filter(Boolean);
+      if (!categoryResult.error) {
         setCategories((categoryResult.data ?? []) as Category[]);
-        setProducts((productResult.data ?? []) as Product[]);
-        setLoadError("");
       }
+      if (!productResult.error) {
+        setProducts((productResult.data ?? []) as Product[]);
+      }
+      setLoadError(
+        errors.length
+          ? "تعذر تحميل بعض بيانات المتجر. يرجى تحديث الصفحة لاحقًا."
+          : ""
+      );
       setLoading(false);
     }
+
     void loadStore();
-    return () => { active = false; };
-  }, [language, t.loadError]);
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const visibleProducts = useMemo(
-    () => selectedCategory ? products.filter((product) => product.category_id === selectedCategory) : products,
+    () =>
+      selectedCategory
+        ? products.filter((product) => product.category_id === selectedCategory)
+        : products,
     [products, selectedCategory]
   );
 
   function chooseCategory(id: string) {
-    setSelectedCategory((current) => current === id ? null : id);
+    setSelectedCategory((current) => (current === id ? null : id));
     document.getElementById("products")?.scrollIntoView({ behavior: "smooth" });
   }
 
   return (
-    <main lang={language} dir={isArabic ? "rtl" : "ltr"} className="min-h-screen overflow-hidden bg-[#f5f1e8] text-[#173c36]">
-      <header className="relative z-30 border-b border-[#ded8cc] bg-[#faf8f3]">
-        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-4 px-5 py-4 md:px-10 lg:px-14">
-          <a href="/" className="group flex items-center gap-3" aria-label="WISAL home">
-            <span className="flex h-12 w-12 items-center justify-center rounded-full border border-[#c9ad73] bg-[#173d35] font-serif text-2xl text-[#e8d4a5] shadow-[0_8px_24px_rgba(23,61,53,.16)]">W</span>
-            <span className="leading-none"><span className="block font-serif text-[27px] tracking-[.12em] text-[#173d35]">WISAL<span className="text-[#b48d4d]">.</span></span><span className="mt-1.5 block text-[8px] font-semibold tracking-[.34em] text-[#7d8177]">THE WORLD, CONNECTED</span></span>
-          </a>
-          <nav className="order-3 flex w-full items-center justify-center gap-7 overflow-x-auto whitespace-nowrap border-t border-[#e7e1d7] pt-3 text-[11px] font-semibold tracking-[.08em] text-[#555e55] md:order-none md:w-auto md:border-0 md:pt-0">
-            <a href="#products" className="transition-colors hover:text-[#b48d4d]">{t.navShop}</a>
-            <a href="#categories" className="transition-colors hover:text-[#b48d4d]">{t.categories}</a>
-            <a href="#how" className="transition-colors hover:text-[#b48d4d]">{t.navHow}</a>
-            <a href="#suppliers" className="transition-colors hover:text-[#b48d4d]">{t.navSuppliers}</a>
-            <a href="#about" className="transition-colors hover:text-[#b48d4d]">{t.navAbout}</a>
+    <main className="min-h-screen">
+      <header className="border-b border-[#e7e3da] bg-white">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4">
+          <a href="/" className="text-2xl font-black text-wisal-ink">وِصال<span className="text-wisal-gold">.</span></a>
+          <nav className="order-3 flex w-full flex-wrap gap-x-5 gap-y-2 text-xs font-semibold text-[#52645f] md:order-none md:w-auto md:gap-6 md:text-sm">
+            <a href="#categories">التصنيفات</a><a href="/how" className="rounded-lg px-1 py-2">كيف يعمل وِصال؟</a><a href="/supplier">بوابة الموردين</a>
           </nav>
-          <div className="flex items-center gap-2.5">
-            <div className="flex items-center gap-1 border border-[#e4ded2] p-1" aria-label="Language">
-              {([["ar","العربية"],["en","EN"]] as const).map(([code,label]) => <button key={code} type="button" onClick={() => setLanguage(code)} aria-pressed={language===code} className={`px-2 py-1.5 text-[9px] font-bold transition ${language===code ? "bg-[#173d35] text-white" : "text-[#59685f] hover:text-[#b48d4d]"}`}>{label}</button>)}
-            </div>
-            <a href="/supplier" className="border border-[#173d35] bg-[#173d35] px-4 py-3 text-[10px] font-bold tracking-[.08em] text-[#fffdf7] transition hover:bg-[#b48d4d] hover:border-[#b48d4d]">{t.supplierCta}</a>
-          </div>
+          <a href="/supplier" className="rounded-xl bg-wisal-green px-4 py-2 text-sm font-bold text-white">انضم كمورد</a>
         </div>
       </header>
 
-      <section className="relative overflow-hidden border-b border-[#e5dfd3] bg-[#f2eee5]">
-        <div className="pointer-events-none absolute inset-0 opacity-60" style={{backgroundImage:"radial-gradient(#c7b991 0.65px, transparent 0.65px)",backgroundSize:"17px 17px"}} />
-        <div className="relative mx-auto grid max-w-[1440px] gap-10 px-5 py-12 md:px-10 md:py-16 lg:grid-cols-[.92fr_1.08fr] lg:items-center lg:gap-16 lg:px-14 lg:py-20">
-          <div className="relative z-10 max-w-2xl">
-            <div className="mb-7 flex items-center gap-3 text-[9px] font-bold tracking-[.3em] text-[#a27d42]"><span className="h-px w-10 bg-[#b48d4d]" /> {isArabic ? "وِصال · الإصدار العالمي" : "WISAL · GLOBAL EDITION"} <span className="h-px w-10 bg-[#b48d4d]" /></div>
-            <h1 className="font-serif text-[3.25rem] font-medium leading-[1.17] tracking-[-.045em] text-[#173d35] sm:text-6xl lg:text-[5.3rem] xl:text-[6.1rem]">
-              {t.titleA}<br /><span className="italic text-[#a98245]">{t.titleB}</span>
-            </h1>
-            <p className="mt-7 max-w-lg border-r border-[#b48d4d] pr-5 text-[15px] leading-8 text-[#62675e] md:text-base md:leading-9">{t.intro}</p>
-            <div className="mt-9 flex flex-wrap items-center gap-3">
-              <a href="#products" className="group inline-flex items-center gap-5 bg-[#173d35] px-7 py-4 text-[11px] font-bold tracking-[.08em] text-white transition hover:bg-[#a98245]">{t.explore}<span className="text-lg transition-transform group-hover:-translate-x-1">←</span></a>
-              <a href="/supplier" className="border-b border-[#b48d4d] px-3 py-4 text-[11px] font-bold text-[#6d6049] transition hover:text-[#a98245]">{t.partner}</a>
-            </div>
-            <div className="mt-12 flex flex-wrap gap-x-8 gap-y-3 border-t border-[#d9d0c0] pt-5 text-[9px] font-semibold tracking-[.12em] text-[#77796f]">
-              <span className="flex items-center gap-2"><span className="text-[#b48d4d]">✳</span>{t.network}</span>
-              <span className="flex items-center gap-2"><span className="text-[#b48d4d]">✳</span>{t.safe}</span>
-            </div>
+      <section className="mx-auto grid max-w-6xl gap-8 px-4 py-14 md:grid-cols-2 md:items-center md:py-20">
+        <div>
+          <span className="inline-flex rounded-full bg-[#e7f1ed] px-4 py-2 text-sm font-bold text-wisal-green">سوق عربي متعدد الموردين</span>
+          <h1 className="mt-5 text-4xl font-black leading-tight text-wisal-ink md:text-6xl">كل ما تبحث عنه،<br/><span className="text-wisal-green">في وِصال.</span></h1>
+          <p className="mt-5 max-w-xl text-lg leading-8 text-[#65736e]">منصة تجمع العملاء بالموردين في مكان واحد، لتجربة تسوق عربية بسيطة وموثوقة.</p>
+          <div className="mt-7 flex flex-wrap gap-3">
+            <a href="#products" className="rounded-2xl bg-wisal-green px-6 py-3 font-bold text-white">استكشف المنتجات</a>
+            <a href="/supplier" className="rounded-2xl border border-[#cbd8d1] bg-white px-6 py-3 font-bold text-wisal-ink">اعرض منتجاتك</a>
           </div>
-          <div className="relative mx-auto w-full max-w-[760px]">
-            <div className="absolute -inset-5 bg-[#d9c9a8]/35 blur-3xl" />
-            <div className="relative grid h-[430px] grid-cols-[1.1fr_.9fr] gap-3 sm:h-[550px] lg:h-[610px]">
-              <div className="relative row-span-2 overflow-hidden bg-[#d8d0c2]">
-                <img src="https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=1100&q=88" alt="Contemporary fashion editorial" className="h-full w-full object-cover object-center" />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#172f29]/55 via-transparent to-transparent" />
-                <div className="absolute bottom-6 right-6 text-white"><p className="text-[9px] font-semibold tracking-[.28em]">{isArabic ? "اختيارات وِصال" : "THE WISAL EDIT"}</p><p className="mt-2 font-serif text-3xl sm:text-4xl">{isArabic ? "ذوقٌ بلا حدود" : "Beyond borders"}</p></div>
-              </div>
-              <div className="relative overflow-hidden bg-[#e1d8c9]">
-                <img src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=800&q=88" alt="Refined contemporary interior" className="h-full w-full object-cover" />
-                <div className="absolute inset-0 bg-[#263c32]/10" />
-              </div>
-              <div className="relative overflow-hidden bg-[#d8d0c2]">
-                <img src="https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=800&q=88" alt="Luxury fragrance still life" className="h-full w-full object-cover" />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#172f29]/35 to-transparent" />
-                <span className="absolute bottom-4 left-4 border border-white/70 px-3 py-2 text-[8px] font-semibold tracking-[.25em] text-white">{isArabic ? "اكتشف المزيد" : "DISCOVER MORE"}</span>
-              </div>
-              <div className="absolute -left-4 top-8 hidden border border-[#b48d4d] bg-[#f8f5ee] px-5 py-4 shadow-xl sm:block"><p className="font-serif text-2xl text-[#173d35]">W.</p><p className="mt-1 text-[7px] font-bold tracking-[.22em] text-[#a27d42]">A WORLD OF CHOICE</p></div>
+          <p className="mt-4 text-xs text-[#8a9690]">نسخة تأسيسية قيد التطوير — لا توجد عمليات شراء أو دفع حقيقية حاليًا.</p>
+        </div>
+        <div className="rounded-[2rem] bg-[#eaf1ec] p-5 md:p-8">
+          <div className="rounded-3xl bg-white p-6 shadow-sm">
+            <div className="flex items-center justify-between"><span className="text-sm font-bold text-[#71817a]">WISAL marketplace</span><span className="rounded-full bg-[#f7f0df] px-3 py-1 text-xs font-bold text-[#9a742d]">متجر وِصال</span></div>
+            <div className="mt-8 grid grid-cols-2 gap-3">
+              <a href="#products" className="rounded-2xl bg-[#f5f1e8] p-5 transition hover:-translate-y-1 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-wisal-green"><div className="text-3xl">🛍️</div><p className="mt-3 font-bold">تسوق متنوع</p><p className="mt-1 text-xs text-[#77837d]">منتجات من موردين</p><span className="mt-3 block text-xs font-bold text-wisal-green">استكشف المنتجات ←</span></a>
+              <a href="/supplier" className="rounded-2xl bg-[#edf4f0] p-5 transition hover:-translate-y-1 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-wisal-green"><div className="text-3xl">🤝</div><p className="mt-3 font-bold">موردون</p><p className="mt-1 text-xs text-[#77837d]">فرص للتجار وأصحاب الأعمال</p><span className="mt-3 block text-xs font-bold text-wisal-green">انضم كمورد ←</span></a>
+              <div className="col-span-2 rounded-2xl bg-wisal-ink p-5 text-white"><p className="text-sm text-[#c8d9d2]">رؤية وِصال</p><p className="mt-2 text-2xl font-black">سوق واحد… فرص أكثر.</p></div>
             </div>
-            <div className="mt-4 flex items-center justify-between text-[8px] font-semibold tracking-[.2em] text-[#8b877b]"><span>{isArabic ? "الأناقة · الحياة · الاكتشاف" : "STYLE · LIVING · DISCOVERY"}</span><span>WISAL / 001</span></div>
           </div>
         </div>
       </section>
 
-      <section className="border-y border-[#e8ece7] bg-white">
-        <div className="mx-auto grid max-w-7xl gap-5 px-4 py-8 md:grid-cols-3 md:px-8">
-          <div className="flex gap-4"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#edf4ef] text-xl">🌐</span><div><h2 className="font-black">{t.network}</h2><p className="mt-1 text-sm leading-6 text-[#77877f]">{t.networkText}</p></div></div>
-          <div className="flex gap-4"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#f7f2e7] text-xl">✧</span><div><h2 className="font-black">{t.choice}</h2><p className="mt-1 text-sm leading-6 text-[#77877f]">{t.choiceText}</p></div></div>
-          <div className="flex gap-4"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#edf4ef] text-xl">✓</span><div><h2 className="font-black">{t.clarity}</h2><p className="mt-1 text-sm leading-6 text-[#77877f]">{t.clarityText}</p></div></div>
-        </div>
+      <section id="categories" className="mx-auto max-w-6xl px-4 py-10">
+        <div className="mb-5"><p className="text-sm font-bold text-wisal-green">تصفح بسهولة</p><h2 className="mt-1 text-2xl font-black">تصنيفات متنوعة</h2><p className="mt-2 text-sm text-[#71817a]">اضغط على أي تصنيف لعرض منتجاته.</p></div>
+        {loading ? <p className="rounded-xl bg-white p-5 text-sm text-[#71817a]">جارٍ تحميل التصنيفات...</p> : categories.length === 0 ? <p className="rounded-xl bg-white p-5 text-sm text-[#71817a]">لا توجد تصنيفات متاحة حاليًا.</p> : (
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {categories.map((category, index) => (
+              <button
+                type="button"
+                key={category.id}
+                onClick={() => chooseCategory(category.id)}
+                aria-pressed={selectedCategory === category.id}
+                className={`rounded-2xl border p-4 text-right font-bold transition hover:border-wisal-green hover:bg-[#f4f8f5] ${selectedCategory === category.id ? "border-wisal-green bg-[#e7f1ed] text-wisal-green" : "border-[#e9e5dc] bg-white"}`}
+              >
+                <span className="mb-3 block text-2xl">{iconForCategory(category.name, index)}</span>
+                {category.name}
+              </button>
+            ))}
+          </div>
+        )}
       </section>
 
-      <section id="categories" className="mx-auto max-w-7xl px-4 py-16 md:px-8 md:py-24">
-        <div className="mb-7"><p className="text-xs font-black tracking-[.18em] text-[#b18a43]">DISCOVER BY CATEGORY</p><h2 className="mt-2 text-3xl font-black">{t.categories}</h2><p className="mt-2 text-sm text-[#78877f]">{t.categoriesSub}</p></div>
-        {loading ? <p className="rounded-2xl bg-white p-5 text-sm text-[#71817a]">{t.loading}</p> : categories.length === 0 ? <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">{(isArabic ? ["الإلكترونيات","الأزياء","المنزل والمطبخ","الجمال والعناية","الأطفال","الرياضة","الكتب","المستلزمات المكتبية"] : ["Electronics","Fashion","Home & Kitchen","Beauty & Care","Children","Sports","Books","Office Supplies"]).map((name,index)=><div key={name} className="border border-[#e1d8c6] bg-[#fffdf8] p-5 shadow-sm"><span className="text-2xl">{categoryIcons[index]}</span><p className="mt-3 text-sm font-bold">{name}</p></div>)}</div> : <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">{categories.map((category,index)=><button type="button" key={category.id} onClick={()=>chooseCategory(category.id)} aria-pressed={selectedCategory===category.id} className={`rounded-2xl border p-5 text-start transition hover:-translate-y-0.5 hover:border-[#8aab98] hover:shadow-md ${selectedCategory===category.id ? "border-[#28745d] bg-[#edf4ef]" : "border-[#e6ebe5] bg-white"}`}><span className="text-2xl">{iconForCategory(category.name,index)}</span><p className="mt-3 text-sm font-bold">{category.name}</p></button>)}</div>}
+      <section id="products" className="mx-auto max-w-6xl px-4 py-10">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div><p className="text-sm font-bold text-wisal-green">واجهة المتجر</p><h2 className="mt-1 text-2xl font-black">{selectedCategory ? categories.find((item) => item.id === selectedCategory)?.name : "منتجات وِصال"}</h2><p className="mt-2 text-sm text-[#71817a]">المنتجات المنشورة والمعتمدة للعرض فقط.</p></div>
+          {selectedCategory && <button type="button" onClick={() => setSelectedCategory(null)} className="rounded-xl border border-[#cbd8d1] px-4 py-2 text-sm font-bold text-wisal-green">عرض كل المنتجات</button>}
+        </div>
+        {loadError && <p role="alert" className="mt-5 rounded-xl bg-[#fff3d9] p-4 text-sm leading-6 text-[#795b20]">{loadError}</p>}
+        {loading ? <p className="mt-5 rounded-xl bg-white p-5 text-sm text-[#71817a]">جارٍ تحميل المنتجات...</p> : visibleProducts.length === 0 ? (
+          <p className="mt-5 rounded-xl border border-dashed border-[#dce4de] bg-white p-8 text-center text-sm leading-7 text-[#71817a]">{selectedCategory ? "لا توجد منتجات منشورة في هذا التصنيف حتى الآن." : "لا توجد منتجات منشورة حاليًا. ستظهر المنتجات هنا بعد اعتمادها ونشرها من إدارة وِصال."}</p>
+        ) : (
+          <div className="mt-5 grid gap-4 sm:grid-cols-2 md:grid-cols-3">
+            {visibleProducts.map((product) => (
+              <article key={product.id} className="overflow-hidden rounded-2xl border border-[#e9e5dc] bg-white">
+                <div className="flex h-48 items-center justify-center overflow-hidden bg-[#f1f0eb] text-5xl">
+                  {product.image_url ? <img src={product.image_url} alt={product.name} loading="lazy" className="h-full w-full object-cover" /> : "📦"}
+                </div>
+                <div className="p-4">
+                  <h3 className="font-bold text-wisal-ink">{product.name}</h3>
+                  {product.description && <p className="mt-2 line-clamp-2 text-sm leading-6 text-[#77837d]">{product.description}</p>}
+                  <p className="mt-3 text-lg font-black text-wisal-green">{Number(product.price).toFixed(2)} ر.س</p>
+                  {product.category_id && <p className="mt-1 text-xs text-[#87928c]">{categories.find((item) => item.id === product.category_id)?.name ?? ""}</p>}
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
       </section>
 
-      <section id="products" className="bg-[#f0f4f0] py-14 md:py-20">
-        <div className="mx-auto max-w-7xl px-4 md:px-8">
-          <div className="flex flex-wrap items-end justify-between gap-4"><div><p className="text-xs font-black tracking-[.18em] text-[#b18a43]">THE WISAL SELECTION</p><h2 className="mt-2 text-3xl font-black">{t.products}</h2><p className="mt-2 text-sm text-[#71817a]">{t.productsSub}</p></div>{selectedCategory && <button type="button" onClick={()=>setSelectedCategory(null)} className="rounded-xl border border-[#cbd8d1] bg-white px-4 py-2 text-sm font-bold text-[#28745d]">{t.allProducts}</button>}</div>
-          {loadError && <p role="alert" className="mt-6 rounded-xl bg-[#fff3d9] p-4 text-sm text-[#795b20]">{loadError}</p>}
-          {loading ? <p className="mt-6 rounded-xl bg-white p-5 text-sm text-[#71817a]">{t.loading}</p> : visibleProducts.length===0 ? <p className="mt-6 rounded-2xl border border-dashed border-[#cbd8d1] bg-white p-10 text-center text-sm leading-7 text-[#71817a]">{t.noProducts}</p> : <div className="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{visibleProducts.map(product=><article key={product.id} className="group overflow-hidden border border-[#e1d8c6] bg-[#fffdf8] shadow-[0_10px_35px_-24px_rgba(34,52,43,.4)] transition duration-500 hover:-translate-y-1 hover:shadow-[0_25px_55px_-25px_rgba(34,52,43,.5)]"><div className="flex aspect-[4/5] items-center justify-center overflow-hidden bg-[#eee9dd]">{product.image_url ? <img src={product.image_url} alt={product.name} loading="lazy" className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]"/> : <span className="text-5xl">📦</span>}</div><div className="p-5 md:p-6"><h3 className="font-bold tracking-wide text-[#173c36]">{product.name}</h3>{product.description && <p className="mt-2 line-clamp-2 text-sm leading-6 text-[#78877f]">{product.description}</p>}<p className="mt-4 text-lg font-black text-[#28745d]">{Number(product.price).toFixed(2)} {isArabic ? "ر.س" : "SAR"}</p><p className="mt-1 text-[11px] text-[#8b9891]">{t.currency}</p></div></article>)}</div>}
-          <p className="mt-6 rounded-xl border border-[#dce7de] bg-white/70 px-4 py-3 text-xs leading-6 text-[#71817a]">{t.status}</p>
-        </div>
-      </section>
+      <section id="how" tabIndex={-1} className="mx-auto max-w-6xl scroll-mt-6 px-4 py-10"><div className="rounded-3xl bg-[#edf3ef] p-7 md:p-10"><h2 className="text-2xl font-black">كيف يعمل وِصال؟</h2><div className="mt-6 grid gap-5 md:grid-cols-3"><div><b>١. المورد ينضم</b><p className="mt-2 text-sm leading-7 text-[#64736c]">يسجل المورد بياناته ويعرض منتجاته بعد اعتماد حسابه.</p></div><div><b>٢. العميل يتصفح</b><p className="mt-2 text-sm leading-7 text-[#64736c]">يتصفح العميل المنتجات المنشورة من الموردين.</p></div><div><b>٣. وِصال ينظم العملية</b><p className="mt-2 text-sm leading-7 text-[#64736c]">تدار الطلبات والعمولات وفق سياسات واضحة وآمنة عند تفعيل الشراء.</p></div></div></div></section>
 
-      <section id="how" className="mx-auto max-w-7xl px-4 py-14 md:px-8 md:py-20">
-        <div className="max-w-2xl"><p className="text-xs font-black tracking-[.18em] text-[#b18a43]">SIMPLE BY DESIGN</p><h2 className="mt-2 text-3xl font-black">{t.howTitle}</h2></div>
-        <div className="mt-8 grid gap-4 md:grid-cols-3">
-          {[[ "01",t.how1,t.how1Text,"⌕"],["02",t.how2,t.how2Text,"↗"],["03",t.how3,t.how3Text,"◇"]].map(([num,title,body,icon])=><article key={num} className="rounded-2xl border border-[#e5ebe5] bg-white p-7"><div className="flex items-center justify-between"><span className="text-xs font-black tracking-widest text-[#b48a3c]">{num}</span><span className="text-2xl text-[#28745d]">{icon}</span></div><h3 className="mt-6 text-xl font-black">{title}</h3><p className="mt-3 text-sm leading-7 text-[#74847b]">{body}</p></article>)}
-        </div>
-      </section>
-
-      <section id="suppliers" className="mx-auto max-w-7xl px-4 pb-14 md:px-8 md:pb-20">
-        <div className="relative overflow-hidden rounded-[2rem] bg-[#173f37] p-7 text-white md:p-12">
-          <div className="absolute -right-20 -top-28 h-72 w-72 rounded-full border border-white/10" /><div className="absolute -right-8 -top-16 h-48 w-48 rounded-full border border-white/10" />
-          <div className="relative max-w-3xl"><p className="text-xs font-black tracking-[.2em] text-[#d9bd82]">WISAL SUPPLIER NETWORK</p><h2 className="mt-3 text-3xl font-black md:text-4xl">{t.supplierTitle}</h2><p className="mt-4 text-sm leading-8 text-[#d2e0d8] md:text-base">{t.supplierText}</p><a href="/supplier" className="mt-7 inline-flex rounded-xl bg-[#d8b66f] px-6 py-3.5 text-sm font-black text-[#173f37] transition hover:bg-[#e5c989]">{t.supplierButton}</a></div>
-        </div>
-      </section>
-
-      <section id="about" className="border-y border-[#e5ebe5] bg-white">
-        <div className="mx-auto grid max-w-7xl gap-8 px-4 py-14 md:grid-cols-2 md:items-center md:px-8 md:py-16">
-          <div><p className="text-xs font-black tracking-[.18em] text-[#b18a43]">ABOUT WISAL</p><h2 className="mt-2 text-3xl font-black">{t.aboutTitle}</h2></div>
-          <div><p className="text-sm leading-8 text-[#687970]">{t.aboutText}</p><p className="mt-4 text-xs leading-6 text-[#8a9890]">{t.safeText}</p></div>
-        </div>
-      </section>
-
-      <footer className="bg-[#102f29] text-white">
-        <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 md:grid-cols-[1.4fr_1fr_1fr] md:px-8">
-          <div><p className="text-2xl font-black tracking-wide">WISAL<span className="text-[#d8b66f]">.</span></p><p className="mt-3 max-w-sm text-sm leading-7 text-[#bdcec4]">{t.intro}</p></div>
-          <div><p className="font-bold">{t.navShop}</p><div className="mt-3 flex flex-col gap-2 text-sm text-[#bdcec4]"><a href="#categories" className="hover:text-white">{t.categories}</a><a href="#products" className="hover:text-white">{t.products}</a></div></div>
-          <div><p className="font-bold">{t.navSuppliers}</p><div className="mt-3 flex flex-col gap-2 text-sm text-[#bdcec4]"><a href="/supplier" className="hover:text-white">{t.supplierCta}</a><a href="mailto:wisalmarketplace@gmail.com" className="hover:text-white">wisalmarketplace@gmail.com</a></div></div>
-        </div>
-        <div className="border-t border-white/10"><div className="mx-auto flex max-w-7xl flex-wrap justify-between gap-2 px-4 py-5 text-xs text-[#a8bdb2] md:px-8"><span>© {new Date().getFullYear()} WISAL. {t.footer}</span><span>{isArabic ? "الأسواق العربية والعالمية" : "Arab & Global Markets"}</span></div></div>
-      </footer>
+      <section id="suppliers" className="mx-auto max-w-6xl px-4 py-10"><div className="rounded-3xl bg-wisal-ink p-8 text-white"><p className="text-sm font-bold text-[#c8d9d2]">بوابة الموردين</p><h2 className="mt-2 text-2xl font-black">ابدأ شراكتك مع وِصال</h2><p className="mt-3 max-w-2xl text-sm leading-7 text-[#d1dfd9]">أنشئ حسابًا لمتجرك، أرسل بياناتك للمراجعة، ثم تابع منتجاتك من بوابة الموردين بعد اعتماد حسابك.</p><a href="/supplier" className="mt-5 inline-flex rounded-xl bg-white px-5 py-3 font-bold text-wisal-ink">الدخول إلى بوابة الموردين</a></div></section>
+      <footer className="mt-10 border-t border-[#e7e3da] bg-white"><div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-7 text-sm text-[#7b8982] md:flex-row md:justify-between"><span className="font-black text-wisal-ink">وِصال WISAL</span><span>© {new Date().getFullYear()} وِصال — جميع الحقوق محفوظة</span></div></footer>
     </main>
   );
 }
