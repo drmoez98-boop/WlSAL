@@ -35,6 +35,9 @@ begin
     raise exception 'Invalid checkout request';
   end if;
 
+  -- Serialize retries for the same customer/idempotency key.
+  perform pg_advisory_xact_lock(hashtextextended(p_customer_id::text || ':' || p_idempotency_key, 0));
+
   -- Return the original order for safe client retries.
   select o.id, o.total_amount, pay.id
     into v_order_id, v_total, v_payment_id
@@ -59,7 +62,9 @@ begin
   end if;
 
   -- Lock each requested product while checking the approved public price and stock.
-  for v_item in select value from jsonb_array_elements(p_items)
+  for v_item in
+    select value from jsonb_array_elements(p_items)
+    order by (value ->> 'product_id')
   loop
     v_product_id := (v_item ->> 'product_id')::uuid;
     v_quantity := (v_item ->> 'quantity')::integer;
