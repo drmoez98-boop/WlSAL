@@ -27,6 +27,15 @@ export type VerifiedPaymentEvent = {
   currency: string;
   outcome: "paid" | "failed" | "cancelled" | "pending";
 };
+
+/** True only when no payable provider session could have been created. */
+export class PaymentProviderError extends Error {
+  constructor(message: string, readonly safeToReleaseStock: boolean) {
+    super(message);
+    this.name = "PaymentProviderError";
+  }
+}
+
 export interface PaymentProvider {
   readonly name: string;
   createCheckoutSession(input: CheckoutRequest): Promise<CheckoutSession>;
