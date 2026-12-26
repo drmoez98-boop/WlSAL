@@ -173,8 +173,13 @@ begin
   if p_provider_order_id is null or p_provider_transaction_id is null
      or p_amount is null or p_amount <= 0
      or p_currency <> 'SAR'
-     or p_outcome not in ('paid', 'failed', 'cancelled') then
+     or p_outcome not in ('paid', 'failed', 'cancelled', 'pending') then
     raise exception 'Invalid payment event';
+  end if;
+
+  if p_outcome = 'pending' then
+    return query select 'pending'::text, null::uuid;
+    return;
   end if;
 
   select * into v_payment
