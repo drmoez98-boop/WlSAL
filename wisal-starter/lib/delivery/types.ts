@@ -76,9 +76,14 @@ export function rankDeliveryCandidates(
       const aTime = a.estimatedMinutes ?? Number.MAX_SAFE_INTEGER;
       const bTime = b.estimatedMinutes ?? Number.MAX_SAFE_INTEGER;
       if (aTime !== bTime) return aTime - bTime;
-      const aCost = a.quotedAmountMinor ?? Number.MAX_SAFE_INTEGER;
-      const bCost = b.quotedAmountMinor ?? Number.MAX_SAFE_INTEGER;
-      if (aCost !== bCost) return aCost - bCost;
-      return (b.reliabilityScore ?? -1) - (a.reliabilityScore ?? -1);
+      // Minor-unit amounts are comparable only when both quotes use the same currency.
+      if (a.currency && a.currency === b.currency) {
+        const aCost = a.quotedAmountMinor ?? Number.MAX_SAFE_INTEGER;
+        const bCost = b.quotedAmountMinor ?? Number.MAX_SAFE_INTEGER;
+        if (aCost !== bCost) return aCost - bCost;
+      }
+      const reliability = (b.reliabilityScore ?? -1) - (a.reliabilityScore ?? -1);
+      if (reliability !== 0) return reliability;
+      return a.provider.localeCompare(b.provider);
     });
 }
