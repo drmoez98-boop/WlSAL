@@ -82,7 +82,7 @@ export async function POST(request: NextRequest) {
     const base = new URL(siteUrl);
     if (base.protocol !== "https:" && base.hostname !== "localhost") throw new Error("Checkout site URL must use HTTPS");
     const provider = getConfiguredPaymentProvider();
-    let session;
+    let session: Awaited<ReturnType<typeof provider.createCheckoutSession>>;
     try {
       session = await provider.createCheckoutSession({
       orderId: order.order_id,
