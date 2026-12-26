@@ -16,12 +16,14 @@ ALTER TABLE public.products
 UPDATE public.products
 SET supplier_supply_price = COALESCE(supplier_supply_price, price),
     storefront_name = COALESCE(storefront_name, name),
-    storefront_description = COALESCE(storefront_description, description),
-    storefront_image_url = NULL;
+    storefront_description = COALESCE(storefront_description, description);
 
--- Never expose legacy supplier-entered prices as customer prices.
--- Existing listings are paused until WISAL reviews and prices them.
-UPDATE public.products SET is_active = false, customer_price = NULL;
+-- Pause only products that still have no WISAL-approved customer price.
+-- This remains safe if the migration is reviewed or re-run after launch:
+-- already priced/published products and their storefront images are preserved.
+UPDATE public.products
+SET is_active = false
+WHERE customer_price IS NULL;
 
 -- Fail clearly before enforcing constraints if legacy product rows have no
 -- usable supplier price. This avoids silently inventing a source price.
