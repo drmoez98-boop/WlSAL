@@ -23,6 +23,14 @@ type CheckoutBody = {
 };
 
 export async function POST(request: NextRequest) {
+  // Fail closed: the current checkout has no verified delivery quote or tax calculation.
+  // Remove this guard only when the final customer total is calculated server-side
+  // and displayed before payment, with the required operational/legal checks complete.
+  return NextResponse.json(
+    { error: "إتمام الطلب غير متاح بعد. سنفعّله بعد احتساب رسوم التوصيل والضرائب وإظهار الإجمالي النهائي قبل الدفع." },
+    { status: 503 }
+  );
+
   try {
     const authorization = request.headers.get("authorization") ?? "";
     const token = authorization.startsWith("Bearer ") ? authorization.slice(7) : "";
