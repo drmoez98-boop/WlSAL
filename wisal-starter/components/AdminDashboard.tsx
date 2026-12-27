@@ -171,7 +171,7 @@ export default function AdminDashboard() {
   async function changeSupplierStatus(id: string, status: Supplier["status"]) {
     if (!supabase) return;
     setBusyId(id);
-    const { error } = await supabase.from("suppliers").update({ status }).eq("id", id);
+    const { error } = await supabase.rpc("admin_update_supplier_status", { p_supplier_id: id, p_status: status });
     setBusyId("");
     if (error) {
       setMessage("تعذر تحديث حالة المورد: " + error.message);
