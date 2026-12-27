@@ -16,7 +16,7 @@ export default function VerticalLanding({ eyebrow, title, description, icon, ben
       <header className="border-b border-[#e7e3da] bg-white">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-5">
           <Link href="/" className="text-2xl font-black">وِصال<span className="text-[#b58b45]">.</span></Link>
-          <Link href="/" className="rounded-xl border border-[#d7dfd9] px-4 py-2 text-sm font-bold">الرئيسية</Link>
+          <nav className="flex items-center gap-2"><Link href="/#services" className="rounded-xl px-3 py-2 text-sm font-bold text-[#28634f]">خدمات الشبكة</Link><Link href="/" className="rounded-xl border border-[#d7dfd9] px-4 py-2 text-sm font-bold">الرئيسية</Link></nav>
         </div>
       </header>
       <section className="mx-auto max-w-6xl px-4 py-14 md:py-20">
@@ -26,7 +26,8 @@ export default function VerticalLanding({ eyebrow, title, description, icon, ben
             <h1 className="mt-5 text-4xl font-black leading-tight md:text-6xl">{title}</h1>
             <p className="mt-5 max-w-2xl text-lg leading-9 text-[#66756e]">{description}</p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/#services" className="rounded-2xl bg-[#28634f] px-6 py-3 font-bold text-white shadow-sm transition hover:bg-[#1e4d3d] focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#28634f]">استكشف شبكة وِصال</Link>
+              <Link href="/#services" className="rounded-2xl bg-[#28634f] px-6 py-3 font-bold text-white shadow-sm transition hover:bg-[#1e4d3d] focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#28634f]">استكشف خدمات الشبكة</Link>
+              <Link href="/#products" className="rounded-2xl border border-[#cbd8d1] bg-white px-6 py-3 font-bold text-[#20342d] transition hover:border-[#28634f] hover:bg-[#edf4f0] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#28634f]">تصفح منتجات وِصال</Link>
               <Link href="/supplier" className="rounded-2xl border border-[#cbd8d1] bg-white px-6 py-3 font-bold transition hover:border-[#28634f] hover:bg-[#edf4f0] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#28634f]">انضم كتاجر أو مقدم خدمة</Link>
               <Link href="/how" className="rounded-2xl px-5 py-3 font-bold text-[#28634f] transition hover:bg-[#e7f1ed] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#28634f]">رؤية وِصال وطريقة عمل الشبكة</Link>
             </div>
