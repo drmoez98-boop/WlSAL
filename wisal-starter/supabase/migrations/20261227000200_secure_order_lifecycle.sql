@@ -92,6 +92,7 @@ alter table public.order_notification_outbox
 alter table public.order_notification_outbox
   add constraint order_notification_outbox_event_type_check
   check (event_type in (
+    'order_received',
     'order_confirmed',
     'preparing',
     'on_the_way',
@@ -124,7 +125,7 @@ begin
 
   case new.status
     when 'pending' then
-      v_event := 'order_confirmed';
+      v_event := 'order_received';
       v_title := 'استلمنا طلبك';
       v_message := 'تم استلام طلبك لدى وِصال، وسنطلعك على مستجداته هنا.';
     when 'confirmed' then
