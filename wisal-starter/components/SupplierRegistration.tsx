@@ -1,12 +1,14 @@
 "use client";
 
 import { FormEvent, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { supabase } from "../lib/supabase";
 import SupplierDashboard from "./SupplierDashboard";
 
 type SupplierRecord = { id: string; status: string; store_name: string };
 
 export default function SupplierRegistration() {
+  const router = useRouter();
   const [mode, setMode] = useState<"signup" | "login" | "recovery">("signup");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -34,6 +36,7 @@ export default function SupplierRegistration() {
         setMessage("تعذر تحميل بيانات المتجر: " + readError.message);
       } else if (existing) {
         setSupplier(existing as SupplierRecord);
+        router.replace("/supplier/dashboard");
       }
     });
     return () => { active = false; };
@@ -112,6 +115,7 @@ export default function SupplierRegistration() {
         }
         const supplierRecord = await loadOrCreateSupplier(data.user.id);
         setSupplier(supplierRecord);
+        router.push("/supplier/dashboard");
         setMessage(`تم استلام طلب متجر «${supplierRecord.store_name}». حالة الطلب: قيد المراجعة. لن تتمكن من نشر المنتجات قبل اعتماد الإدارة.`);
       } else {
         const { data, error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
@@ -119,6 +123,7 @@ export default function SupplierRegistration() {
         if (!data.user) throw new Error("تعذر التحقق من الحساب.");
         const supplierRecord = await loadOrCreateSupplier(data.user.id);
         setSupplier(supplierRecord);
+        router.push("/supplier/dashboard");
         setMessage(`مرحبًا بعودتك. متجر «${supplierRecord.store_name}» — حالة الطلب: ${supplierRecord.status === "approved" ? "معتمد" : supplierRecord.status === "rejected" ? "غير معتمد" : "قيد المراجعة"}.`);
       }
     } catch (error) {
