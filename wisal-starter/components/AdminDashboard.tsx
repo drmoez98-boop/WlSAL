@@ -188,7 +188,7 @@ export default function AdminDashboard() {
     if (!supabase) return;
     setBusyId(product.id);
     const next = !product.is_active;
-    const { error } = await supabase.from("products").update({ is_active: next }).eq("id", product.id);
+    const { error } = await supabase.rpc("wisal_admin_set_product_active", { p_product_id: product.id, p_is_active: next });
     setBusyId("");
     if (error) {
       setMessage("تعذر تحديث المنتج: " + error.message);
