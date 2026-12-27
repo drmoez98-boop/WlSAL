@@ -1,39 +1,66 @@
-# WISAL — starter website
+# WISAL — marketplace starter
 
-This is a fresh, responsive Next.js starter for the WISAL Arabic marketplace.
+Responsive Next.js interface for WISAL, the planned Arabic multi-activity marketplace and service network.
 
-## Important status
-- This is a **starter interface**, not a production marketplace.
-- It does not process orders, payments, supplier approvals, or commissions.
-- Product/category cards are placeholders until the exact existing Supabase column names and access policies are reviewed.
-- No database tables or policies are created or changed by this project.
+## Current implementation status
 
-## Requirements
+This repository is an evolving starter, not yet a production marketplace.
+- The storefront reads active categories and active products from the existing Supabase project.
+- Supplier registration/sign-in and a supplier dashboard exist in the application code; supplier product submissions are saved as unpublished drafts.
+- An admin dashboard exists for supplier and product review.
+- Live customer checkout, payment collection/refunds, delivery-provider integrations, and automated customer messaging are **not active**.
+- Do not represent a supplier application, product draft, or preview deployment as a completed live transaction.
+- Review the existing database schema and RLS policies before adding migrations or changing production data.
+
+## Agreed business rules
+
+- WISAL is the customer-facing commercial relationship. Do not expose supplier/store identities, supplier procurement prices, internal margins, or internal notes to customers.
+- The initial launch commission is **3% of the product value only**, excluding shipping and taxes. This is an approved business direction, not yet an active calculation in the application.
+- Suppliers require WISAL approval before they can add products. Product publishing remains controlled by WISAL administration.
+- Customer contact is intentionally limited. Proactive human contact is reserved for delivery progress, damaged-item reports, and non-delivery reports, while required support and legal channels remain available.
+- Automated transactional updates must not become marketing messages. See `docs/order-notifications-and-customer-communication.md`.
+
+## Development requirements
+
 - Node.js 18.17 or newer
 - npm
 
 ## Run locally
+
 ```bash
 npm install
 cp .env.example .env.local
 npm run dev
 ```
+
 Then open http://localhost:3000.
 
 ## Supabase environment
+
 Add the existing project's URL and the **anon/public key** to `.env.local`:
+
 ```env
 NEXT_PUBLIC_SUPABASE_URL=https://YOUR_PROJECT.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=YOUR_ANON_KEY
 ```
-Do not use the `service_role` key in browser code.
 
-## Next implementation sequence
-1. Confirm the existing `products` and `categories` column names.
-2. Connect the storefront to approved/active products using safe public read policies.
-3. Build authentication and supplier onboarding.
-4. Add secure order creation and supplier/customer access policies.
-5. Add server-side commission calculation and admin-only commission settings.
-6. Add payment provider integration only after order and refund rules are defined.
+Never put the `service_role` key in browser code or a `NEXT_PUBLIC_` variable.
 
-The agreed initial commission direction is 10% of product value only, excluding shipping and taxes; category-specific rates and temporary supplier discounts should be managed by administrators. This is a business rule to implement later, not an active payment calculation in this starter.
+## Delivery roadmap
+
+1. Verify production and preview deployments, environment configuration, and the admin/supplier access boundaries.
+2. Finish supplier onboarding, approval, draft-product review, and publishing with least-privilege RLS.
+3. Add customer authentication and a secure cart/checkout/order lifecycle only after order, cancellation, refund, tax, shipping, and fulfillment rules are approved.
+4. Add server-side commission calculation using the approved 3% product-value basis; keep rates and exceptions admin-controlled.
+5. Build a WISAL-branded order-status timeline and notification outbox with idempotent server-verified events.
+6. Integrate licensed delivery partners and merchant order intake through documented, authenticated interfaces.
+7. Add restaurant, cafe, grocery, and other licensed verticals as separate service types without displacing the multi-supplier marketplace.
+8. Activate payment and messaging providers only after commercial terms, compliance, consent, credentials, and end-to-end tests are approved.
+
+## Safety and release gates
+
+- Never expose service-role secrets to the browser.
+- Never trust browser-submitted payment or delivery status as authoritative.
+- Never send duplicate transactional messages for webhook retries.
+- Keep checkout, payment collection, live messaging, and production database changes disabled until their release gates are satisfied.
+- Test Arabic and English customer journeys, mobile responsiveness, authorization, RLS, failure handling, and privacy boundaries before launch.
