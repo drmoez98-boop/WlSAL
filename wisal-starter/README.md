@@ -8,6 +8,8 @@ This repository is an evolving starter, not yet a production marketplace.
 - The storefront reads active categories and active products from the existing Supabase project.
 - Supplier registration/sign-in and a supplier dashboard exist in the application code; supplier product submissions are saved as unpublished drafts.
 - An admin dashboard exists for supplier and product review.
+- Customer account sign-in/registration and a WISAL order-update timeline are present in the development branch.
+- SQL migrations define least-privilege order/order-item reads and idempotent customer status updates; they still require non-production validation before live application.
 - Live customer checkout, payment collection/refunds, delivery-provider integrations, and automated customer messaging are **not active**.
 - Do not represent a supplier application, product draft, or preview deployment as a completed live transaction.
 - Review the existing database schema and RLS policies before adding migrations or changing production data.
@@ -50,7 +52,7 @@ Never put the `service_role` key in browser code or a `NEXT_PUBLIC_` variable.
 
 1. Verify production and preview deployments, environment configuration, and the admin/supplier access boundaries.
 2. Finish supplier onboarding, approval, draft-product review, and publishing with least-privilege RLS.
-3. Add customer authentication and a secure cart/checkout/order lifecycle only after order, cancellation, refund, tax, shipping, and fulfillment rules are approved.
+3. Validate the new customer-account and order-access migrations in a non-production Supabase project; then implement secure server-side order creation and audited status transitions before enabling checkout.
 4. Add server-side commission calculation using the approved 3% product-value basis; keep rates and exceptions admin-controlled.
 5. Build a WISAL-branded order-status timeline and notification outbox with idempotent server-verified events.
 6. Integrate licensed delivery partners and merchant order intake through documented, authenticated interfaces.
