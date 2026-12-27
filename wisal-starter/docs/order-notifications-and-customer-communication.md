@@ -32,6 +32,17 @@ Each event must be idempotent. A repeated provider webhook or retry must not cre
 
 Customer-facing wording must use WISAL branding and neutral descriptions such as “تم تأكيد طلبك” and “طلبك في الطريق إليك”. It must not reveal merchant/supplier names, supplier source, procurement price, internal margin, or internal notes.
 
+## Implemented application foundation
+
+The current development branch includes:
+- A customer-facing `/orders` page that reads only the signed-in customer's own WISAL updates.
+- A homepage entry point for order tracking.
+- A Supabase migration for a private, idempotent `order_notification_outbox` table.
+- Column-level customer read grants for safe display fields only; provider state, idempotency keys, and operational metadata remain unavailable to customer sessions.
+- A unique idempotency key to prevent duplicate event insertion when trusted server code retries the same event.
+
+The outbox migration is a reviewed deployment artifact, not yet applied to the live Supabase project. No event producer, payment webhook, delivery webhook, messaging provider, or customer checkout is activated by these changes. The timeline will remain empty until a trusted server-side order lifecycle writes verified events.
+
 ## Launch gates
 
 This document does not enable live checkout, send messages, connect a messaging provider, create credentials, or change production data.
