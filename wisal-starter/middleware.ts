@@ -8,7 +8,7 @@ export async function middleware(request: NextRequest) {
 
   if (!url || !key) {
     if (request.nextUrl.pathname.startsWith("/supplier/dashboard") || request.nextUrl.pathname.startsWith("/admin/dashboard")) {
-      return NextResponse.redirect(new URL("/supplier", request.url));
+      return NextResponse.redirect(new URL(request.nextUrl.pathname.startsWith("/admin") ? "/admin" : "/supplier", request.url));
     }
     return response;
   }
