@@ -18,6 +18,7 @@ export default function SupplierPage() {
           <h1 className="mt-2 text-3xl font-black md:text-4xl">إدارة متجرك على وِصال</h1>
           <p className="mt-3 max-w-2xl text-sm leading-7 text-[#d1dfd9]">أنشئ حساب المورد، تابع حالة اعتماد متجرك، وسجّل الدخول لإدارة منتجاتك بعد موافقة إدارة وِصال.</p>
           <SupplierRegistration />
+          <div className="mt-6 border-t border-white/15 pt-5"><Link href="/supplier/finance" className="inline-flex rounded-xl bg-white px-5 py-3 font-bold text-[#183b36]">الحسابات والمستحقات المالية ←</Link></div>
         </div>
       </section>
       <footer className="border-t border-[#e7e3da] bg-white">
