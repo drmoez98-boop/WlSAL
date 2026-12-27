@@ -107,7 +107,7 @@ export default function SupplierRegistration() {
         return;
       }
       if (mode === "signup") {
-        const { data, error } = await supabase.auth.signUp({ email: email.trim(), password, options: { emailRedirectTo: "https://wisal-marketplace.vercel.app/auth/callback?next=/supplier", data: { role: "supplier" } } });
+        const { data, error } = await supabase.auth.signUp({ email: email.trim(), password, options: { emailRedirectTo: `${window.location.origin}/auth/callback?next=/supplier`, data: { role: "supplier" } } });
         if (error) throw error;
         if (!data.session || !data.user) {
           setMessage("تم إنشاء طلب الحساب. افتح بريدك الإلكتروني وأكّد عنوانك، ثم ارجع إلى هنا واختر «لدي حساب» لتسجيل الدخول وإكمال طلب المورد.");
@@ -183,7 +183,7 @@ export default function SupplierRegistration() {
             return;
           }
           setBusy(true);
-          const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: "https://wisal-marketplace.vercel.app/auth/callback?next=/supplier" });
+          const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: `${window.location.origin}/auth/callback?next=/supplier` });
           setBusy(false);
           setMessage(error ? error.message : "إذا كان البريد مسجلًا، فستصلك رسالة لإعادة تعيين كلمة المرور. افحص الوارد والرسائل غير المرغوب فيها.");
         }} className="mt-3 text-sm font-bold text-[#28745d] underline">نسيت كلمة المرور؟</button>}
