@@ -134,7 +134,7 @@ export default function AdminDashboard() {
     }
     setBusyId("reset");
     const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-      redirectTo: "https://wisal-marketplace.vercel.app/admin",
+      redirectTo: "https://wisal-marketplace.vercel.app/auth/callback?next=/admin",
     });
     setBusyId("");
     setMessage(error
