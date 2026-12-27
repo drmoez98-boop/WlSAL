@@ -173,7 +173,31 @@ export default function HomePage() {
         )}
       </section>
 
-      <section id="how" tabIndex={-1} className="mx-auto max-w-6xl scroll-mt-6 px-4 py-10"><div className="rounded-3xl bg-[#edf3ef] p-7 md:p-10"><h2 className="text-2xl font-black">كيف يعمل وِصال؟</h2><div className="mt-6 grid gap-5 md:grid-cols-3"><div><b>١. المورد ينضم</b><p className="mt-2 text-sm leading-7 text-[#64736c]">يسجل المورد بياناته ويعرض منتجاته بعد اعتماد حسابه.</p></div><div><b>٢. العميل يتصفح</b><p className="mt-2 text-sm leading-7 text-[#64736c]">يتصفح العميل المنتجات المنشورة من الموردين.</p></div><div><b>٣. وِصال ينظم العملية</b><p className="mt-2 text-sm leading-7 text-[#64736c]">تدار الطلبات والعمولات وفق سياسات واضحة وآمنة عند تفعيل الشراء.</p></div></div></div></section>
+      <section id="how" tabIndex={-1} className="mx-auto max-w-6xl scroll-mt-6 px-4 py-10">
+        <div className="rounded-3xl bg-[#edf3ef] p-7 md:p-10">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div><p className="text-sm font-bold text-wisal-green">خطوات بسيطة وواضحة</p><h2 className="mt-1 text-2xl font-black">كيف يعمل وِصال؟</h2></div>
+            <a href="/how" className="text-sm font-bold text-wisal-green underline underline-offset-4">اعرف المزيد عن آلية العمل ←</a>
+          </div>
+          <div className="mt-6 grid gap-4 md:grid-cols-3">
+            <a href="/supplier" className="group rounded-2xl border border-[#dce7df] bg-white p-5 transition hover:-translate-y-1 hover:border-wisal-green hover:shadow-md focus:outline-none focus:ring-2 focus:ring-wisal-green">
+              <span className="text-3xl" aria-hidden="true">🤝</span><b className="mt-3 block">١. المورد ينضم</b>
+              <p className="mt-2 text-sm leading-7 text-[#64736c]">يسجل المورد بياناته ويعرض منتجاته بعد اعتماد حسابه.</p>
+              <span className="mt-4 block text-sm font-bold text-wisal-green">انتقل إلى بوابة الموردين ←</span>
+            </a>
+            <a href="/#products" className="group rounded-2xl border border-[#dce7df] bg-white p-5 transition hover:-translate-y-1 hover:border-wisal-green hover:shadow-md focus:outline-none focus:ring-2 focus:ring-wisal-green">
+              <span className="text-3xl" aria-hidden="true">🛍️</span><b className="mt-3 block">٢. العميل يتصفح</b>
+              <p className="mt-2 text-sm leading-7 text-[#64736c]">يتصفح العميل المنتجات المنشورة والأقسام المتاحة في السوق.</p>
+              <span className="mt-4 block text-sm font-bold text-wisal-green">انتقل إلى المنتجات ←</span>
+            </a>
+            <a href="/how" className="group rounded-2xl border border-[#dce7df] bg-white p-5 transition hover:-translate-y-1 hover:border-wisal-green hover:shadow-md focus:outline-none focus:ring-2 focus:ring-wisal-green">
+              <span className="text-3xl" aria-hidden="true">🧭</span><b className="mt-3 block">٣. وِصال ينظم العملية</b>
+              <p className="mt-2 text-sm leading-7 text-[#64736c]">تعرف على تنظيم الطلبات والعمولات والضوابط التشغيلية عند تفعيل الشراء.</p>
+              <span className="mt-4 block text-sm font-bold text-wisal-green">تعرف على آلية العمل ←</span>
+            </a>
+          </div>
+        </div>
+      </section>
 
       <section id="suppliers" className="mx-auto max-w-6xl px-4 py-10"><div className="rounded-3xl bg-wisal-ink p-8 text-white"><p className="text-sm font-bold text-[#c8d9d2]">بوابة الموردين</p><h2 className="mt-2 text-2xl font-black">ابدأ شراكتك مع وِصال</h2><p className="mt-3 max-w-2xl text-sm leading-7 text-[#d1dfd9]">أنشئ حسابًا لمتجرك، أرسل بياناتك للمراجعة، ثم تابع منتجاتك من بوابة الموردين بعد اعتماد حسابك.</p><a href="/supplier" className="mt-5 inline-flex rounded-xl bg-white px-5 py-3 font-bold text-wisal-ink">الدخول إلى بوابة الموردين</a></div></section>
       <footer className="mt-10 border-t border-[#e7e3da] bg-white"><div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-7 text-sm text-[#7b8982] md:flex-row md:justify-between"><span className="font-black text-wisal-ink">وِصال WISAL</span><span>© {new Date().getFullYear()} وِصال — جميع الحقوق محفوظة</span></div></footer>
