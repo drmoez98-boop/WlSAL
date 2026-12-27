@@ -68,6 +68,10 @@ Both SQL migrations are committed to this branch but have **not** been applied t
 - Verify the Vercel server-side secret configuration before adding service-role access; never expose that key to the browser.
 - Keep payment and outbound SMS/WhatsApp/email providers disabled until commercial, legal, consent, and end-to-end tests pass.
 
+## Public storefront permission fix
+
+A third migration adds explicit `anon` and `authenticated` SELECT grants limited to customer-facing product columns and public category fields, plus RLS policies allowing only active products and active categories. It deliberately does not grant public access to `supplier_id` or unpublished catalogue rows. This addresses the storefront's observed PostgREST permission-denied error once the migration is applied.
+
 ## Launch gates
 
 This document does not enable live checkout, send messages, connect a messaging provider, create credentials, or change production data.
