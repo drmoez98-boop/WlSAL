@@ -28,7 +28,7 @@ export default function VerticalLanding({ eyebrow, title, description, icon, ben
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/#services" className="rounded-2xl bg-[#28634f] px-6 py-3 font-bold text-white shadow-sm transition hover:bg-[#1e4d3d] focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#28634f]">استكشف خدمات وِصال</Link>
               <Link href="/supplier" className="rounded-2xl border border-[#cbd8d1] bg-white px-6 py-3 font-bold transition hover:border-[#28634f] hover:bg-[#edf4f0] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#28634f]">انضم كتاجر أو مقدم خدمة</Link>
-              <Link href="/#how" className="rounded-2xl px-5 py-3 font-bold text-[#28634f] transition hover:bg-[#e7f1ed] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#28634f]">كيف يعمل وِصال؟</Link>
+              <Link href="/how" className="rounded-2xl px-5 py-3 font-bold text-[#28634f] transition hover:bg-[#e7f1ed] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#28634f]">كيف يعمل وِصال؟</Link>
             </div>
           </div>
           <div className={`rounded-[2rem] p-8 md:p-10 ${accent}`}>
