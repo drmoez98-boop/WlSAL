@@ -43,6 +43,30 @@ The current development branch includes:
 
 The outbox migration is a reviewed deployment artifact, not yet applied to the live Supabase project. No event producer, payment webhook, delivery webhook, messaging provider, or customer checkout is activated by these changes. The timeline will remain empty until a trusted server-side order lifecycle writes verified events.
 
+## Secure order lifecycle foundation added to the development branch
+
+The verified existing schema has `orders(customer_id, status, total_amount, created_at)` and `order_items(order_id, product_id, supplier_id, quantity, unit_price)`. A second migration now:
+- Enables RLS on both tables and gives browser sessions read access only to rows they are entitled to see.
+- Allows customers to read only their own orders and order lines.
+- Allows approved suppliers to read only their own order lines, without exposing the customer's profile or contact details.
+- Allows WISAL administrators to review all order records.
+- Keeps order creation, order-line writes, and status changes out of browser access; trusted server-side code remains the writer.
+- Emits a customer-safe in-app update when an order is inserted or its status changes to a known lifecycle state.
+- Uses a unique order/status idempotency key so retries do not create duplicate feed entries.
+- Never places supplier names, procurement prices, margins, or internal notes in customer messages.
+
+A customer account sign-in/registration page was also added and linked from the storefront. Customer account registration assigns the `customer` auth metadata role; the existing database profile trigger remains responsible for profile creation.
+
+## Remaining activation gates
+
+Both SQL migrations are committed to this branch but have **not** been applied to the live Supabase project. Before enabling order writes:
+- Apply and test both migrations in a non-production Supabase project first.
+- Verify that the production `handle_new_user` trigger maps `customer` metadata safely to the customer profile role.
+- Implement an authenticated server-side order creation endpoint with product/stock/price revalidation and atomic order + line insertion.
+- Implement a trusted admin/merchant status transition endpoint with an explicit transition graph and audit trail.
+- Verify the Vercel server-side secret configuration before adding service-role access; never expose that key to the browser.
+- Keep payment and outbound SMS/WhatsApp/email providers disabled until commercial, legal, consent, and end-to-end tests pass.
+
 ## Launch gates
 
 This document does not enable live checkout, send messages, connect a messaging provider, create credentials, or change production data.
