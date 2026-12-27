@@ -126,6 +126,16 @@ export default function HomePage() {
         </div>
       </section>
 
+      <section id="services" className="mx-auto max-w-6xl px-4 py-12">
+        <div className="mb-6"><p className="text-sm font-bold text-wisal-green">خدمات وِصال</p><h2 className="mt-1 text-3xl font-black">أكثر من وجهة… تجربة واحدة</h2><p className="mt-2 max-w-2xl text-sm leading-7 text-[#71817a]">اختر الخدمة التي تبحث عنها. وتظل المنتجات والتسوق من الموردين جزءًا أساسيًا من وِصال.</p></div>
+        <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-4">
+          <a href="/restaurants" className="group rounded-3xl border border-[#e9e5dc] bg-white p-5 transition hover:-translate-y-1 hover:border-wisal-green hover:shadow-md"><span className="text-4xl">🍽️</span><h3 className="mt-4 text-lg font-black">المطاعم والوجبات</h3><p className="mt-2 text-sm leading-6 text-[#77837d]">اكتشف تجربة طلب الوجبات من المطاعم الشريكة.</p><span className="mt-4 block text-sm font-bold text-wisal-green">اكتشف الخدمة ←</span></a>
+          <a href="/grocery" className="group rounded-3xl border border-[#e9e5dc] bg-white p-5 transition hover:-translate-y-1 hover:border-wisal-green hover:shadow-md"><span className="text-4xl">🛒</span><h3 className="mt-4 text-lg font-black">البقالة والاحتياجات</h3><p className="mt-2 text-sm leading-6 text-[#77837d]">احتياجات يومية في مساحة واضحة ومنظمة.</p><span className="mt-4 block text-sm font-bold text-wisal-green">اكتشف الخدمة ←</span></a>
+          <a href="/cafes" className="group rounded-3xl border border-[#e9e5dc] bg-white p-5 transition hover:-translate-y-1 hover:border-wisal-green hover:shadow-md"><span className="text-4xl">☕</span><h3 className="mt-4 text-lg font-black">المقاهي</h3><p className="mt-2 text-sm leading-6 text-[#77837d]">واجهة مستقلة للقهوة والمشروبات والمقاهي.</p><span className="mt-4 block text-sm font-bold text-wisal-green">اكتشف الخدمة ←</span></a>
+          <a href="#categories" className="group rounded-3xl border border-[#e9e5dc] bg-[#edf4f0] p-5 transition hover:-translate-y-1 hover:border-wisal-green hover:shadow-md"><span className="text-4xl">🛍️</span><h3 className="mt-4 text-lg font-black">السوق الإلكتروني</h3><p className="mt-2 text-sm leading-6 text-[#77837d]">تسوق المنتجات من شبكة الموردين في وِصال.</p><span className="mt-4 block text-sm font-bold text-wisal-green">تصفح المنتجات ←</span></a>
+        </div>
+      </section>
+
       <section id="categories" className="mx-auto max-w-6xl px-4 py-10">
         <div className="mb-5"><p className="text-sm font-bold text-wisal-green">تصفح بسهولة</p><h2 className="mt-1 text-2xl font-black">تصنيفات متنوعة</h2><p className="mt-2 text-sm text-[#71817a]">اضغط على أي تصنيف لعرض منتجاته.</p></div>
         {loading ? <p className="rounded-xl bg-white p-5 text-sm text-[#71817a]">جارٍ تحميل التصنيفات...</p> : categories.length === 0 ? <p className="rounded-xl bg-white p-5 text-sm text-[#71817a]">لا توجد تصنيفات متاحة حاليًا.</p> : (
