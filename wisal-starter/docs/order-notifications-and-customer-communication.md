@@ -50,6 +50,7 @@ The verified existing schema has `orders(customer_id, status, total_amount, crea
 - Allows customers to read only their own orders and order lines.
 - Allows approved suppliers to read only their own order lines, without exposing the customer's profile or contact details.
 - Allows WISAL administrators to review all order records.
+- Administrator access is checked against the server-managed Supabase JWT `app_metadata.role = 'admin'`, not user-editable profile metadata. The admin account must receive this server-managed claim before it can use these policies.
 - Keeps order creation, order-line writes, and status changes out of browser access; trusted server-side code remains the writer.
 - Emits a customer-safe in-app update when an order is inserted or its status changes to a known lifecycle state.
 - Uses a unique order/status idempotency key so retries do not create duplicate feed entries.
