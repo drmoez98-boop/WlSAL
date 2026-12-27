@@ -62,11 +62,6 @@ export default function OrdersPage() {
 
   useEffect(() => {
     void loadUpdates();
-    if (!supabase) return;
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(() => {
-      void loadUpdates();
-    });
-    return () => subscription.unsubscribe();
   }, [loadUpdates]);
 
   return (
