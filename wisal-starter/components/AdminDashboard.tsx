@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useCallback, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { supabase } from "../lib/supabase";
 
 type Supplier = {
@@ -23,6 +24,7 @@ type Product = {
 };
 
 export default function AdminDashboard() {
+  const router = useRouter();
   const [email, setEmail] = useState("wisalmarketplace@gmail.com");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -166,6 +168,7 @@ export default function AdminDashboard() {
     }
     setPassword("");
     setAdmin(true);
+    router.replace("/admin/dashboard");
   }
 
   async function changeSupplierStatus(id: string, status: Supplier["status"]) {
