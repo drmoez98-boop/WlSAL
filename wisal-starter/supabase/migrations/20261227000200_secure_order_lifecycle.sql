@@ -173,6 +173,8 @@ begin
 end;
 $$;
 
+revoke all on function public.wisal_emit_order_status_update() from public, anon, authenticated;
+
 drop trigger if exists wisal_order_status_notification on public.orders;
 create trigger wisal_order_status_notification
   after insert or update of status on public.orders
