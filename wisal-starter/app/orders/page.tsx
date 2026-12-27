@@ -82,8 +82,9 @@ export default function OrdersPage() {
           <section className="mt-5 rounded-2xl bg-white p-6">
             <h2 className="text-lg font-black">سجّل الدخول لمتابعة طلباتك</h2>
             <p className="mt-2 text-sm leading-7 text-[#71817a]">
-              ستظهر هنا التحديثات المرتبطة بحسابك فقط. تسجيل دخول العملاء وعمليات الشراء لم تُفعّل بعد.
+              ستظهر هنا التحديثات المرتبطة بحسابك فقط.
             </p>
+            <a href="/account" className="mt-4 inline-flex rounded-xl bg-[#28745d] px-5 py-3 text-sm font-bold text-white">دخول حساب العميل</a>
           </section>
         ) : error ? (
           <p role="alert" className="mt-5 rounded-2xl bg-[#fff3d9] p-5 text-sm leading-7 text-[#795b20]">{error}</p>
