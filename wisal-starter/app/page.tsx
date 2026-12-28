@@ -8,7 +8,7 @@ type Product = { id: string; name: string; description: string | null; price: nu
 
 const categoryRank = (name: string) => {
   const n=name.toLowerCase();
-  const terms=[["إلكتر","الكتر","elect"],["أزياء","ازياء","ملابس","fashion"],["منزل","مطبخ","home"],["جمال","عناية","beauty"],["أطفال","اطفال","children"],["رياض","sport"],["كتب","book"],["مكتبي","مكتب","office"]];
+  const terms=[["أزياء","ازياء","ملابس","fashion"],["إلكتر","الكتر","elect"],["أطفال","اطفال","children"],["جمال","عناية","beauty"],["رياض","sport"],["كتب","book"],["مكتبي","مكتب","office"],["منزل","مطبخ","home"]];
   const i=terms.findIndex(group=>group.some(term=>n.includes(term)));
   return i<0?99:i;
 };
