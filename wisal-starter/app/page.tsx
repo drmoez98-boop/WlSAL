@@ -113,7 +113,6 @@ export default function HomePage() {
             <a href="#services" className="rounded-2xl bg-wisal-green px-6 py-3 font-bold text-white">استكشف شبكة وِصال</a>
             <a href="/supplier" className="rounded-2xl border border-[#cbd8d1] bg-white px-6 py-3 font-bold text-wisal-ink">اعرض منتجاتك</a>
           </div>
-          <p className="mt-4 text-xs text-[#8a9690]">نسخة تأسيسية قيد التطوير — لا توجد عمليات شراء أو دفع حقيقية حاليًا.</p>
         </div>
         <div className="home-hero-panel rounded-[2rem] bg-[#eaf1ec] p-5 md:p-8">
           <div className="rounded-3xl bg-white p-6 shadow-sm">
