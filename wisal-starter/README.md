@@ -1,39 +1,53 @@
-# WISAL — starter website
+# WISAL — وِصال
 
-This is a fresh, responsive Next.js starter for the WISAL Arabic marketplace.
+وِصال منصة عربية متعددة الخدمات قيد التطوير، وتستهدف ربط العملاء بمقدمي الخدمات والموردين عبر تجربة موحدة تحمل علامة وِصال.
 
-## Important status
-- This is a **starter interface**, not a production marketplace.
-- It does not process orders, payments, supplier approvals, or commissions.
-- Product/category cards are placeholders until the exact existing Supabase column names and access policies are reviewed.
-- No database tables or policies are created or changed by this project.
+## الحالة التشغيلية
 
-## Requirements
-- Node.js 18.17 or newer
-- npm
+- الموقع وواجهاته قيد التطوير والاختبار؛ لا توجد حاليًا عمليات شراء أو تحصيل أو تحويل أموال حقيقية.
+- الصفحة الرئيسية تعرض خدمات المطاعم والوجبات، والسوق الإلكتروني، والبقالة والاحتياجات اليومية، والمقاهي.
+- بوابة الموردين تتضمن التسجيل ومراجعة الطلبات وإدارة المنتجات المسودة.
+- اعتماد المورد ونشر المنتجات وتسعيرها يخضع لإدارة وِصال.
+- كتالوج العملاء يجب أن يقرأ من العرض الآمن `wisal_storefront_products` فقط، وألا يكشف هوية المورد أو بيانات التوريد أو التكاليف الداخلية.
+- توجد قاعدة مالية داخلية لتسجيل الحركات والمستحقات؛ وهي سجل محاسبي تشغيلي وليست بوابة دفع أو إثبات تحويل بنكي.
+- جداول الطلبات موجودة في قاعدة البيانات، لكن إنشاء الطلبات والدفع والتسليم الفعلي لا تُعد مفعلة لمجرد وجود الجداول أو الواجهات.
 
-## Run locally
+## قواعد الخصوصية والتشغيل
+
+- يتعامل العميل مع وِصال كواجهة موحدة، ولا تُعرض له أسماء الموردين أو مصادر التوريد أو تكاليف الشراء أو الملاحظات الداخلية.
+- لا يستطيع المورد اعتماد حسابه بنفسه أو تغيير صلاحيات حسابه.
+- لا تُفعّل المدفوعات أو الاستردادات أو التحويلات أو الرسائل الخارجية قبل استكمال التحقق التقني والتشغيلي والقانوني والحصول على الموافقات اللازمة.
+- تظل الصيدليات خارج نطاق التطوير الحالي.
+- تواصل خدمة العملاء يقتصر على الحالات التشغيلية والالتزامات النظامية المعتمدة.
+
+## البنية التقنية
+
+- واجهة الويب: Next.js وReact.
+- قاعدة البيانات والمصادقة: Supabase.
+- الاستضافة: Vercel.
+- يجب إبقاء مفاتيح Supabase السرية في الخادم فقط، وعدم تضمين مفاتيح الخدمة في ملفات المتصفح أو متغيرات `NEXT_PUBLIC_`.
+- جميع الجداول المكشوفة عبر واجهة البيانات يجب أن تستخدم RLS بسياسات مبنية على أقل صلاحية لازمة.
+
+## التشغيل المحلي
+
+يتطلب Node.js وnpm.
+
 ```bash
+cd wisal-starter
 npm install
 cp .env.example .env.local
 npm run dev
 ```
-Then open http://localhost:3000.
 
-## Supabase environment
-Add the existing project's URL and the **anon/public key** to `.env.local`:
+أضف إلى `.env.local` عنوان مشروع Supabase والمفتاح العام المخصص للمتصفح:
+
 ```env
 NEXT_PUBLIC_SUPABASE_URL=https://YOUR_PROJECT.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=YOUR_ANON_KEY
+NEXT_PUBLIC_SUPABASE_ANON_KEY=YOUR_PUBLIC_KEY
 ```
-Do not use the `service_role` key in browser code.
 
-## Next implementation sequence
-1. Confirm the existing `products` and `categories` column names.
-2. Connect the storefront to approved/active products using safe public read policies.
-3. Build authentication and supplier onboarding.
-4. Add secure order creation and supplier/customer access policies.
-5. Add server-side commission calculation and admin-only commission settings.
-6. Add payment provider integration only after order and refund rules are defined.
+لا تستخدم مفتاح `service_role` في المتصفح.
 
-The agreed initial commission direction is 10% of product value only, excluding shipping and taxes; category-specific rates and temporary supplier discounts should be managed by administrators. This is a business rule to implement later, not an active payment calculation in this starter.
+## شروط الانتقال إلى التشغيل التجاري
+
+يلزم قبل استقبال طلبات أو أموال حقيقية التحقق من الكيان القانوني وصلاحيات التشغيل في كل سوق، وسياسة البائع/الوكيل، والضرائب والفوترة، ومزود دفع مرخص، وآلية التسوية والاسترداد، والتوصيل وخدمة العملاء، والاختبارات الأمنية والتشغيلية. لا يعتبر نجاح بناء الموقع أو وجود جداول قاعدة البيانات موافقة على بدء النشاط التجاري.
