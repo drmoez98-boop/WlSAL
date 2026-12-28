@@ -113,7 +113,7 @@ export default function SupplierDashboard({
     }
     const parsedPrice = Number(price);
     const parsedStock = Number(stock);
-    if (!categoryId || !categories.some((category) => category.id === categoryId)) {
+    if (supplier.business_type === "marketplace_supplier" && (!categoryId || !categories.some((category) => category.id === categoryId))) {
       setMessage("يرجى اختيار تصنيف صحيح للمنتج.");
       return;
     }
@@ -128,7 +128,7 @@ export default function SupplierDashboard({
     setSaving(true);
     const { error } = await supabase.from("products").insert({
       supplier_id: supplier.id,
-      category_id: categoryId,
+      category_id: categoryId || null,
       name: name.trim(),
       description: description.trim() || null,
       price: parsedPrice,
@@ -149,7 +149,7 @@ export default function SupplierDashboard({
     setStock("0");
     setCategoryId("");
     setImageUrl("");
-    setMessage("تم حفظ المنتج كمسودة غير منشورة. النشر من اختصاص إدارة وِصال.");
+    setMessage(supplier.business_type === "marketplace_supplier" ? "تم حفظ المنتج كمسودة غير منشورة. النشر من اختصاص إدارة وِصال." : "تم حفظ الصنف كمسودة غير منشورة. ستراجعه الإدارة قبل إتاحته للعملاء.");
     await loadDashboard();
   }
 
@@ -197,23 +197,23 @@ export default function SupplierDashboard({
         {supplier.status !== "approved" && <p className="mt-2 text-sm leading-6 text-[#68766f]">يمكنك متابعة بيانات المتجر، لكن إضافة المنتجات والنشر غير متاحين حتى اعتماد الإدارة.</p>}
       </div>
 
-      {supplier.status === "approved" && supplier.business_type === "marketplace_supplier" && (
+      {supplier.status === "approved" && (
         <form onSubmit={handleAddProduct} className="mt-6 rounded-2xl border border-[#e6e9e4] p-4 md:p-5">
-          <h4 className="text-lg font-black">إضافة منتج جديد</h4>
-          <p className="mt-1 text-xs leading-6 text-[#71817a]">سيُحفظ المنتج كمسودة غير منشورة، ولا يمكن نشره من حساب المورد.</p>
+          <h4 className="text-lg font-black">{supplier.business_type === "restaurant" ? "إضافة صنف إلى قائمة الطعام" : supplier.business_type === "cafe" ? "إضافة مشروب أو صنف للمقهى" : supplier.business_type === "grocery" ? "إضافة صنف إلى كتالوج البقالة" : "إضافة منتج جديد"}</h4>
+          <p className="mt-1 text-xs leading-6 text-[#71817a]">سيُحفظ الصنف كمسودة غير منشورة. لا توجد طلبات أو مدفوعات مفعّلة، والنشر بعد مراجعة الإدارة فقط.</p>
           <div className="mt-4 grid gap-3 md:grid-cols-2">
-            <label className="text-sm font-bold">اسم المنتج
+            <label className="text-sm font-bold">{supplier.business_type === "marketplace_supplier" ? "اسم المنتج" : "اسم الصنف"}
               <input required value={name} onChange={(e) => setName(e.target.value)} className="mt-1 w-full rounded-xl border border-[#dce4de] px-3 py-3 font-normal outline-none focus:border-[#28745d]" />
             </label>
-            <label className="text-sm font-bold">سعر توريد المنتج لوِصال
+            <label className="text-sm font-bold">{supplier.business_type === "marketplace_supplier" ? "سعر توريد المنتج لوِصال" : "السعر المقترح للصنف"}
               <input required type="number" min="0.01" step="0.01" value={price} onChange={(e) => setPrice(e.target.value)} className="mt-1 w-full rounded-xl border border-[#dce4de] px-3 py-3 font-normal outline-none focus:border-[#28745d]" placeholder="0.00" />
             </label>
-            <label className="text-sm font-bold">التصنيف
+            {supplier.business_type === "marketplace_supplier" && <label className="text-sm font-bold">التصنيف
               <select required value={categoryId} onChange={(e) => setCategoryId(e.target.value)} className="mt-1 w-full rounded-xl border border-[#dce4de] bg-white px-3 py-3 font-normal">
                 <option value="" disabled>اختر التصنيف</option>
                 {categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
               </select>
-            </label>
+            </label>}
             <label className="text-sm font-bold">الكمية المتاحة
               <input type="number" min="0" step="1" value={stock} onChange={(e) => setStock(e.target.value)} className="mt-1 w-full rounded-xl border border-[#dce4de] px-3 py-3 font-normal" />
             </label>
@@ -229,15 +229,8 @@ export default function SupplierDashboard({
       )}
 
       <div className="mt-6">
-        {supplier.business_type !== "marketplace_supplier" ? (
-          <div className="rounded-2xl border border-[#eadfc8] bg-[#fbf7ed] p-4">
-            <h4 className="font-black text-[#765d2e]">مساحة إدارة النشاط قيد التجهيز</h4>
-            <p className="mt-2 text-sm leading-7 text-[#806f4e]">تم تسجيل نشاطك كشريك في شبكة وِصال. ستُتاح إدارة القوائم أو الأصناف والطلبات من مساحة مستقلة بعد استكمال أدوات تشغيل هذا النشاط. لا تستخدم نموذج منتجات السوق الإلكتروني لقوائم المطاعم أو المقاهي أو البقالة.</p>
-          </div>
-        ) : (
-          <>
-            <div className="flex items-center justify-between gap-3">
-              <h4 className="text-lg font-black">منتجات متجري</h4>
+          <div className="flex items-center justify-between gap-3">
+              <h4 className="text-lg font-black">{supplier.business_type === "restaurant" ? "أصناف قائمة الطعام" : supplier.business_type === "cafe" ? "أصناف قائمة المقهى" : supplier.business_type === "grocery" ? "أصناف كتالوج البقالة" : "منتجات متجري"}</h4>
               <span className="rounded-full bg-[#edf4f0] px-3 py-1 text-sm font-bold">{products.length} منتج</span>
             </div>
             {loading ? <p className="py-6 text-sm text-[#71817a]">جارٍ تحميل المنتجات...</p> : products.length === 0 ? <p className="mt-3 rounded-xl bg-[#f7f8f5] p-4 text-sm text-[#71817a]">لا توجد منتجات مسجلة في متجرك حتى الآن.</p> : (
@@ -258,8 +251,6 @@ export default function SupplierDashboard({
                 ))}
               </div>
             )}
-          </>
-        )}
       </div>
       {message && <p role="status" className="mt-4 rounded-xl bg-[#edf4f0] p-3 text-sm leading-6">{message}</p>}
     </section>
