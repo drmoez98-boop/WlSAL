@@ -12,11 +12,12 @@ type VerticalLandingProps = {
   accent: string;
 };
 
+// Keep the same RTL service sequence used by the approved WISAL homepage.
 const networkServices = [
   { href: "/restaurants", icon: "🍽️", title: "المطاعم والوجبات", description: "اكتشف وجهة المطاعم ضمن شبكة وِصال." },
-  { href: "/grocery", icon: "🛒", title: "البقالة والاحتياجات", description: "الاحتياجات اليومية ومستلزمات المنزل." },
-  { href: "/cafes", icon: "☕", title: "المقاهي", description: "القهوة والمشروبات من المقاهي الشريكة." },
   { href: "/marketplace", icon: "🛍️", title: "السوق الإلكتروني", description: "منتجات متنوعة من شبكة الموردين." },
+  { href: "/grocery", icon: "🛒", title: "البقالة والاحتياجات اليومية", description: "الاحتياجات اليومية ومستلزمات المنزل." },
+  { href: "/cafes", icon: "☕", title: "المقاهي", description: "القهوة والمشروبات من المقاهي الشريكة." },
 ];
 
 export default function VerticalLanding({ eyebrow, title, description, icon, benefits, steps, accent }: VerticalLandingProps) {
@@ -27,9 +28,9 @@ export default function VerticalLanding({ eyebrow, title, description, icon, ben
           <Link href="/" className="text-2xl font-black" aria-label="العودة إلى الصفحة الرئيسية لوِصال">وِصال<span className="text-[#b58b45]">.</span></Link>
           <nav aria-label="التنقل الرئيسي" className="flex flex-wrap items-center gap-2 text-sm font-bold">
             <Link href="/restaurants" className="rounded-xl px-3 py-2 text-[#52645f] transition hover:bg-[#edf4f0] hover:text-[#28634f]">المطاعم</Link>
+            <Link href="/marketplace" className="rounded-xl px-3 py-2 text-[#52645f] transition hover:bg-[#edf4f0] hover:text-[#28634f]">السوق</Link>
             <Link href="/grocery" className="rounded-xl px-3 py-2 text-[#52645f] transition hover:bg-[#edf4f0] hover:text-[#28634f]">البقالة</Link>
             <Link href="/cafes" className="rounded-xl px-3 py-2 text-[#52645f] transition hover:bg-[#edf4f0] hover:text-[#28634f]">المقاهي</Link>
-            <Link href="/marketplace" className="rounded-xl px-3 py-2 text-[#52645f] transition hover:bg-[#edf4f0] hover:text-[#28634f]">السوق</Link>
           </nav>
         </div>
       </header>
@@ -66,16 +67,16 @@ export default function VerticalLanding({ eyebrow, title, description, icon, ben
           <p className="text-sm font-bold text-[#28634f]">قيمة الخدمة</p>
           <h2 className="mt-1 text-2xl font-black">دور هذه الخدمة في الشبكة</h2>
         </div>
-        <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
-          {benefits.map((item, index) => <article key={item} className="rounded-2xl border border-[#e7e3da] bg-white p-5"><span className="text-sm font-black text-[#b58b45]">0{index + 1}</span><p className="mt-3 font-bold leading-7">{item}</p></article>)}
+        <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3 md:grid md:grid-cols-3 md:overflow-visible">
+          {benefits.map((item, index) => <article key={item} className="min-w-[ min(82vw,280px)] snap-start rounded-2xl border border-[#e7e3da] bg-white p-5 md:min-w-0"><span className="text-sm font-black text-[#b58b45]">0{index + 1}</span><p className="mt-3 font-bold leading-7">{item}</p></article>)}
         </div>
       </section>
 
       <section className="mx-auto max-w-6xl px-4 pb-14">
         <div className="rounded-3xl bg-[#203b32] p-7 text-white md:p-10">
           <h2 className="text-2xl font-black">كيف تعمل التجربة المستهدفة؟</h2>
-          <div className="mt-6 grid gap-6 md:grid-cols-3">
-            {steps.map((step, index) => <div key={step}><span className="text-sm font-bold text-[#d8bd83]">الخطوة {index + 1}</span><p className="mt-2 leading-7 text-[#e1e9e4]">{step}</p></div>)}
+          <div className="mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3 md:grid md:grid-cols-3 md:overflow-visible">
+            {steps.map((step, index) => <div key={step} className="min-w-[min(82vw,280px)] snap-start rounded-2xl border border-white/15 bg-white/5 p-5 md:min-w-0"><span className="text-sm font-bold text-[#d8bd83]">الخطوة {index + 1}</span><p className="mt-2 leading-7 text-[#e1e9e4]">{step}</p></div>)}
           </div>
         </div>
       </section>
@@ -86,9 +87,9 @@ export default function VerticalLanding({ eyebrow, title, description, icon, ben
           <h2 className="mt-1 text-2xl font-black">اكتشف بقية خدماتنا</h2>
           <p className="mt-2 text-sm leading-7 text-[#71817a]">كل وجهة لها مسار مستقل، وتعمل جميعها تحت تجربة وِصال الموحدة.</p>
         </div>
-        <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-4">
+        <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3 md:grid md:grid-cols-4 md:overflow-visible">
           {networkServices.map((service) => (
-            <Link key={service.href} href={service.href} className="group rounded-2xl border border-[#e7e3da] bg-white p-5 transition hover:-translate-y-1 hover:border-[#28634f] hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-[#28634f]">
+            <Link key={service.href} href={service.href} className="group min-w-[min(76vw,250px)] snap-start rounded-2xl border border-[#e7e3da] bg-white p-5 transition hover:-translate-y-1 hover:border-[#28634f] hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-[#28634f] md:min-w-0">
               <span className="text-3xl" aria-hidden="true">{service.icon}</span>
               <h3 className="mt-3 font-black">{service.title}</h3>
               <p className="mt-2 text-sm leading-6 text-[#71817a]">{service.description}</p>
