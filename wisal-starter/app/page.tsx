@@ -6,11 +6,11 @@ import { supabase } from "../lib/supabase";
 type Category = { id: string; name: string };
 type Product = {
   id: string;
-  storefront_name: string;
-  storefront_description: string | null;
-  customer_price: number;
+  name: string;
+  description: string | null;
+  price: number;
   stock: number | null;
-  storefront_image_url: string | null;
+  image_url: string | null;
   category_id: string | null;
 };
 
@@ -50,12 +50,7 @@ export default function HomePage() {
 
       const [categoryResult, productResult] = await Promise.all([
         supabase.from("categories").select("id,name").eq("is_active", true).order("name"),
-        supabase
-          .from("products")
-          .select("id,storefront_name,storefront_description,customer_price,stock,storefront_image_url,category_id,is_active,created_at")
-          .eq("is_active", true)
-          .not("customer_price", "is", null)
-          .order("created_at", { ascending: false }),
+        supabase.from("wisal_storefront_products").select("id,name,description,price,stock,image_url,category_id,created_at").order("created_at", { ascending: false }),
       ]);
 
       if (!active) return;
@@ -171,12 +166,12 @@ export default function HomePage() {
             {visibleProducts.map((product) => (
               <article key={product.id} className="overflow-hidden rounded-2xl border border-[#e9e5dc] bg-white">
                 <div className="flex h-48 items-center justify-center overflow-hidden bg-[#f1f0eb] text-5xl">
-                  {product.storefront_image_url ? <img src={product.storefront_image_url} alt={product.storefront_name} loading="lazy" className="h-full w-full object-cover" /> : "📦"}
+                  {product.image_url ? <img src={product.image_url} alt={product.name} loading="lazy" className="h-full w-full object-cover" /> : "📦"}
                 </div>
                 <div className="p-4">
-                  <h3 className="font-bold text-wisal-ink">{product.storefront_name}</h3>
-                  {product.storefront_description && <p className="mt-2 line-clamp-2 text-sm leading-6 text-[#77837d]">{product.storefront_description}</p>}
-                  <p className="mt-3 text-lg font-black text-wisal-green">{Number(product.customer_price).toFixed(2)} ر.س</p>
+                  <h3 className="font-bold text-wisal-ink">{product.name}</h3>
+                  {product.description && <p className="mt-2 line-clamp-2 text-sm leading-6 text-[#77837d]">{product.description}</p>}
+                  <p className="mt-3 text-lg font-black text-wisal-green">{Number(product.price).toFixed(2)} ر.س</p>
                   {product.category_id && <p className="mt-1 text-xs text-[#87928c]">{categories.find((item) => item.id === product.category_id)?.name ?? ""}</p>}
                 </div>
               </article>
