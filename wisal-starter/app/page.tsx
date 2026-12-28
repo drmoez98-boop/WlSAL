@@ -29,6 +29,20 @@ function iconForCategory(name: string, index: number) {
   return categoryIcons[index % categoryIcons.length];
 }
 
+
+function categoryRank(name: string) {
+  const value = name.toLocaleLowerCase();
+  if (value.includes("أزياء") || value.includes("ازياء") || value.includes("ملابس") || value.includes("fashion")) return 0;
+  if (value.includes("إلكتر") || value.includes("الكتر") || value.includes("elect")) return 1;
+  if (value.includes("أطفال") || value.includes("اطفال") || value.includes("children")) return 2;
+  if (value.includes("جمال") || value.includes("عناية") || value.includes("beauty")) return 3;
+  if (value.includes("رياض") || value.includes("sport")) return 4;
+  if (value.includes("كتب") || value.includes("book")) return 5;
+  if (value.includes("مكتب") || value.includes("office")) return 6;
+  if (value.includes("منزل") || value.includes("مطبخ") || value.includes("home")) return 7;
+  return 99;
+}
+
 export default function HomePage() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
@@ -126,13 +140,15 @@ export default function HomePage() {
       </section>
       </div>
 
+      <div className="mx-auto w-full border-y border-[#eadfc8] bg-[#fbf4e5] px-4 py-3 text-center text-sm font-semibold text-[#806633]">نسخة تأسيسية قيد التطوير — لا توجد عمليات شراء أو دفع حقيقية حاليًا.</div>
+
       <section id="services" className="mx-auto max-w-6xl px-4 py-12">
-        <div className="mb-6"><p className="text-sm font-bold text-wisal-green">خدمات وِصال</p><h2 className="mt-1 text-3xl font-black">شبكة واحدة… خدمات متعددة</h2><p className="mt-2 max-w-2xl text-sm leading-7 text-[#71817a]">اختر وجهتك داخل شبكة وِصال: المطاعم والوجبات، البقالة، السوق الإلكتروني متعدد الموردين، ثم المقاهي. وتظل المنتجات والتسوق جزءًا أساسيًا من الشبكة.</p></div>
+        <div className="mb-6"><p className="text-sm font-bold text-wisal-green">خدمات وِصال</p><h2 className="mt-1 text-3xl font-black">شبكة واحدة… خدمات متعددة</h2><p className="mt-2 max-w-2xl text-sm leading-7 text-[#71817a]">اختر وجهتك من اليمين إلى اليسار: المطاعم والوجبات، البقالة والاحتياجات، المقاهي، ثم السوق الإلكتروني متعدد الموردين.</p></div>
         <div className="home-service-grid grid gap-4 sm:grid-cols-2 md:grid-cols-4">
           <a href="/restaurants" className="home-service-card group rounded-3xl border border-[#e9e5dc] bg-white p-5 transition hover:-translate-y-1 hover:border-wisal-green hover:shadow-md"><span className="text-4xl">🍽️</span><h3 className="mt-4 text-lg font-black">المطاعم والوجبات</h3><p className="mt-2 text-sm leading-6 text-[#77837d]">مساحة مخصصة للمطاعم والوجبات ضمن شبكة وِصال.</p><span className="mt-4 block text-sm font-bold text-wisal-green">اكتشف الخدمة ←</span></a>
-          <a href="/marketplace" className="home-service-card group rounded-3xl border border-[#e9e5dc] bg-[#edf4f0] p-5 transition hover:-translate-y-1 hover:border-wisal-green hover:shadow-md"><span className="text-4xl">🛍️</span><h3 className="mt-4 text-lg font-black">السوق الإلكتروني</h3><p className="mt-2 text-sm leading-6 text-[#77837d]">اكتشف المنتجات المنشورة من شبكة الموردين.</p><span className="mt-4 block text-sm font-bold text-wisal-green">تصفح المنتجات ←</span></a>
           <a href="/grocery" className="home-service-card group rounded-3xl border border-[#e9e5dc] bg-white p-5 transition hover:-translate-y-1 hover:border-wisal-green hover:shadow-md"><span className="text-4xl">🛒</span><h3 className="mt-4 text-lg font-black">البقالة والاحتياجات</h3><p className="mt-2 text-sm leading-6 text-[#77837d]">احتياجات يومية في مساحة واضحة ومنظمة.</p><span className="mt-4 block text-sm font-bold text-wisal-green">اكتشف الخدمة ←</span></a>
           <a href="/cafes" className="home-service-card group rounded-3xl border border-[#e9e5dc] bg-white p-5 transition hover:-translate-y-1 hover:border-wisal-green hover:shadow-md"><span className="text-4xl">☕</span><h3 className="mt-4 text-lg font-black">المقاهي</h3><p className="mt-2 text-sm leading-6 text-[#77837d]">وجهة للقهوة والمشروبات من المقاهي المشاركة.</p><span className="mt-4 block text-sm font-bold text-wisal-green">اكتشف الخدمة ←</span></a>
+          <a href="/marketplace" className="home-service-card group rounded-3xl border border-[#e9e5dc] bg-white p-5 transition hover:-translate-y-1 hover:border-wisal-green hover:shadow-md"><span className="text-4xl">🛍️</span><h3 className="mt-4 text-lg font-black">السوق الإلكتروني</h3><p className="mt-2 text-sm leading-6 text-[#77837d]">اكتشف المنتجات المنشورة من شبكة الموردين.</p><span className="mt-4 block text-sm font-bold text-wisal-green">تصفح المنتجات ←</span></a>
         </div>
       </section>
 
@@ -140,7 +156,7 @@ export default function HomePage() {
         <div className="mb-5"><p className="text-sm font-bold text-wisal-green">تصفح بسهولة</p><h2 className="mt-1 text-2xl font-black">تصنيفات متنوعة</h2><p className="mt-2 text-sm text-[#71817a]">اضغط على أي تصنيف لعرض منتجاته.</p></div>
         {loading ? <p className="rounded-xl bg-white p-5 text-sm text-[#71817a]">جارٍ تحميل التصنيفات...</p> : categories.length === 0 ? <p className="rounded-xl bg-white p-5 text-sm text-[#71817a]">لا توجد تصنيفات متاحة حاليًا.</p> : (
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {categories.map((category, index) => (
+            {[...categories].sort((a, b) => categoryRank(a.name) - categoryRank(b.name)).map((category, index) => (
               <button
                 type="button"
                 key={category.id}
