@@ -3,6 +3,7 @@
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "../lib/supabase";
+import AdminProductPricing from "./AdminProductPricing";
 
 type Supplier = {
   id: string;
@@ -17,7 +18,17 @@ type Product = {
   id: string;
   supplier_id: string;
   name: string;
+  description: string | null;
   price: number;
+  supplier_supply_price: number;
+  shipping_cost: number;
+  customs_cost: number;
+  other_costs: number;
+  wisal_margin: number;
+  customer_price: number | null;
+  storefront_name: string | null;
+  storefront_description: string | null;
+  storefront_image_url: string | null;
   stock: number | null;
   is_active: boolean | null;
   created_at: string | null;
@@ -41,7 +52,7 @@ export default function AdminDashboard() {
     setLoading(true);
     const [supplierResult, productResult] = await Promise.all([
       supabase.from("suppliers").select("id,user_id,store_name,phone,description,status,created_at").order("created_at", { ascending: false }),
-      supabase.from("products").select("id,supplier_id,name,price,stock,is_active,created_at").order("created_at", { ascending: false }),
+      supabase.from("products").select("id,supplier_id,name,description,price,supplier_supply_price,shipping_cost,customs_cost,other_costs,wisal_margin,customer_price,storefront_name,storefront_description,storefront_image_url,stock,is_active,created_at").order("created_at", { ascending: false }),
     ]);
     if (supplierResult.error || productResult.error) {
       setMessage(
@@ -198,6 +209,41 @@ export default function AdminDashboard() {
     setMessage(next ? "تم نشر المنتج." : "تم إيقاف نشر المنتج.");
   }
 
+  async function saveProductPricing(product: Product, values: {
+    shipping_cost: number;
+    customs_cost: number;
+    other_costs: number;
+    wisal_margin: number;
+    storefront_name: string;
+    storefront_description: string;
+    storefront_image_url: string;
+  }) {
+    if (!supabase) return;
+    setBusyId(product.id);
+    const { error } = await supabase.rpc("wisal_admin_save_product", {
+      p_product_id: product.id,
+      p_shipping_cost: values.shipping_cost,
+      p_customs_cost: values.customs_cost,
+      p_other_costs: values.other_costs,
+      p_wisal_margin: values.wisal_margin,
+      p_storefront_name: values.storefront_name,
+      p_storefront_description: values.storefront_description,
+      p_storefront_image_url: values.storefront_image_url,
+    });
+    setBusyId("");
+    if (error) {
+      setMessage("تعذر حفظ تسعير المنتج: " + error.message);
+      return;
+    }
+    const customerPrice = Math.round((Number(product.supplier_supply_price) + values.shipping_cost + values.customs_cost + values.other_costs + values.wisal_margin) * 100) / 100;
+    setProducts((current) => current.map((item) => item.id === product.id ? {
+      ...item,
+      ...values,
+      customer_price: customerPrice,
+    } : item));
+    setMessage("تم حفظ تكاليف المنتج وسعر عرضه للعميل.");
+  }
+
   async function signOut() {
     if (!supabase) return;
     await supabase.auth.signOut();
@@ -271,7 +317,13 @@ export default function AdminDashboard() {
 
         <section className="mt-6 rounded-2xl bg-white p-5 shadow-sm">
           <h2 className="text-xl font-black">مراجعة المنتجات</h2><p className="mt-1 text-sm text-[#71817a]">يمكن للمدير نشر المنتج أو إيقاف ظهوره في واجهة المتجر.</p>
-          {products.length === 0 ? <p className="mt-4 rounded-xl bg-[#f7f8f5] p-4 text-sm text-[#71817a]">لا توجد منتجات مسجلة.</p> : <div className="mt-4 space-y-3">{products.map((product) => <article key={product.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#e6e9e4] p-4"><div><h3 className="font-bold">{product.name}</h3><p className="mt-1 text-sm text-[#71817a]">{Number(product.price).toFixed(2)} · المخزون: {product.stock ?? 0}</p></div><div className="flex items-center gap-2"><span className="text-xs font-bold">{product.is_active ? "منشور" : "مسودة"}</span><button disabled={busyId === product.id} onClick={() => void toggleProduct(product)} className="rounded-lg bg-[#28745d] px-3 py-2 text-sm font-bold text-white">{product.is_active ? "إيقاف النشر" : "نشر المنتج"}</button></div></article>)}</div>}
+          {products.length === 0 ? <p className="mt-4 rounded-xl bg-[#f7f8f5] p-4 text-sm text-[#71817a]">لا توجد منتجات مسجلة.</p> : <div className="mt-4 space-y-3">{products.map((product) => <AdminProductPricing
+              key={product.id}
+              product={product}
+              busy={busyId === product.id}
+              onSave={(values) => saveProductPricing(product, values)}
+              onToggle={() => toggleProduct(product)}
+            />)}</div>}
         </section>
 
         {message && <p role="status" className="mt-5 rounded-xl bg-[#edf4f0] p-4 text-sm leading-7">{message}</p>}
