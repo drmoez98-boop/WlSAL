@@ -89,7 +89,7 @@ export default function SupplierRegistration({ initialBusinessType = "marketplac
         city: city.trim() || null,
         country: country.trim() || null,
       })
-      .select("id,status,store_name,business_type,city,country")
+      .select("id,status,store_name,business_type,city,country,phone,description")
       .single();
     if (insertError) throw insertError;
     return created as SupplierRecord;
