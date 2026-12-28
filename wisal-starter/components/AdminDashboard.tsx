@@ -52,7 +52,7 @@ export default function AdminDashboard() {
     setLoading(true);
     const [supplierResult, productResult] = await Promise.all([
       supabase.from("suppliers").select("id,user_id,store_name,phone,description,status,created_at").order("created_at", { ascending: false }),
-      supabase.from("products").select("id,supplier_id,name,description,price,supplier_supply_price,shipping_cost,customs_cost,other_costs,wisal_margin,customer_price,storefront_name,storefront_description,storefront_image_url,stock,is_active,created_at").order("created_at", { ascending: false }),
+      supabase.rpc("wisal_admin_list_products"),
     ]);
     if (supplierResult.error || productResult.error) {
       setMessage(
