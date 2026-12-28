@@ -6,7 +6,7 @@
 *{box-sizing:border-box}
 body{margin:0;background:#fff;color:#17134f;font-family:Arial,Tahoma,sans-serif;overflow-x:hidden}
 a{color:inherit;text-decoration:none}
-.wisal-page{--purple:#6d08bc;--deep:#26105d;--pink:#f20b67;--gold:#ffb900;--cyan:#12c7c5;width:100%;min-width:360px;overflow:hidden;background:#fff}
+.wisal-page{direction:rtl;--purple:#6d08bc;--deep:#26105d;--pink:#f20b67;--gold:#ffb900;--cyan:#12c7c5;width:100%;min-width:360px;overflow:hidden;background:#fff}
 .topbar{height:68px;padding:7px clamp(18px,4.7vw,80px);display:flex;align-items:center;justify-content:space-between;gap:24px;background:#fff}
 .brand{display:flex;align-items:center;flex-shrink:0}
 .brand-logo{display:block;width:150px;height:52px;object-fit:contain}
