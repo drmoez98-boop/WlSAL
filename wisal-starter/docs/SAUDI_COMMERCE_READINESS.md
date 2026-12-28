@@ -30,7 +30,8 @@
 
 ## 4. Pricing, commission, and finance
 
-- [ ] Encode the launch commission preference only after owner confirmation in the admin policy: 3% of product value, excluding shipping and taxes. Treat this as a business preference, not an implemented or legally validated rule.
+- [x] Owner-selected launch preference: 3% commission on product value only, excluding shipping and taxes. This is a confirmed business preference, not yet implemented in the admin policy, legally validated, or activated for transactions.
+- [ ] Implement the 3% launch rule in the admin policy and supplier terms only after the contracting entity and applicable tax/accounting treatment are confirmed.
 - [ ] Define who charges the customer, who issues the invoice, who bears payment fees, and how refunds, chargebacks, tax adjustments, and supplier payables are reconciled.
 - [ ] Ensure the customer sees the complete payable amount before confirming an order.
 - [ ] Do not activate checkout while delivery and tax totals are incomplete.
