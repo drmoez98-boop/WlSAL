@@ -13,7 +13,7 @@ body{margin:0;background:#fff;color:#28154b;font-family:Arial,Tahoma,sans-serif;
 .wisal-nav a:hover{color:var(--pink)}
 .wisal-join{display:inline-flex;align-items:center;gap:16px;padding:13px 22px;border-radius:30px;background:linear-gradient(110deg,#7c22bf,#4d1594);color:#fff;text-decoration:none;font-weight:900;font-size:14px;white-space:nowrap;box-shadow:0 8px 20px #5b169526}
 .wisal-join span{font-size:19px}
-.wisal-hero{position:relative;isolation:isolate;min-height:360px;height:clamp(360px,36vw,500px);display:grid;grid-template-columns:120px 1.15fr 1fr;align-items:center;gap:18px;padding:28px clamp(18px,4.5vw,76px);overflow:hidden;background:linear-gradient(112deg,#7a20c2 0%,#a33cc6 27%,#f59a67 61%,#ffd66c 100%)}
+.wisal-hero{position:relative;isolation:isolate;min-height:360px;height:clamp(360px,36vw,500px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) 120px;align-items:center;gap:18px;padding:28px clamp(18px,4.5vw,76px);overflow:hidden;background:linear-gradient(112deg,#7a20c2 0%,#a33cc6 27%,#f59a67 61%,#ffd66c 100%)}
 .wisal-hero:before,.wisal-hero:after{content:"";position:absolute;z-index:-1;border-radius:50%;pointer-events:none}
 .wisal-hero:before{width:600px;height:600px;left:18%;top:-350px;border:1px solid #ffffff55;box-shadow:0 0 0 36px #ffffff0c,0 0 0 85px #ffffff0a}
 .wisal-hero:after{width:420px;height:420px;right:-190px;bottom:-270px;background:#fff2}
