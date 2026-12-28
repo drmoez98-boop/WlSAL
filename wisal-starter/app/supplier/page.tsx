@@ -15,10 +15,9 @@ export default function SupplierPage() {
       <section className="mx-auto max-w-6xl px-4 py-10 md:py-16">
         <div className="rounded-3xl bg-[#183b36] p-5 text-white md:p-10">
           <p className="text-sm font-bold text-[#c8d9d2]">بوابة شركاء وِصال</p>
-          <h1 className="mt-2 text-3xl font-black md:text-4xl">ابدأ شراكتك مع وِصال</h1>
-          <p className="mt-3 max-w-2xl text-sm leading-7 text-[#d1dfd9]">انضم إلى شبكة وِصال بصفتك مطعمًا أو مقهى أو بقالة أو مورد منتجات. قدّم بيانات نشاطك وتابع حالة طلب الشراكة من بوابة موحدة.</p>
+          <h1 className="mt-2 text-3xl font-black md:text-4xl">انضم إلى شبكة شركاء وِصال</h1>
+          <p className="mt-3 max-w-2xl text-sm leading-7 text-[#d1dfd9]">اختر نوع نشاطك وقدّم بيانات الشراكة لمراجعتها من فريق وِصال.</p>
           <SupplierRegistration />
-          <div className="mt-6 border-t border-white/15 pt-5"><Link href="/supplier/finance" className="inline-flex rounded-xl bg-white px-5 py-3 font-bold text-[#183b36]">الحسابات والمستحقات المالية ←</Link></div>
         </div>
       </section>
       <footer className="border-t border-[#e7e3da] bg-white">
