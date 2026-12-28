@@ -170,6 +170,7 @@ export default function SupplierRegistration({ initialBusinessType = "marketplac
           <button type="button" onClick={() => setShowPassword((visible) => !visible)} aria-label={showPassword ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"} className="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-bold text-[#28745d]">{showPassword ? "إخفاء" : "إظهار"}</button>
         </div>
         {mode !== "recovery" && <>
+        <p className="mb-2 inline-flex rounded-full bg-[#edf4f0] px-3 py-1 text-xs font-bold text-[#28745d]" aria-live="polite">النشاط المحدد: {businessTypeLabel(businessType)}</p>
         <label className="mb-1 block text-sm font-bold" >نوع النشاط</label>
         <div className="mb-4 grid grid-cols-2 gap-2">{businessTypes.map((item) => <button key={item.value} type="button" onClick={() => setBusinessType(item.value)} aria-pressed={businessType === item.value} className={`rounded-xl border p-3 text-right transition ${businessType === item.value ? "border-[#28745d] bg-[#edf4f0] ring-1 ring-[#28745d]" : "border-[#dce4de] bg-white"}`}><span className="text-xl">{item.icon}</span><span className="mt-1 block text-sm font-black">{item.label}</span><span className="mt-1 block text-xs leading-5 text-[#71817a]">{item.detail}</span></button>)}</div>
         <label className="mb-1 block text-sm font-bold" htmlFor="supplier-store">اسم المنشأة أو النشاط {mode === "login" ? "(إذا كنت تكمل التسجيل)" : ""}</label>
