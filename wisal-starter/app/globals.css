@@ -42,11 +42,11 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .home-service-card p { color: rgba(20, 24, 48, .78) !important; }
 .home-service-card span:last-child { color: #24134e !important; }
 
-/* Keep the homepage visibly horizontal even on a portrait phone:
-   split hero + two service cards per row, without page-level sideways scrolling. */
+/* Portrait phones retain a landscape composition: split hero and horizontal content rails. */
 @media (max-width: 767px) {
   header > div { flex-wrap: nowrap !important; gap: .5rem !important; padding-top: .8rem !important; padding-bottom: .8rem !important; }
-  header nav { order: 0 !important; width: auto !important; flex: 1; justify-content: center; gap: .45rem !important; font-size: .65rem !important; }
+  header nav { order: 0 !important; width: auto !important; flex: 1; flex-wrap: nowrap !important; overflow-x: auto; white-space: nowrap; justify-content: flex-start; gap: .55rem !important; font-size: .65rem !important; scrollbar-width: none; }
+  header nav::-webkit-scrollbar { display: none; }
   header > div > a:last-child { padding: .55rem .65rem !important; font-size: .68rem !important; white-space: nowrap; }
   header > div > a:first-child { font-size: 1.25rem !important; white-space: nowrap; }
   .home-hero { grid-template-columns: minmax(0, 1fr) minmax(0, .92fr) !important; gap: .65rem !important; padding-left: .8rem !important; padding-right: .8rem !important; }
@@ -63,15 +63,19 @@ button, a { -webkit-tap-highlight-color: transparent; }
   .home-hero-panel > div > div:last-child { padding: .65rem !important; }
   .home-hero-panel > div > div:last-child p:last-child { font-size: 1rem !important; }
   #services, #categories, #products, #how, #suppliers { padding-left: .8rem !important; padding-right: .8rem !important; }
-  .home-service-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: .6rem !important; }
-  .home-service-card { padding: .8rem !important; border-radius: 1rem !important; }
+  .home-service-grid { display: flex !important; flex-wrap: nowrap !important; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; gap: .65rem !important; padding: .2rem .1rem 1rem !important; scrollbar-width: thin; }
+  .home-service-card { flex: 0 0 min(76vw, 270px); scroll-snap-align: start; padding: .8rem !important; border-radius: 1rem !important; }
   .home-service-card h3 { font-size: .88rem !important; line-height: 1.45 !important; }
   .home-service-card p { font-size: .7rem !important; line-height: 1.55 !important; }
   .home-service-card span:first-child { font-size: 1.8rem !important; }
   .home-service-card span:last-child { font-size: .68rem !important; }
-  #categories > div:last-child { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: .4rem !important; }
-  #categories button { padding: .55rem .4rem !important; font-size: .68rem !important; }
+  #categories > div:last-child { display: flex !important; flex-wrap: nowrap !important; overflow-x: auto; gap: .5rem !important; padding-bottom: .75rem; scroll-snap-type: x mandatory; }
+  #categories button { flex: 0 0 7.5rem; padding: .65rem .5rem !important; font-size: .68rem !important; scroll-snap-align: start; }
   #categories button span { font-size: 1.2rem !important; }
+  #products .grid { display: flex !important; flex-wrap: nowrap !important; overflow-x: auto; gap: .7rem !important; padding-bottom: .75rem; scroll-snap-type: x mandatory; }
+  #products article { flex: 0 0 min(78vw, 280px); scroll-snap-align: start; }
+  #how .grid { display: flex !important; flex-wrap: nowrap !important; overflow-x: auto; gap: .7rem !important; padding-bottom: .75rem; }
+  #how .grid > div { flex: 0 0 min(76vw, 260px); }
 }
 @media (max-width: 360px) {
   header nav { gap: .25rem !important; font-size: .58rem !important; }
