@@ -28,11 +28,10 @@
 - [ ] Require WISAL approval before supplier accounts or products become publicly active.
 - [ ] Record consent and maintain an auditable history of supplier approvals and product changes.
 
-## 4. Pricing, commission, and finance
+## 4. Pricing and finance
 
-- [x] Owner-selected launch preference: 3% commission on product value only, excluding shipping and taxes. This is a confirmed business preference, not yet implemented in the admin policy, legally validated, or activated for transactions.
-- [ ] Implement the 3% launch rule in the admin policy and supplier terms only after the contracting entity and applicable tax/accounting treatment are confirmed.
-- [ ] Define who charges the customer, who issues the invoice, who bears payment fees, and how refunds, chargebacks, tax adjustments, and supplier payables are reconciled.
+- [x] No platform commission percentage is approved for launch; do not calculate, display, or deduct a percentage-based WISAL commission unless the owner approves a new written policy.
+- [ ] Define the platform's approved revenue model, who charges the customer, who issues the invoice, who bears payment fees, and how refunds, chargebacks, tax adjustments, and supplier payables are reconciled.
 - [ ] Ensure the customer sees the complete payable amount before confirming an order.
 - [ ] Do not activate checkout while delivery and tax totals are incomplete.
 - [ ] Do not enable live collection, split settlement, refunds, or supplier transfers until the provider, bank, legal entity, and compliance approvals are documented and sandbox tests pass.
