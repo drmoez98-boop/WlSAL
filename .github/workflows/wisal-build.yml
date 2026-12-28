@@ -8,7 +8,6 @@ on:
   push:
     branches:
       - main
-      - feature/wisal-reference-homepage-final
     paths:
       - "wisal-starter/**"
       - ".github/workflows/wisal-build.yml"
@@ -26,30 +25,21 @@ jobs:
     env:
       NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
       NEXT_PUBLIC_SUPABASE_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJub3QiLCJyZWYiOiJub3QiLCJyb2xlIjoiYW5vbiIsImlhdCI6MTYwMDAwMDAwMCwiZXhwIjoyMDAwMDAwMDAwfQ.signature
-      WISAL_SOURCE_REF: ${{ github.event.pull_request.head.ref || github.ref_name }}
     steps:
+      - name: Check out the exact pull-request or push source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 24
 
-      - name: Download the exact PR or push source archive
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          curl -fsSL \
-            -H "Accept: application/vnd.github+json" \
-            -H "Authorization: Bearer $GH_TOKEN" \
-            "https://api.github.com/repos/$GITHUB_REPOSITORY/zipball/$WISAL_SOURCE_REF" \
-            -o source.zip
-          unzip -q source.zip -d source
-          ROOT="$(find source -mindepth 1 -maxdepth 1 -type d -print -quit)"
-          test -n "$ROOT"
-          test -f "$ROOT/wisal-starter/package.json"
-          echo "WISAL_ROOT=$ROOT/wisal-starter" >> "$GITHUB_ENV"
-
       - name: Install dependencies
-        run: cd "$WISAL_ROOT" && npm install --no-audit --no-fund
+        working-directory: wisal-starter
+        run: npm install --no-audit --no-fund
 
       - name: Build Next.js application
-        run: cd "$WISAL_ROOT" && npm run build
+        working-directory: wisal-starter
+        run: npm run build
