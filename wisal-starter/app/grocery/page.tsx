@@ -23,10 +23,10 @@ export default function GroceryPage() {
           <h1 className="mt-5 text-4xl font-black leading-tight md:text-6xl">احتياجات البيت،<br /><span className="text-[#28634f]">أقرب إلى يومك.</span></h1>
           <p className="mt-5 max-w-2xl text-lg leading-9 text-[#66756e]">مساحة وِصال المخصصة للمواد الغذائية ومستلزمات المنزل والاحتياجات المتكررة، ضمن واجهة واحدة تربط العملاء بالتجار وشركاء التنفيذ.</p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Link href="/#products" className="rounded-2xl bg-[#28634f] px-6 py-3 font-bold text-white shadow-sm transition hover:bg-[#1e4d3d] focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#28634f]">تصفح المنتجات المنشورة</Link>
+            <Link href="/marketplace#catalog" className="rounded-2xl bg-[#28634f] px-6 py-3 font-bold text-white shadow-sm transition hover:bg-[#1e4d3d] focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#28634f]">عرض كتالوج السوق الإلكتروني</Link>
             <Link href="/supplier?type=grocery" className="rounded-2xl border border-[#cbd8d1] bg-white px-6 py-3 font-bold transition hover:border-[#28634f] hover:bg-[#edf4f0]">انضم كتاجر</Link>
           </div>
-          <p className="mt-4 text-sm leading-7 text-[#8a6a32]">التصفح متاح للمنتجات المنشورة في السوق حاليًا؛ لم يُفعّل بعد طلب البقالة أو تأكيد الأسعار والتوصيل من هذه الصفحة.</p>
+          <p className="mt-4 text-sm leading-7 text-[#8a6a32]">ينقلك الزر إلى كتالوج السوق الإلكتروني العام؛ كتالوج بقالة مستقل وطلبات البقالة والأسعار والتوصيل لم تُفعّل بعد.</p>
         </div>
         <div className="rounded-[2rem] bg-[#e8f0e5] p-6 md:p-8">
           <div className="rounded-3xl bg-white p-7 shadow-sm">
@@ -51,9 +51,9 @@ export default function GroceryPage() {
         </div>
         <div className="grid gap-4 md:grid-cols-3">
           {[
-            ["01", "اختر احتياجاتك", "تصفح المنتجات والتصنيفات المتاحة من التجار المشاركين."],
-            ["02", "راجع تفاصيل طلبك", "تظهر الكميات والتوفر والسعر النهائي وموعد التوصيل قبل اعتماد الطلب."],
-            ["03", "تابع مع وِصال", "تكون وِصال واجهتك الموحدة لمتابعة الطلب وخدمة العملاء."],
+            ["01", "اختر احتياجاتك", "تصفح كتالوج السوق العام؛ وسيُخصص كتالوج البقالة بعد اعتماد التجار والأصناف."],
+            ["02", "راجع تفاصيل طلبك", "ستُعرض الكميات والتوفر والسعر النهائي وموعد التوصيل بعد تفعيل الطلبات."],
+            ["03", "تابع مع وِصال", "تُتاح متابعة الطلب وخدمة العملاء بعد استكمال التشغيل."],
           ].map(([number, title, description]) => (
             <article key={number} className="rounded-2xl border border-[#e7e3da] bg-white p-6">
               <span className="text-sm font-black text-[#b58b45]">{number}</span>
