@@ -6,10 +6,9 @@ import { supabase } from "../lib/supabase";
 type Category = { id: string; name: string };
 type Product = { id: string; name: string; description: string | null; price: number; stock: number | null; image_url: string | null; category_id: string | null };
 
-const categoryOrder = ["الأزياء والملابس","الإلكترونيات","الأطفال","الجمال والعناية","الرياضة","الكتب","المستلزمات المكتبية","المنزل والمطبخ"];
 const categoryRank = (name: string) => {
   const n=name.toLowerCase();
-  const terms=[["أزياء","ملابس","fashion"],["إلكتر","الكتر","elect"],["أطفال","اطفال","children"],["جمال","عناية","beauty"],["رياض","sport"],["كتب","book"],["مكتبي","مكتب","office"],["منزل","مطبخ","home"]];
+  const terms=[["إلكتر","الكتر","elect"],["أزياء","ازياء","ملابس","fashion"],["منزل","مطبخ","home"],["جمال","عناية","beauty"],["أطفال","اطفال","children"],["رياض","sport"],["كتب","book"],["مكتبي","مكتب","office"]];
   const i=terms.findIndex(group=>group.some(term=>n.includes(term)));
   return i<0?99:i;
 };
@@ -88,7 +87,7 @@ export default function HomePage() {
       <span className="step-arrow">←</span>
       <div className="how-step"><span className="step-symbol">⌕</span><div><h3>العميل يتصفح</h3><p>يتصفح العميل المنتجات المنشورة من الموردين.</p></div></div>
       <span className="step-arrow">←</span>
-      <div className="how-step"><span className="step-symbol">✓</span><div><h3>وصال ينظم العملية</h3><p>تدار الطلبات وتسعير المنتجات وفق تكاليفها وهامش وِصال المعتمد.</p></div></div>
+      <div className="how-step"><span className="step-symbol">✓</span><div><h3>وصال ينظم العملية</h3><p>تُنظَّم الخدمات وفق السياسات والإجراءات المعتمدة في وِصال.</p></div></div>
     </section>
 
     <section id="products" className="home-section products-section">
