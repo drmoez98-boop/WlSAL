@@ -6,7 +6,7 @@ import { supabase } from "../../../lib/supabase";
 
 type Entry = {
   id: string;
-  entry_type: "sale" | "wisal_fee" | "refund" | "payout" | "adjustment";
+  entry_type: "sale" | "refund" | "payout" | "adjustment";
   amount: number | string;
   currency: string;
   status: "pending" | "available" | "paid" | "reversed";
@@ -17,7 +17,6 @@ type Entry = {
 
 const labels: Record<Entry["entry_type"], string> = {
   sale: "مبيعات",
-  wisal_fee: "رسوم وِصال",
   refund: "مبالغ مستردة",
   payout: "تحويلات للتاجر",
   adjustment: "تسوية",
@@ -144,7 +143,7 @@ export default function SupplierFinancePage() {
         <section className="mt-5 rounded-2xl border border-[#e4e9e4] bg-white p-5">
           <h2 className="font-black">ملاحظات التسوية</h2>
           <ul className="mt-3 list-disc space-y-2 pr-5 text-sm leading-6 text-[#64746d]">
-            <li>تُسجل المبيعات والرسوم والمبالغ المستردة والتحويلات كبنود منفصلة.</li>
+            <li>تُسجل المبيعات والمبالغ المستردة والتحويلات والتسويات كبنود منفصلة.</li>
             <li>لا يتم اعتماد مستحق نهائي إلا بعد مطابقة الطلب والتحصيل وأي استرداد مرتبط به.</li>
             <li>طريقة التحويل ودوريتها ورسومها تُعرض بعد اعتماد اتفاق التسوية مع التاجر ومزود الدفع.</li>
           </ul>
