@@ -8,9 +8,9 @@ type Product = { id: string; name: string; description: string | null; price: nu
 
 const services = [
   { title: "المطاعم والوجبات", subtitle: "مساحة مخصصة للمطاعم", href: "/restaurants", tone: "food" },
-  { title: "السوق الإلكتروني", subtitle: "اكتشف المنتجات من موردين", href: "/marketplace", tone: "market" },
   { title: "البقالة والاحتياجات", subtitle: "احتياجات يومية بوضوح", href: "/grocery", tone: "grocery" },
   { title: "المقاهي", subtitle: "وجهة للقهوة والمشروبات", href: "/cafes", tone: "cafe" },
+  { title: "السوق الإلكتروني", subtitle: "اكتشف المنتجات من موردين", href: "/marketplace", tone: "market" },
 ];
 const categoryOrder = [
   ["ازياء", "ملابس", "fashion"],
