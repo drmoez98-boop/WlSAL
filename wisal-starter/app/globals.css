@@ -7,3 +7,55 @@
 html { direction: rtl; }
 body { margin: 0; background: #faf9f6; color: #183b36; font-family: Arial, Tahoma, sans-serif; }
 button, a { -webkit-tap-highlight-color: transparent; }
+
+
+/* Experimental vivid identity and landscape-first home layout */
+.home-hero {
+  position: relative;
+  isolation: isolate;
+}
+.home-hero > div:first-child {
+  position: relative;
+  z-index: 1;
+}
+.home-hero-panel {
+  background: linear-gradient(135deg, #ffe36e 0%, #ff9b54 48%, #ff6b6b 100%) !important;
+  box-shadow: 0 18px 45px rgba(239, 104, 73, .18);
+}
+.home-hero-panel > div {
+  border: 3px solid rgba(255,255,255,.7);
+}
+.home-hero-panel a:first-child { background: #fff0bd; }
+.home-hero-panel a:nth-child(2) { background: #c9f4ee; }
+.home-hero-panel > div > div:last-child {
+  background: linear-gradient(110deg, #6c3bd1, #283eaa) !important;
+}
+.home-service-card {
+  border: 0 !important;
+  color: #202044;
+  box-shadow: 0 10px 24px rgba(35, 42, 78, .08);
+}
+.home-service-card:nth-child(1) { background: #ff796f !important; color: #351b35; }
+.home-service-card:nth-child(2) { background: #ffd85e !important; color: #3c2a00; }
+.home-service-card:nth-child(3) { background: #66d8c6 !important; color: #073b3b; }
+.home-service-card:nth-child(4) { background: #a98af5 !important; color: #24134e; }
+.home-service-card p { color: rgba(20, 24, 48, .78) !important; }
+.home-service-card span:last-child { color: #24134e !important; }
+
+@media (orientation: landscape) and (max-width: 900px) {
+  .home-hero {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+    align-items: center;
+    gap: 1rem;
+    padding-top: 1.5rem;
+    padding-bottom: 1.5rem;
+  }
+  .home-hero h1 { font-size: clamp(2rem, 5vw, 3.2rem); }
+  .home-hero p { font-size: .9rem; line-height: 1.65; }
+  .home-hero-panel { padding: .8rem !important; }
+  .home-hero-panel > div { padding: .85rem !important; }
+  .home-hero-panel > div > div { gap: .55rem !important; margin-top: .8rem !important; }
+  .home-hero-panel a { padding: .65rem !important; }
+  .home-service-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .home-service-card { padding: .9rem !important; }
+}
