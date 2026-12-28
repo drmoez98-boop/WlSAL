@@ -6,7 +6,7 @@ import { supabase } from "../lib/supabase";
 import SupplierDashboard from "./SupplierDashboard";
 
 type BusinessType = "marketplace_supplier" | "restaurant" | "cafe" | "grocery";
-type SupplierRecord = { id: string; status: string; store_name: string; business_type: BusinessType; city?: string | null; country?: string | null }; 
+type SupplierRecord = { id: string; status: string; store_name: string; business_type: BusinessType; city?: string | null; country?: string | null; phone?: string | null; description?: string | null }; 
 const businessTypes: { value: BusinessType; label: string; icon: string; detail: string }[] = [
   { value: "marketplace_supplier", label: "مورد منتجات", icon: "🛍️", detail: "عرض منتجات متنوعة في السوق الإلكتروني" },
   { value: "restaurant", label: "مطعم ووجبات", icon: "🍽️", detail: "المطاعم والوجبات" },
@@ -69,7 +69,7 @@ export default function SupplierRegistration({ initialBusinessType = "marketplac
     if (!supabase) throw new Error("إعدادات الاتصال بقاعدة البيانات غير مكتملة.");
     const { data: existing, error: readError } = await supabase
       .from("suppliers")
-      .select("id,status,store_name,business_type,city,country")
+      .select("id,status,store_name,business_type,city,country,phone,description")
       .eq("user_id", userId)
       .maybeSingle();
     if (readError) throw readError;
