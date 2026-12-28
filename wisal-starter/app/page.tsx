@@ -83,7 +83,7 @@ export default function HomePage() {
   return <main className="wisal-page" dir="rtl">
     <header className="topbar">
       <a className="brand" href="/" aria-label="وِصال الصفحة الرئيسية"><img src="/brand/wisal-horizontal.svg" alt="وِصال WISAL" className="brand-logo" /></a>
-      <nav aria-label="التنقل الرئيسي"><a href="#services">▦　الخدمات</a><a href="#categories">◈　التصنيفات</a><a href="#how">ⓘ　كيف يعمل وِصال؟</a><a href="/supplier">♧　بوابة الموردين</a></nav>
+      <nav aria-label="التنقل الرئيسي"><a href="#services">الخدمات</a><a href="#categories">التصنيفات</a><a href="#how">كيف يعمل وِصال؟</a><a href="/about">من نحن</a><a href="/partners">الشراكات</a><a href="/contact">تواصل</a><a href="/supplier">بوابة الموردين</a></nav>
       <a className="supplier-cta" href="/supplier">انضم كمورد　♟</a>
     </header>
 
