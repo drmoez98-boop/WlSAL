@@ -19,7 +19,7 @@ const networkServices = [
   { href: "/marketplace", icon: "🛍️", title: "السوق الإلكتروني", description: "منتجات متنوعة من شبكة الموردين." },
 ];
 
-export default function VerticalLanding({ eyebrow, title, description, icon, benefits, steps, accent }: VerticalLandingProps) {
+export default function VerticalLanding({ eyebrow, title, description, icon, benefits, steps, accent, partnerType = "marketplace_supplier" }: VerticalLandingProps) {
   return (
     <main className="min-h-screen bg-[#faf9f6] text-[#20342d]" dir="rtl">
       <header className="border-b border-[#e7e3da] bg-white">
@@ -41,7 +41,7 @@ export default function VerticalLanding({ eyebrow, title, description, icon, ben
             <h1 className="mt-5 text-4xl font-black leading-tight md:text-6xl">{title}</h1>
             <p className="mt-5 max-w-2xl text-lg leading-9 text-[#66756e]">{description}</p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/supplier" className="rounded-2xl bg-[#28634f] px-6 py-3 font-bold text-white shadow-sm transition hover:bg-[#1e4d3d] focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#28634f]">انضم كشريك إلى وِصال</Link>
+              <Link href={`/supplier?type=${partnerType}`} className="rounded-2xl bg-[#28634f] px-6 py-3 font-bold text-white shadow-sm transition hover:bg-[#1e4d3d] focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#28634f]">انضم كشريك إلى وِصال</Link>
               <Link href="/marketplace" className="rounded-2xl border border-[#cbd8d1] bg-white px-6 py-3 font-bold text-[#20342d] transition hover:border-[#28634f] hover:bg-[#edf4f0] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#28634f]">تصفح السوق الإلكتروني</Link>
               <Link href="/how" className="rounded-2xl px-5 py-3 font-bold text-[#28634f] transition hover:bg-[#e7f1ed] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#28634f]">كيف تعمل شبكة وِصال؟</Link>
             </div>
