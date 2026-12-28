@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { supabase } from "../lib/supabase";
 
 type Category = { id: string; name: string };
-type Product = { id: string; storefront_name: string; storefront_description: string | null; customer_price: number; storefront_image_url: string | null; category_id: string | null };
+type Product = { id: string; name: string; description: string | null; price: number; image_url: string | null; category_id: string | null };
 
 const services = [
   { title: "المطاعم والوجبات", subtitle: "مساحة مخصصة للمطاعم", href: "/restaurants", tone: "food" },
@@ -122,7 +122,7 @@ export default function HomePage() {
       if (!supabase) { if (active) { setLoadError("المتجر غير متصل بقاعدة البيانات حاليًا."); setLoading(false); } return; }
       const [c, p] = await Promise.all([
         supabase.from("categories").select("id,name").eq("is_active", true).order("name"),
-        supabase.from("products").select("id,storefront_name,storefront_description,customer_price,storefront_image_url,category_id,created_at").eq("is_active", true).not("customer_price", "is", null).order("created_at", { ascending: false }),
+        supabase.from("wisal_storefront_products").select("id,name,description,price,image_url,category_id,created_at").order("created_at", { ascending: false }),
       ]);
       if (!active) return;
       if (c.error || p.error) setLoadError("تعذر تحميل بيانات المتجر حاليًا.");
@@ -168,7 +168,7 @@ export default function HomePage() {
 
     <section id="how" className="how-section"><div className="how-heading"><h2>كيف يعمل وِصال؟</h2><span/></div><div className="how-step"><b className="step-no">1</b><span className="step-art">🏬</span><div><h3>المورد ينضم</h3><p>يسجل المورد بياناته ويعرض منتجاته بعد اعتماد حسابه.</p></div></div><i className="step-arrow">←</i><div className="how-step"><span className="step-art">💻</span><div><h3>العميل يتصفح</h3><p>يتصفح العميل المنتجات المنشورة من الموردين.</p></div></div><i className="step-arrow">←</i><div className="how-step"><span className="step-art">🟢</span><div><h3>وِصال ينظم العملية</h3><p>تدار الطلبات وتسعير المنتجات وفق آليات وِصال المعتمدة.</p></div></div></section>
 
-    <section id="products" className="products-section"><div className="products-heading"><h2>{selectedCategory ? categories.find(c=>c.id===selectedCategory)?.name : "منتجات وِصال"}</h2><a href="/marketplace">استكشف السوق الإلكتروني ←</a></div>{selectedCategory&&<button className="clear-filter" onClick={()=>setSelectedCategory(null)}>عرض جميع المنتجات</button>}{loadError&&<p role="alert" className="state-message">{loadError}</p>}{loading?<p className="state-message">جارٍ تحميل المنتجات...</p>:visibleProducts.length===0?<p className="state-message">لا توجد منتجات منشورة حاليًا. ستظهر المنتجات هنا بعد اعتمادها ونشرها.</p>:<div className="product-grid">{visibleProducts.map(p=><article className="product-card" key={p.id}>{p.storefront_image_url?<img src={p.storefront_image_url} alt={p.storefront_name} loading="lazy"/>:<div className="product-placeholder">وِصال</div>}<div><h3>{p.storefront_name}</h3>{p.storefront_description&&<p>{p.storefront_description}</p>}<b>{Number(p.customer_price).toFixed(2)} ر.س</b></div></article>)}</div>}</section>
+    <section id="products" className="products-section"><div className="products-heading"><h2>{selectedCategory ? categories.find(c=>c.id===selectedCategory)?.name : "منتجات وِصال"}</h2><a href="/marketplace">استكشف السوق الإلكتروني ←</a></div>{selectedCategory&&<button className="clear-filter" onClick={()=>setSelectedCategory(null)}>عرض جميع المنتجات</button>}{loadError&&<p role="alert" className="state-message">{loadError}</p>}{loading?<p className="state-message">جارٍ تحميل المنتجات...</p>:visibleProducts.length===0?<p className="state-message">لا توجد منتجات منشورة حاليًا. ستظهر المنتجات هنا بعد اعتمادها ونشرها.</p>:<div className="product-grid">{visibleProducts.map(p=><article className="product-card" key={p.id}>{p.image_url?<img src={p.image_url} alt={p.name} loading="lazy"/>:<div className="product-placeholder">وِصال</div>}<div><h3>{p.name}</h3>{p.description&&<p>{p.description}</p>}<b>{Number(p.price).toFixed(2)} ر.س</b></div></article>)}</div>}</section>
 
     <footer className="site-footer"><a href="/" className="footer-brand"><img src="/brand/wisal-mark.svg" alt="" /> وِصال WISAL</a><nav><a href="/about">من نحن</a><a href="/partners">الشراكات</a><a href="/contact">تواصل معنا</a><a href="/privacy">الخصوصية</a><a href="/terms">الشروط والأحكام</a></nav><span>© {new Date().getFullYear()} وِصال — جميع الحقوق محفوظة</span></footer>
   </main>;
