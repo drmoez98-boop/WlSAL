@@ -15,14 +15,14 @@ const businessTypes: { value: BusinessType; label: string; icon: string; detail:
 ];
 const businessTypeLabel = (value: BusinessType) => businessTypes.find((item) => item.value === value)?.label ?? "مورد منتجات";
 
-export default function SupplierRegistration() {
+export default function SupplierRegistration({ initialBusinessType = "marketplace_supplier" }: { initialBusinessType?: BusinessType }) {
   const router = useRouter();
   const [mode, setMode] = useState<"signup" | "login" | "recovery">("signup");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [storeName, setStoreName] = useState("");
-  const [businessType, setBusinessType] = useState<BusinessType>("marketplace_supplier");
+  const [businessType, setBusinessType] = useState<BusinessType>(initialBusinessType);
   const [city, setCity] = useState("");
   const [country, setCountry] = useState("السعودية");
   const [phone, setPhone] = useState("");
