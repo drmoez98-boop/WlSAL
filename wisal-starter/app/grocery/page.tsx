@@ -24,7 +24,7 @@ export default function GroceryPage() {
           <p className="mt-5 max-w-2xl text-lg leading-9 text-[#66756e]">مساحة وِصال المخصصة للمواد الغذائية ومستلزمات المنزل والاحتياجات المتكررة، ضمن واجهة واحدة تربط العملاء بالتجار وشركاء التنفيذ.</p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link href="/#products" className="rounded-2xl bg-[#28634f] px-6 py-3 font-bold text-white shadow-sm transition hover:bg-[#1e4d3d] focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#28634f]">تصفح المنتجات المنشورة</Link>
-            <Link href="/supplier" className="rounded-2xl border border-[#cbd8d1] bg-white px-6 py-3 font-bold transition hover:border-[#28634f] hover:bg-[#edf4f0]">انضم كتاجر</Link>
+            <Link href="/supplier?type=grocery" className="rounded-2xl border border-[#cbd8d1] bg-white px-6 py-3 font-bold transition hover:border-[#28634f] hover:bg-[#edf4f0]">انضم كتاجر</Link>
           </div>
           <p className="mt-4 text-sm leading-7 text-[#8a6a32]">التصفح متاح للمنتجات المنشورة في السوق حاليًا؛ لم يُفعّل بعد طلب البقالة أو تأكيد الأسعار والتوصيل من هذه الصفحة.</p>
         </div>
