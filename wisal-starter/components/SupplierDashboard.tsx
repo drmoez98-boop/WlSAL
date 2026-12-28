@@ -173,29 +173,37 @@ export default function SupplierDashboard({
       )}
 
       <div className="mt-6">
-        {supplier.business_type !== "marketplace_supplier" && <div className="mb-4 rounded-2xl border border-[#eadfc8] bg-[#fbf7ed] p-4"><h4 className="font-black text-[#765d2e]">مساحة إدارة النشاط قيد التجهيز</h4><p className="mt-2 text-sm leading-7 text-[#806f4e]">تم تسجيل نشاطك كشريك في شبكة وِصال. ستُتاح إدارة القوائم أو الأصناف والطلبات من مساحة مستقلة بعد استكمال أدوات تشغيل هذا النشاط. لا تستخدم نموذج منتجات السوق الإلكتروني لقوائم المطاعم أو المقاهي أو البقالة.</p></div>}
-        {supplier.business_type === "marketplace_supplier" && <div className="flex items-center justify-between gap-3">
-          <h4 className="text-lg font-black">منتجات متجري</h4>
-          <span className="rounded-full bg-[#edf4f0] px-3 py-1 text-sm font-bold">{products.length} منتج</span>
-        </div>
-        {supplier.business_type === "marketplace_supplier" && (loading ? <p className="py-6 text-sm text-[#71817a]">جارٍ تحميل المنتجات...</p> : products.length === 0 ? <p className="mt-3 rounded-xl bg-[#f7f8f5] p-4 text-sm text-[#71817a]">لا توجد منتجات مسجلة في متجرك حتى الآن.</p> : (
-          <div className="mt-3 grid gap-3 md:grid-cols-2">
-            {products.map((product) => (
-              <article key={product.id} className="flex gap-3 rounded-xl border border-[#e6e9e4] p-3">
-                <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#f1f3ef] text-2xl">
-                  {product.image_url ? <img src={product.image_url} alt="" className="h-full w-full object-cover" /> : "📦"}
-                </div>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate font-bold">{product.name}</p>
-                  <p className="mt-1 text-sm text-[#68766f]">{Number(product.price).toFixed(2)} · المخزون: {product.stock ?? 0}</p>
-                  <span className={product.is_active ? "mt-2 inline-block rounded-full bg-[#e4f3e9] px-2 py-1 text-xs font-bold text-[#28745d]" : "mt-2 inline-block rounded-full bg-[#fff3d9] px-2 py-1 text-xs font-bold text-[#8a641c]"}>
-                    {product.is_active ? "منشور" : "مسودة"}
-                  </span>
-                </div>
-              </article>
-            ))}
+        {supplier.business_type !== "marketplace_supplier" ? (
+          <div className="rounded-2xl border border-[#eadfc8] bg-[#fbf7ed] p-4">
+            <h4 className="font-black text-[#765d2e]">مساحة إدارة النشاط قيد التجهيز</h4>
+            <p className="mt-2 text-sm leading-7 text-[#806f4e]">تم تسجيل نشاطك كشريك في شبكة وِصال. ستُتاح إدارة القوائم أو الأصناف والطلبات من مساحة مستقلة بعد استكمال أدوات تشغيل هذا النشاط. لا تستخدم نموذج منتجات السوق الإلكتروني لقوائم المطاعم أو المقاهي أو البقالة.</p>
           </div>
-        )})}
+        ) : (
+          <>
+            <div className="flex items-center justify-between gap-3">
+              <h4 className="text-lg font-black">منتجات متجري</h4>
+              <span className="rounded-full bg-[#edf4f0] px-3 py-1 text-sm font-bold">{products.length} منتج</span>
+            </div>
+            {loading ? <p className="py-6 text-sm text-[#71817a]">جارٍ تحميل المنتجات...</p> : products.length === 0 ? <p className="mt-3 rounded-xl bg-[#f7f8f5] p-4 text-sm text-[#71817a]">لا توجد منتجات مسجلة في متجرك حتى الآن.</p> : (
+              <div className="mt-3 grid gap-3 md:grid-cols-2">
+                {products.map((product) => (
+                  <article key={product.id} className="flex gap-3 rounded-xl border border-[#e6e9e4] p-3">
+                    <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#f1f3ef] text-2xl">
+                      {product.image_url ? <img src={product.image_url} alt="" className="h-full w-full object-cover" /> : "📦"}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate font-bold">{product.name}</p>
+                      <p className="mt-1 text-sm text-[#68766f]">{Number(product.price).toFixed(2)} · المخزون: {product.stock ?? 0}</p>
+                      <span className={product.is_active ? "mt-2 inline-block rounded-full bg-[#e4f3e9] px-2 py-1 text-xs font-bold text-[#28745d]" : "mt-2 inline-block rounded-full bg-[#fff3d9] px-2 py-1 text-xs font-bold text-[#8a641c]"}>
+                        {product.is_active ? "منشور" : "مسودة"}
+                      </span>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
+          </>
+        )}
       </div>
       {message && <p role="status" className="mt-4 rounded-xl bg-[#edf4f0] p-3 text-sm leading-6">{message}</p>}
     </section>
