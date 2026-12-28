@@ -8,9 +8,9 @@ type Product = { id: string; storefront_name: string; storefront_description: st
 
 const services = [
   { title: "المطاعم والوجبات", subtitle: "مساحة مخصصة للمطاعم", href: "/restaurants", tone: "food", art: "🍽️" },
-  { title: "البقالة والاحتياجات", subtitle: "احتياجات يومية بوضوح", href: "/grocery", tone: "grocery", art: "🧺" },
-  { title: "المقاهي", subtitle: "وجهة للقهوة والمشروبات", href: "/cafes", tone: "cafe", art: "☕" },
   { title: "السوق الإلكتروني", subtitle: "اكتشف المنتجات من موردين", href: "/marketplace", tone: "market", art: "🛍️" },
+  { title: "البقالة والاحتياجات اليومية", subtitle: "احتياجات يومية بوضوح", href: "/grocery", tone: "grocery", art: "🧺" },
+  { title: "المقاهي", subtitle: "وجهة للقهوة والمشروبات", href: "/cafes", tone: "cafe", art: "☕" },
 ];
 const categoryVisuals = ["👕", "📱", "🧸", "💄", "⚽", "📚", "📒", "🏠"];
 
@@ -56,7 +56,7 @@ export default function HomePage() {
 
   return <main className="wisal-page" dir="rtl">
     <header className="topbar">
-      <a className="brand" href="/" aria-label="وِصال الصفحة الرئيسية"><span className="brand-name">وِصال<small>WISAL</small></span><span className="brand-bag">🛍️</span></a>
+      <a className="brand" href="/" aria-label="وِصال الصفحة الرئيسية"><img src="/brand/wisal-horizontal.svg" alt="وِصال WISAL" className="brand-logo" /></a>
       <nav aria-label="التنقل الرئيسي"><a href="#services">▦　الخدمات</a><a href="#categories">◈　التصنيفات</a><a href="#how">ⓘ　كيف يعمل وِصال؟</a><a href="/supplier">♧　بوابة الموردين</a></nav>
       <a className="supplier-cta" href="/supplier">انضم كمورد　♟</a>
     </header>
@@ -81,6 +81,6 @@ export default function HomePage() {
 
     <section id="products" className="products-section"><div className="products-heading"><h2>{selectedCategory ? categories.find(c=>c.id===selectedCategory)?.name : "منتجات وِصال"}</h2><a href="/marketplace">استكشف السوق الإلكتروني ←</a></div>{selectedCategory&&<button className="clear-filter" onClick={()=>setSelectedCategory(null)}>عرض جميع المنتجات</button>}{loadError&&<p role="alert" className="state-message">{loadError}</p>}{loading?<p className="state-message">جارٍ تحميل المنتجات...</p>:visibleProducts.length===0?<p className="state-message">لا توجد منتجات منشورة حاليًا. ستظهر المنتجات هنا بعد اعتمادها ونشرها.</p>:<div className="product-grid">{visibleProducts.map(p=><article className="product-card" key={p.id}>{p.storefront_image_url?<img src={p.storefront_image_url} alt={p.storefront_name} loading="lazy"/>:<div className="product-placeholder">وِصال</div>}<div><h3>{p.storefront_name}</h3>{p.storefront_description&&<p>{p.storefront_description}</p>}<b>{Number(p.customer_price).toFixed(2)} ر.س</b></div></article>)}</div>}</section>
 
-    <footer className="site-footer"><a href="/" className="footer-brand">وِصال WISAL</a><nav><a href="/about">من نحن</a><a href="/partners">الشراكات</a><a href="/contact">تواصل معنا</a><a href="/privacy">الخصوصية</a><a href="/terms">الشروط والأحكام</a></nav><span>© {new Date().getFullYear()} وِصال — جميع الحقوق محفوظة</span></footer>
+    <footer className="site-footer"><a href="/" className="footer-brand"><img src="/brand/wisal-mark.svg" alt="" /> وِصال WISAL</a><nav><a href="/about">من نحن</a><a href="/partners">الشراكات</a><a href="/contact">تواصل معنا</a><a href="/privacy">الخصوصية</a><a href="/terms">الشروط والأحكام</a></nav><span>© {new Date().getFullYear()} وِصال — جميع الحقوق محفوظة</span></footer>
   </main>;
 }
