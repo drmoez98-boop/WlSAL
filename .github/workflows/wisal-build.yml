@@ -29,6 +29,10 @@ jobs:
     steps:
       - name: Check out the exact commit under test
         uses: actions/checkout@v4
+        with:
+          # GitHub's synthetic PR merge ref can be unavailable in this repository integration.
+          # Test the exact PR head commit instead; push runs use github.sha.
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
