@@ -32,7 +32,7 @@ jobs:
         with:
           # GitHub's synthetic PR merge ref can be unavailable in this repository integration.
           # Test the exact PR head commit instead; push runs use github.sha.
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
