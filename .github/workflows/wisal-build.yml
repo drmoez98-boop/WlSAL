@@ -51,5 +51,8 @@ jobs:
       - name: Install dependencies
         run: cd "$WISAL_ROOT" && npm install --no-audit --no-fund
 
+      - name: Run automated regression tests
+        run: cd "$WISAL_ROOT" && npm test
+
       - name: Build Next.js application
         run: cd "$WISAL_ROOT" && npm run build
