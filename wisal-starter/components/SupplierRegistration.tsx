@@ -6,7 +6,7 @@ import { supabase } from "../lib/supabase";
 import SupplierDashboard from "./SupplierDashboard";
 
 type BusinessType = "marketplace_supplier" | "restaurant" | "cafe" | "grocery";
-type SupplierRecord = { id: string; status: string; store_name: string; business_type: BusinessType }; 
+type SupplierRecord = { id: string; status: string; store_name: string; business_type: BusinessType; city?: string | null; country?: string | null }; 
 const businessTypes: { value: BusinessType; label: string; icon: string; detail: string }[] = [
   { value: "marketplace_supplier", label: "مورد منتجات", icon: "🛍️", detail: "عرض منتجات متنوعة في السوق الإلكتروني" },
   { value: "restaurant", label: "مطعم ووجبات", icon: "🍽️", detail: "المطاعم والوجبات" },
@@ -69,7 +69,7 @@ export default function SupplierRegistration() {
     if (!supabase) throw new Error("إعدادات الاتصال بقاعدة البيانات غير مكتملة.");
     const { data: existing, error: readError } = await supabase
       .from("suppliers")
-      .select("id,status,store_name")
+      .select("id,status,store_name,business_type,city,country")
       .eq("user_id", userId)
       .maybeSingle();
     if (readError) throw readError;
@@ -89,7 +89,7 @@ export default function SupplierRegistration() {
         city: city.trim() || null,
         country: country.trim() || null,
       })
-      .select("id,status,store_name")
+      .select("id,status,store_name,business_type,city,country")
       .single();
     if (insertError) throw insertError;
     return created as SupplierRecord;
@@ -124,7 +124,7 @@ export default function SupplierRegistration() {
         const { data, error } = await supabase.auth.signUp({ email: email.trim(), password, options: { emailRedirectTo: `${window.location.origin}/auth/callback?next=/supplier`, data: { role: "supplier" } } });
         if (error) throw error;
         if (!data.session || !data.user) {
-          setMessage("تم إنشاء طلب الحساب. افتح بريدك الإلكتروني وأكّد عنوانك، ثم ارجع إلى هنا واختر «لدي حساب» لتسجيل الدخول وإكمال طلب المورد.");
+          setMessage("تم إنشاء حساب الشراكة. افتح بريدك الإلكتروني وأكّد عنوانك، ثم ارجع إلى هنا واختر «لدي حساب» لإكمال طلبك.");
           return;
         }
         const supplierRecord = await loadOrCreateSupplier(data.user.id);
@@ -188,7 +188,7 @@ export default function SupplierRegistration() {
           <textarea id="supplier-description" rows={3} value={description} onChange={(e) => setDescription(e.target.value)} className="mb-3 w-full rounded-xl border border-[#dce4de] px-3 py-3 outline-none focus:border-[#28745d]" placeholder="ما المنتجات أو الخدمات التي يقدمها متجرك؟" />
         </>}
         </>}
-        <button disabled={busy} type="submit" className="w-full rounded-xl bg-[#28745d] px-5 py-3 font-bold text-white disabled:opacity-60">{busy ? "جارٍ المعالجة..." : mode === "signup" ? "إنشاء حساب وإرسال الطلب" : mode === "recovery" ? "حفظ كلمة المرور الجديدة" : "تسجيل الدخول"}</button>
+        <button disabled={busy} type="submit" className="w-full rounded-xl bg-[#28745d] px-5 py-3 font-bold text-white disabled:opacity-60">{busy ? "جارٍ المعالجة..." : mode === "signup" ? "إنشاء حساب الشراكة وإرسال الطلب" : mode === "recovery" ? "حفظ كلمة المرور الجديدة" : "تسجيل الدخول"}</button>
         {mode === "login" && <button type="button" disabled={busy} onClick={async () => {
           setMessage("");
           if (!email.trim()) {
