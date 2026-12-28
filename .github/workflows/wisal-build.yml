@@ -8,7 +8,7 @@ on:
   push:
     branches:
       - main
-      - feature/wisal-reference-homepage
+      - feature/wisal-reference-homepage-final
     paths:
       - "wisal-starter/**"
       - ".github/workflows/wisal-build.yml"
@@ -23,17 +23,19 @@ jobs:
       NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
       NEXT_PUBLIC_SUPABASE_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJub3QiLCJyZWYiOiJub3QiLCJyb2xlIjoiYW5vbiIsImlhdCI6MTYwMDAwMDAwMCwiZXhwIjoyMDAwMDAwMDAwfQ.signature
     steps:
+      - name: Download pull request source archive
+        run: |
+          BRANCH="${GITHUB_HEAD_REF:-${GITHUB_REF_NAME}}"
+          curl -fsSL "https://codeload.github.com/drmoez98-boop/WlSAL/zip/refs/heads/${BRANCH}" -o source.zip
+          unzip -q source.zip -d source
+          ROOT="$(find source -mindepth 1 -maxdepth 1 -type d -print -quit)"
+          test -n "$ROOT"
+          test -f "$ROOT/wisal-starter/package.json"
+          echo "WISAL_ROOT=$ROOT/wisal-starter" >> "$GITHUB_ENV"
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 24
-      - name: Download source archive
-        run: |
-          curl -fsSL -H "Accept: application/vnd.github+json" "https://api.github.com/repos/drmoez98-boop/WlSAL/zipball/feature/wisal-reference-homepage" -o source.zip
-          unzip -q source.zip -d source
-          ROOT="$(find source -mindepth 1 -maxdepth 1 -type d -print -quit)"
-          test -n "$ROOT"
-          echo "WISAL_ROOT=$ROOT/wisal-starter" >> "$GITHUB_ENV"
       - name: Install dependencies
         run: cd "$WISAL_ROOT" && npm install --no-audit --no-fund
       - name: Build Next.js application
