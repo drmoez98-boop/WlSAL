@@ -39,7 +39,7 @@ type Product = {
 
 export default function AdminDashboard() {
   const router = useRouter();
-  const [email, setEmail] = useState("wisalmarketplace@gmail.com");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [recoveryMode, setRecoveryMode] = useState(false);
@@ -264,7 +264,7 @@ export default function AdminDashboard() {
           <a href="/" className="text-sm font-bold text-[#28745d]">← العودة إلى وِصال</a>
           <p className="mt-6 text-sm font-bold text-[#28745d]">WISAL ADMIN</p>
           <h1 className="mt-2 text-2xl font-black">دخول إدارة وِصال</h1>
-          <p className="mt-2 text-sm leading-7 text-[#71817a]">هذه الصفحة مخصصة لحساب المدير المعتمد فقط.</p>
+          <p className="mt-2 text-sm leading-7 text-[#71817a]">هذه الصفحة مخصصة لحساب المدير المعتمد فقط. يجب أن يكون دور الحساب admin في قاعدة البيانات؛ إنشاء حساب مورد أو امتلاك البريد وحده لا يمنح صلاحية الإدارة.</p>
           <form onSubmit={recoveryMode ? handleRecovery : handleLogin} className="mt-6 space-y-3">
             <label className="block text-sm font-bold">البريد الإلكتروني
               <input type="email" required value={email} onChange={(event) => setEmail(event.target.value)} disabled={recoveryMode} className="mt-1 w-full rounded-xl border border-[#dce4de] px-3 py-3 font-normal disabled:bg-[#f5f4ef]" />
