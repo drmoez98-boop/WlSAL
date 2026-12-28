@@ -87,3 +87,87 @@ a{color:inherit;text-decoration:none}
 @media(orientation:landscape) and (max-height:500px){
  .reference-hero{height:230px}.wisal-header{height:54px}.service-card{height:115px}.category-tile{height:68px}.how-strip{min-height:100px}.how-step{min-height:70px}
 }
+
+/* Mobile-first horizontal WISAL canvas: swipe between full-screen destinations. */
+@media (max-width:760px) {
+  body { overflow:hidden; }
+  .wisal-home.wisal-horizontal-shell {
+    display:flex;
+    flex-direction:row;
+    direction:rtl;
+    align-items:stretch;
+    width:100vw;
+    height:100vh;
+    height:100dvh;
+    overflow-x:auto;
+    overflow-y:hidden;
+    overscroll-behavior-x:contain;
+    scroll-snap-type:x mandatory;
+    scroll-behavior:smooth;
+    scrollbar-width:thin;
+    scrollbar-color:#a88a9e #f4edf5;
+  }
+  .wisal-horizontal-shell > .wisal-intro-panel,
+  .wisal-horizontal-shell > .development-notice,
+  .wisal-horizontal-shell > section,
+  .wisal-horizontal-shell > footer {
+    flex:0 0 100vw;
+    width:100vw;
+    min-width:100vw;
+    height:100%;
+    min-height:0;
+    overflow-x:hidden;
+    overflow-y:auto;
+    overscroll-behavior-y:contain;
+    scroll-snap-align:start;
+    scroll-snap-stop:always;
+  }
+  .wisal-intro-panel { display:flex; flex-direction:column; background:#fff; }
+  .wisal-intro-panel .reference-hero { flex:1 0 auto; min-height:0; height:auto; }
+  .wisal-horizontal-shell > .development-notice {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    margin:0;
+    border-radius:0;
+    padding:20px;
+    font-size:clamp(17px,4vw,24px);
+    line-height:1.9;
+  }
+  .wisal-horizontal-shell > section { padding:clamp(16px,4vw,28px) !important; }
+  .services-section { display:flex; align-items:center; }
+  .services-section .service-grid {
+    width:100%;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:12px;
+    overflow:visible;
+  }
+  .services-section .service-card { height:clamp(145px,36vw,205px); }
+  .categories-section { display:flex; flex-direction:column; justify-content:center; }
+  .categories-section .category-grid {
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    overflow:visible;
+    gap:8px;
+  }
+  .categories-section .category-tile { min-width:0; height:clamp(78px,20vw,108px); }
+  .categories-section .category-tile span { white-space:normal; text-align:center; }
+  .how-strip {
+    display:flex;
+    flex-direction:column;
+    align-items:stretch;
+    justify-content:center;
+    border-radius:0;
+    margin:0;
+    padding:24px;
+    gap:12px;
+  }
+  .how-strip > h2 { white-space:normal; text-align:center; }
+  .how-step { min-height:88px; flex:none; }
+  .step-arrow { display:none; }
+  .products-section { overflow-y:auto; }
+  .wisal-horizontal-shell > footer { align-content:center; }
+}
+@media (min-width:761px) {
+  .wisal-home.wisal-horizontal-shell { display:block; height:auto; overflow:visible; }
+  .wisal-intro-panel { display:block; }
+}
