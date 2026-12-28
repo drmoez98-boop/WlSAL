@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
 import { createSupabaseServerClient } from "../../../lib/supabase/server";
+import { getAuthCallbackPath } from "../../../lib/auth-callback.mjs";
 
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get("code");
-  const requestedNext = searchParams.get("next");
-  const next = requestedNext === "/admin" ? "/admin" : "/supplier";
+  const next = getAuthCallbackPath(searchParams.get("next"));
 
   if (code) {
     const supabase = await createSupabaseServerClient();
