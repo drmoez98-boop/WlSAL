@@ -3,7 +3,12 @@
 import Link from "next/link";
 import SupplierRegistration from "../../components/SupplierRegistration";
 
-export default function SupplierPage() {
+export default function SupplierPage({ searchParams }: { searchParams?: { type?: string | string[] } }) {
+  const requestedType = typeof searchParams?.type === "string" ? searchParams.type : "";
+  const supportedTypes = ["marketplace_supplier", "restaurant", "cafe", "grocery"] as const;
+  const initialBusinessType = supportedTypes.includes(requestedType as (typeof supportedTypes)[number])
+    ? requestedType as (typeof supportedTypes)[number]
+    : "marketplace_supplier";
   return (
     <main dir="rtl" className="min-h-screen bg-[#f5f7f4] text-[#183b36]">
       <header className="border-b border-[#e7e3da] bg-white">
@@ -17,7 +22,7 @@ export default function SupplierPage() {
           <p className="text-sm font-bold text-[#c8d9d2]">بوابة شركاء وِصال</p>
           <h1 className="mt-2 text-3xl font-black md:text-4xl">انضم إلى شبكة شركاء وِصال</h1>
           <p className="mt-3 max-w-2xl text-sm leading-7 text-[#d1dfd9]">اختر نوع نشاطك وقدّم بيانات الشراكة لمراجعتها من فريق وِصال.</p>
-          <SupplierRegistration />
+          <SupplierRegistration initialBusinessType={initialBusinessType} />
         </div>
       </section>
       <footer className="border-t border-[#e7e3da] bg-white">
