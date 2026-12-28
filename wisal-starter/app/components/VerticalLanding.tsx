@@ -68,7 +68,7 @@ export default function VerticalLanding({ eyebrow, title, description, icon, ben
           <h2 className="mt-1 text-2xl font-black">دور هذه الخدمة في الشبكة</h2>
         </div>
         <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3 md:grid md:grid-cols-3 md:overflow-visible">
-          {benefits.map((item, index) => <article key={item} className="min-w-[ min(82vw,280px)] snap-start rounded-2xl border border-[#e7e3da] bg-white p-5 md:min-w-0"><span className="text-sm font-black text-[#b58b45]">0{index + 1}</span><p className="mt-3 font-bold leading-7">{item}</p></article>)}
+          {benefits.map((item, index) => <article key={item} className="min-w-[min(82vw,280px)] snap-start rounded-2xl border border-[#e7e3da] bg-white p-5 md:min-w-0"><span className="text-sm font-black text-[#b58b45]">0{index + 1}</span><p className="mt-3 font-bold leading-7">{item}</p></article>)}
         </div>
       </section>
 
