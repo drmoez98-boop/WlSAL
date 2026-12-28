@@ -7,11 +7,11 @@ import { supabase } from "../../lib/supabase";
 type Category = { id: string; name: string };
 type Product = {
   id: string;
-  storefront_name: string;
-  storefront_description: string | null;
-  customer_price: number;
+  name: string;
+  description: string | null;
+  price: number;
   stock: number | null;
-  storefront_image_url: string | null;
+  image_url: string | null;
   category_id: string | null;
 };
 
@@ -33,12 +33,7 @@ export default function MarketplacePage() {
       }
       const [categoryResult, productResult] = await Promise.all([
         supabase.from("categories").select("id,name").eq("is_active", true).order("name"),
-        supabase
-          .from("products")
-          .select("id,storefront_name,storefront_description,customer_price,stock,storefront_image_url,category_id,is_active,created_at")
-          .eq("is_active", true)
-          .not("customer_price", "is", null)
-          .order("created_at", { ascending: false }),
+        supabase.from("wisal_storefront_products").select("id,name,description,price,stock,image_url,category_id,created_at").order("created_at", { ascending: false }),
       ]);
       if (!active) return;
       if (categoryResult.error || productResult.error) {
@@ -57,7 +52,7 @@ export default function MarketplacePage() {
     const term = search.trim().toLocaleLowerCase();
     return products.filter((product) => {
       const matchesCategory = categoryId === "all" || product.category_id === categoryId;
-      const matchesSearch = !term || [product.storefront_name, product.storefront_description ?? ""]
+      const matchesSearch = !term || [product.name, product.description ?? ""]
         .join(" ").toLocaleLowerCase().includes(term);
       return matchesCategory && matchesSearch;
     });
@@ -129,13 +124,13 @@ export default function MarketplacePage() {
             {visibleProducts.map((product) => (
               <article key={product.id} className="overflow-hidden rounded-2xl border border-[#e7e3da] bg-white">
                 <div className="flex h-52 items-center justify-center bg-[#f1f3ee]">
-                  {product.storefront_image_url ? <img src={product.storefront_image_url} alt={product.storefront_name} className="h-full w-full object-cover" /> : <span className="text-5xl">📦</span>}
+                  {product.image_url ? <img src={product.image_url} alt={product.name} className="h-full w-full object-cover" /> : <span className="text-5xl">📦</span>}
                 </div>
                 <div className="p-5">
-                  <h3 className="font-black">{product.storefront_name}</h3>
-                  {product.storefront_description && <p className="mt-2 line-clamp-2 text-sm leading-6 text-[#71817a]">{product.storefront_description}</p>}
+                  <h3 className="font-black">{product.name}</h3>
+                  {product.description && <p className="mt-2 line-clamp-2 text-sm leading-6 text-[#71817a]">{product.description}</p>}
                   <div className="mt-4 flex items-center justify-between gap-3">
-                    <span className="text-lg font-black text-[#28634f]">{Number(product.customer_price).toLocaleString("ar-SA")} ر.س</span>
+                    <span className="text-lg font-black text-[#28634f]">{Number(product.price).toLocaleString("ar-SA")} ر.س</span>
                     <span className="rounded-full bg-[#f5f1e8] px-3 py-1 text-xs font-bold text-[#8a6a32]">للعرض حاليًا</span>
                   </div>
                 </div>
