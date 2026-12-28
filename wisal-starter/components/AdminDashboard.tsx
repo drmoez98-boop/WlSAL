@@ -9,6 +9,9 @@ type Supplier = {
   id: string;
   user_id: string;
   store_name: string;
+  business_type: "marketplace_supplier" | "restaurant" | "cafe" | "grocery";
+  city: string | null;
+  country: string | null;
   phone: string | null;
   description: string | null;
   status: "pending" | "approved" | "rejected";
@@ -42,6 +45,7 @@ export default function AdminDashboard() {
   const [recoveryMode, setRecoveryMode] = useState(false);
   const [admin, setAdmin] = useState(false);
   const [suppliers, setSuppliers] = useState<Supplier[]>([]);
+  const [partnerTypeFilter, setPartnerTypeFilter] = useState("all");
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(false);
   const [busyId, setBusyId] = useState("");
@@ -51,7 +55,7 @@ export default function AdminDashboard() {
     if (!supabase) return;
     setLoading(true);
     const [supplierResult, productResult] = await Promise.all([
-      supabase.from("suppliers").select("id,user_id,store_name,phone,description,status,created_at").order("created_at", { ascending: false }),
+      supabase.from("suppliers").select("id,user_id,store_name,business_type,city,country,phone,description,status,created_at").order("created_at", { ascending: false }),
       supabase.rpc("wisal_admin_list_products"),
     ]);
     if (supplierResult.error || productResult.error) {
@@ -285,6 +289,8 @@ export default function AdminDashboard() {
   }
 
   const pendingCount = suppliers.filter((item) => item.status === "pending").length;
+  const visibleSuppliers = partnerTypeFilter === "all" ? suppliers : suppliers.filter((item) => item.business_type === partnerTypeFilter);
+  const partnerTypeName = (type: Supplier["business_type"]) => ({ marketplace_supplier: "مورد منتجات", restaurant: "مطعم ووجبات", cafe: "مقهى", grocery: "بقالة واحتياجات" })[type] ?? "مورد منتجات";
   const activeCount = products.filter((item) => item.is_active).length;
 
   return (
@@ -302,10 +308,10 @@ export default function AdminDashboard() {
         </section>
 
         <section className="mt-6 rounded-2xl bg-white p-5 shadow-sm">
-          <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-xl font-black">طلبات الموردين</h2><p className="mt-1 text-sm text-[#71817a]">اعتماد المتاجر أو رفض الطلبات.</p></div><button onClick={() => void loadData()} className="rounded-xl border border-[#dce4de] px-4 py-2 text-sm font-bold">تحديث البيانات</button></div>
-          {loading ? <p className="py-6 text-sm text-[#71817a]">جارٍ تحميل البيانات...</p> : suppliers.length === 0 ? <p className="mt-4 rounded-xl bg-[#f7f8f5] p-4 text-sm text-[#71817a]">لا توجد طلبات موردين.</p> : <div className="mt-4 space-y-3">
-            {suppliers.map((supplier) => <article key={supplier.id} className="rounded-xl border border-[#e6e9e4] p-4">
-              <div className="flex flex-wrap items-start justify-between gap-3"><div><h3 className="font-black">{supplier.store_name}</h3><p className="mt-1 text-sm text-[#71817a]">{supplier.phone || "لا يوجد هاتف"}</p>{supplier.description && <p className="mt-2 text-sm leading-6 text-[#71817a]">{supplier.description}</p>}</div><span className="rounded-full bg-[#f5f1e8] px-3 py-1 text-xs font-bold">{supplier.status === "approved" ? "معتمد" : supplier.status === "rejected" ? "مرفوض" : "قيد المراجعة"}</span></div>
+          <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-xl font-black">طلبات الشركاء</h2><p className="mt-1 text-sm text-[#71817a]">مراجعة واعتماد المطاعم والمقاهي والبقالات وموردي المنتجات.</p></div><div className="flex flex-wrap gap-2"><select aria-label="تصفية حسب نوع النشاط" value={partnerTypeFilter} onChange={(e) => setPartnerTypeFilter(e.target.value)} className="rounded-xl border border-[#dce4de] bg-white px-3 py-2 text-sm"><option value="all">كل الأنشطة</option><option value="restaurant">المطاعم والوجبات</option><option value="cafe">المقاهي</option><option value="grocery">البقالة</option><option value="marketplace_supplier">موردو المنتجات</option></select><button onClick={() => void loadData()} className="rounded-xl border border-[#dce4de] px-4 py-2 text-sm font-bold">تحديث البيانات</button></div></div>
+          {loading ? <p className="py-6 text-sm text-[#71817a]">جارٍ تحميل البيانات...</p> : visibleSuppliers.length === 0 ? <p className="mt-4 rounded-xl bg-[#f7f8f5] p-4 text-sm text-[#71817a]">لا توجد طلبات ضمن هذا النشاط.</p> : <div className="mt-4 space-y-3">
+            {visibleSuppliers.map((supplier) => <article key={supplier.id} className="rounded-xl border border-[#e6e9e4] p-4">
+              <div className="flex flex-wrap items-start justify-between gap-3"><div><h3 className="font-black">{supplier.store_name}</h3><span className="mt-2 inline-flex rounded-full bg-[#edf4f0] px-3 py-1 text-xs font-bold text-[#28634f]">{partnerTypeName(supplier.business_type)}</span><p className="mt-1 text-sm text-[#71817a]">{[supplier.city, supplier.country].filter(Boolean).join("، ") || "لم تُحدد المدينة والدولة"} · {supplier.phone || "لا يوجد هاتف"}</p>{supplier.description && <p className="mt-2 text-sm leading-6 text-[#71817a]">{supplier.description}</p>}</div><span className="rounded-full bg-[#f5f1e8] px-3 py-1 text-xs font-bold">{supplier.status === "approved" ? "معتمد" : supplier.status === "rejected" ? "مرفوض" : "قيد المراجعة"}</span></div>
               <div className="mt-3 flex flex-wrap gap-2">
                 {supplier.status !== "approved" && <button disabled={busyId === supplier.id} onClick={() => void changeSupplierStatus(supplier.id, "approved")} className="rounded-lg bg-[#28745d] px-3 py-2 text-sm font-bold text-white">اعتماد المورد</button>}
                 {supplier.status !== "rejected" && <button disabled={busyId === supplier.id} onClick={() => void changeSupplierStatus(supplier.id, "rejected")} className="rounded-lg border border-[#e8c9c5] px-3 py-2 text-sm font-bold text-[#a33d36]">رفض الطلب</button>}
