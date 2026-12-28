@@ -10,6 +10,7 @@ type VerticalLandingProps = {
   benefits: string[];
   steps: string[];
   accent: string;
+  partnerType?: "marketplace_supplier" | "restaurant" | "cafe" | "grocery";
 };
 
 const networkServices = [
