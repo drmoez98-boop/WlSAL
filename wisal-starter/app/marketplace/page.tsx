@@ -79,7 +79,7 @@ export default function MarketplacePage() {
           <p className="mt-5 max-w-2xl text-lg leading-8 text-[#66756e]">تصفح منتجات متنوعة ضمن واجهة وِصال الموحدة. يتعامل العميل مع وِصال، بينما تتم إدارة التوريد من خلال شبكة الموردين.</p>
           <div className="mt-7 flex flex-wrap gap-3">
             <a href="#catalog" className="rounded-xl bg-[#28634f] px-6 py-3 font-bold text-white">تصفح الكتالوج</a>
-            <Link href="/supplier" className="rounded-xl border border-[#cbd8d1] bg-white px-6 py-3 font-bold">انضم كمورد</Link>
+            <Link href="/supplier?type=marketplace_supplier" className="rounded-xl border border-[#cbd8d1] bg-white px-6 py-3 font-bold">انضم كمورد</Link>
           </div>
           <p className="mt-4 text-sm text-[#8a6a32]">الكتالوج للعرض حاليًا؛ الشراء والدفع وتأكيد التوفر غير مفعّلة بعد.</p>
         </div>
