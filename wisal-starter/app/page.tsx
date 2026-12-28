@@ -9,20 +9,20 @@ type Product = { id: string; name: string; description: string | null; price: nu
 const services = [
   { title: "المطاعم والوجبات", subtitle: "مساحة مخصصة للمطاعم", href: "/restaurants", tone: "food" },
   { title: "السوق الإلكتروني", subtitle: "اكتشف المنتجات من موردين", href: "/marketplace", tone: "market" },
-  { title: "البقالة والاحتياجات اليومية", subtitle: "احتياجات يومية بوضوح", href: "/grocery", tone: "grocery" },
+  { title: "البقالة والاحتياجات", subtitle: "احتياجات يومية بوضوح", href: "/grocery", tone: "grocery" },
   { title: "المقاهي", subtitle: "وجهة للقهوة والمشروبات", href: "/cafes", tone: "cafe" },
 ];
 const categoryOrder = [
-  ["الكتر", "elect", "إلكترونيات"],
   ["ازياء", "ملابس", "fashion"],
-  ["منزل", "مطبخ", "home"],
-  ["جمال", "عناي", "beauty"],
+  ["الكتر", "elect", "إلكترونيات"],
   ["اطفال", "أطفال", "children"],
+  ["جمال", "عناي", "beauty"],
   ["رياض", "sport"],
   ["كتب", "book"],
   ["مكتب", "office"],
+  ["منزل", "مطبخ", "home"],
 ];
-const categoryIcons = ["📱", "👕", "🏠", "✨", "🧸", "⚽", "📚", "🖊️"];
+const categoryIcons = ["👕", "📱", "🧸", "✨", "⚽", "📚", "🖊️", "🏠"];
 function normalizedCategory(name: string) {
   return name.toLocaleLowerCase().replace(/[أإآ]/g, "ا").replace(/ة/g, "ه");
 }
@@ -146,7 +146,7 @@ export default function HomePage() {
   return <main className="wisal-page" dir="rtl">
     <header className="topbar">
       <a className="brand" href="/" aria-label="وِصال الصفحة الرئيسية"><img src="/brand/wisal-horizontal.svg" alt="وِصال WISAL" className="brand-logo" /></a>
-      <nav aria-label="التنقل الرئيسي"><a href="#services">الخدمات</a><a href="#categories">التصنيفات</a><a href="#how">كيف يعمل وِصال؟</a><a href="/about">من نحن</a><a href="/partners">الشراكات</a><a href="/contact">تواصل</a><a href="/supplier">بوابة الموردين</a></nav>
+      <nav aria-label="التنقل الرئيسي"><a href="#services">الخدمات</a><a href="#categories">التصنيفات</a><a href="#how">كيف يعمل وِصال؟</a><a href="/supplier">بوابة الموردين</a></nav>
       <a className="supplier-cta" href="/supplier">انضم كمورد　♟</a>
     </header>
 
@@ -163,7 +163,7 @@ export default function HomePage() {
 
     <section id="categories" className="categories-section">
       <div className="section-title"><span/><h2>تصفح بسهولة .. تصنيفات متنوعة</h2><span/></div>
-      {loading ? <p className="state-message">جارٍ تحميل التصنيفات...</p> : categories.length === 0 ? <div className="category-grid">{["الإلكترونيات","الأزياء والملابس","المنزل والمطبخ","الجمال والعناية","الأطفال","الرياضة","الكتب","المستلزمات المكتبية"].map((name,i)=><a href="/marketplace" className={"category-card cat-"+i} key={name}><span>{iconForCategory(name,i)}</span><b>{name}</b></a>)}</div> : <div className="category-grid">{orderedCategories.map((c,i)=><button type="button" key={c.id} onClick={()=>chooseCategory(c.id)} aria-pressed={selectedCategory===c.id} className={"category-card cat-"+(i%8)+(selectedCategory===c.id?" selected":"")}><span>{iconForCategory(c.name,i)}</span><b>{c.name}</b></button>)}</div>}
+      {loading ? <p className="state-message">جارٍ تحميل التصنيفات...</p> : categories.length === 0 ? <div className="category-grid">{["الأزياء والملابس","الإلكترونيات","الأطفال","الجمال والعناية","الرياضة","الكتب","المستلزمات المكتبية","المنزل والمطبخ"].map((name,i)=><a href="/marketplace" className={"category-card cat-"+i} key={name}><span>{iconForCategory(name,i)}</span><b>{name}</b></a>)}</div> : <div className="category-grid">{orderedCategories.map((c,i)=><button type="button" key={c.id} onClick={()=>chooseCategory(c.id)} aria-pressed={selectedCategory===c.id} className={"category-card cat-"+(i%8)+(selectedCategory===c.id?" selected":"")}><span>{iconForCategory(c.name,i)}</span><b>{c.name}</b></button>)}</div>}
     </section>
 
     <section id="how" className="how-section"><div className="how-heading"><h2>كيف يعمل وِصال؟</h2><span/></div><div className="how-step"><b className="step-no">1</b><span className="step-art">🏬</span><div><h3>المورد ينضم</h3><p>يسجل المورد بياناته ويعرض منتجاته بعد اعتماد حسابه.</p></div></div><i className="step-arrow">←</i><div className="how-step"><span className="step-art">💻</span><div><h3>العميل يتصفح</h3><p>يتصفح العميل المنتجات المنشورة من الموردين.</p></div></div><i className="step-arrow">←</i><div className="how-step"><span className="step-art">🟢</span><div><h3>وِصال ينظم العملية</h3><p>تدار الطلبات وتسعير المنتجات وفق آليات وِصال المعتمدة.</p></div></div></section>
