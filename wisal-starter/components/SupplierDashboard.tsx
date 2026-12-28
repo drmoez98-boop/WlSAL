@@ -99,6 +99,8 @@ export default function SupplierDashboard({
       name: name.trim(),
       description: description.trim() || null,
       price: parsedPrice,
+      supplier_supply_price: parsedPrice,
+      customer_price: null,
       stock: parsedStock,
       image_url: imageUrl.trim() || null,
       is_active: false,
@@ -147,7 +149,7 @@ export default function SupplierDashboard({
             <label className="text-sm font-bold">اسم المنتج
               <input required value={name} onChange={(e) => setName(e.target.value)} className="mt-1 w-full rounded-xl border border-[#dce4de] px-3 py-3 font-normal outline-none focus:border-[#28745d]" />
             </label>
-            <label className="text-sm font-bold">السعر
+            <label className="text-sm font-bold">سعر توريد المنتج لوِصال
               <input required type="number" min="0.01" step="0.01" value={price} onChange={(e) => setPrice(e.target.value)} className="mt-1 w-full rounded-xl border border-[#dce4de] px-3 py-3 font-normal outline-none focus:border-[#28745d]" placeholder="0.00" />
             </label>
             <label className="text-sm font-bold">التصنيف
