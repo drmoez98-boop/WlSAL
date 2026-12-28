@@ -3,7 +3,7 @@
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
 
-type Supplier = { id: string; status: string; store_name: string; business_type: "marketplace_supplier" | "restaurant" | "cafe" | "grocery"; city?: string | null; country?: string | null };
+type Supplier = { id: string; status: string; store_name: string; business_type: "marketplace_supplier" | "restaurant" | "cafe" | "grocery"; city?: string | null; country?: string | null; phone?: string | null; description?: string | null };
 type Category = { id: string; name: string };
 type Product = {
   id: string;
@@ -34,6 +34,12 @@ export default function SupplierDashboard({
   const [stock, setStock] = useState("0");
   const [categoryId, setCategoryId] = useState("");
   const [imageUrl, setImageUrl] = useState("");
+  const [profileName, setProfileName] = useState(supplier.store_name);
+  const [profilePhone, setProfilePhone] = useState(supplier.phone ?? "");
+  const [profileCity, setProfileCity] = useState(supplier.city ?? "");
+  const [profileCountry, setProfileCountry] = useState(supplier.country ?? "");
+  const [profileDescription, setProfileDescription] = useState(supplier.description ?? "");
+  const [savingProfile, setSavingProfile] = useState(false);
 
   const loadDashboard = useCallback(async () => {
     if (!supabase) {
@@ -66,6 +72,33 @@ export default function SupplierDashboard({
   useEffect(() => {
     void loadDashboard();
   }, [loadDashboard]);
+
+  async function handleSaveProfile(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setMessage("");
+    if (!supabase) {
+      setMessage("إعدادات الاتصال بقاعدة البيانات غير مكتملة.");
+      return;
+    }
+    if (!profileName.trim() || !profilePhone.trim()) {
+      setMessage("اسم النشاط ورقم الهاتف مطلوبان.");
+      return;
+    }
+    setSavingProfile(true);
+    const { error } = await supabase.from("suppliers").update({
+      store_name: profileName.trim(),
+      phone: profilePhone.trim(),
+      city: profileCity.trim() || null,
+      country: profileCountry.trim() || null,
+      description: profileDescription.trim() || null,
+    }).eq("id", supplier.id);
+    setSavingProfile(false);
+    if (error) {
+      setMessage("تعذر حفظ بيانات النشاط: " + error.message);
+      return;
+    }
+    setMessage("تم حفظ بيانات النشاط بنجاح.");
+  }
 
   async function handleAddProduct(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -125,11 +158,34 @@ export default function SupplierDashboard({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="text-sm font-bold text-[#28745d]">لوحة المورد</p>
-          <h3 className="mt-1 text-2xl font-black">{supplier.store_name}</h3>
-          <p className="mt-2 text-sm text-[#71817a]">{({ marketplace_supplier: "مورد منتجات", restaurant: "مطعم ووجبات", cafe: "مقهى", grocery: "بقالة واحتياجات يومية" } as Record<string, string>)[supplier.business_type] ?? "شريك وِصال"} · {[supplier.city, supplier.country].filter(Boolean).join("، ")}</p>
+          <h3 className="mt-1 text-2xl font-black">{profileName}</h3>
+          <p className="mt-2 text-sm text-[#71817a]">{({ marketplace_supplier: "مورد منتجات", restaurant: "مطعم ووجبات", cafe: "مقهى", grocery: "بقالة واحتياجات يومية" } as Record<string, string>)[supplier.business_type] ?? "شريك وِصال"} · {[profileCity, profileCountry].filter(Boolean).join("، ")}</p>
         </div>
         <button type="button" onClick={onSignOut} className="rounded-xl border border-[#dce4de] px-4 py-2 text-sm font-bold">تسجيل الخروج</button>
       </div>
+
+      <form onSubmit={handleSaveProfile} className="mt-5 rounded-2xl border border-[#e6e9e4] bg-white p-4">
+        <h4 className="font-black">بيانات النشاط ووسائل التواصل</h4>
+        <p className="mt-1 text-xs leading-6 text-[#71817a]">يمكنك تحديث بيانات منشأتك. لا تغيّر هذه البيانات حالة الاعتماد أو تمنح صلاحية النشر.</p>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <label className="text-sm font-bold">اسم المنشأة
+            <input required value={profileName} onChange={(e) => setProfileName(e.target.value)} className="mt-1 w-full rounded-xl border border-[#dce4de] px-3 py-3 font-normal" />
+          </label>
+          <label className="text-sm font-bold">رقم الهاتف
+            <input required type="tel" value={profilePhone} onChange={(e) => setProfilePhone(e.target.value)} className="mt-1 w-full rounded-xl border border-[#dce4de] px-3 py-3 font-normal" />
+          </label>
+          <label className="text-sm font-bold">المدينة
+            <input value={profileCity} onChange={(e) => setProfileCity(e.target.value)} className="mt-1 w-full rounded-xl border border-[#dce4de] px-3 py-3 font-normal" />
+          </label>
+          <label className="text-sm font-bold">الدولة
+            <input value={profileCountry} onChange={(e) => setProfileCountry(e.target.value)} className="mt-1 w-full rounded-xl border border-[#dce4de] px-3 py-3 font-normal" />
+          </label>
+          <label className="text-sm font-bold sm:col-span-2">نبذة عن النشاط
+            <textarea rows={3} value={profileDescription} onChange={(e) => setProfileDescription(e.target.value)} className="mt-1 w-full rounded-xl border border-[#dce4de] px-3 py-3 font-normal" />
+          </label>
+        </div>
+        <button type="submit" disabled={savingProfile} className="mt-3 rounded-xl bg-[#28745d] px-5 py-3 text-sm font-bold text-white disabled:opacity-60">{savingProfile ? "جارٍ الحفظ..." : "حفظ بيانات النشاط"}</button>
+      </form>
 
       <div className="mt-5 rounded-xl border border-[#e6e9e4] bg-[#f7f8f5] p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">

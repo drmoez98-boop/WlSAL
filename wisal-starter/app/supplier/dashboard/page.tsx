@@ -16,7 +16,7 @@ export default async function SupplierDashboardPage() {
 
   const { data: supplier, error } = await supabase
     .from("suppliers")
-    .select("id,status,store_name,business_type,city,country")
+    .select("id,status,store_name,business_type,city,country,phone,description")
     .eq("user_id", user.id)
     .maybeSingle();
 
