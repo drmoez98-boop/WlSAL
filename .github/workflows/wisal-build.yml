@@ -23,17 +23,20 @@ jobs:
       NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
       NEXT_PUBLIC_SUPABASE_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJub3QiLCJyZWYiOiJub3QiLCJyb2xlIjoiYW5vbiIsImlhdCI6MTYwMDAwMDAwMCwiZXhwIjoyMDAwMDAwMDAwfQ.signature
     steps:
-      - name: Check out pull request source
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ github.head_ref || github.ref_name }}
+      - name: Download pull request source archive
+        run: |
+          BRANCH="${GITHUB_HEAD_REF:-${GITHUB_REF_NAME}}"
+          curl -fsSL "https://codeload.github.com/drmoez98-boop/WlSAL/zip/refs/heads/${BRANCH}" -o source.zip
+          unzip -q source.zip -d source
+          ROOT="$(find source -mindepth 1 -maxdepth 1 -type d -print -quit)"
+          test -n "$ROOT"
+          test -f "$ROOT/wisal-starter/package.json"
+          echo "WISAL_ROOT=$ROOT/wisal-starter" >> "$GITHUB_ENV"
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 24
       - name: Install dependencies
-        working-directory: wisal-starter
-        run: npm install --no-audit --no-fund
+        run: cd "$WISAL_ROOT" && npm install --no-audit --no-fund
       - name: Build Next.js application
-        working-directory: wisal-starter
-        run: npm run build
+        run: cd "$WISAL_ROOT" && npm run build
