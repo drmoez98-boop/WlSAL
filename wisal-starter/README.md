@@ -1,68 +1,53 @@
-# WISAL — marketplace starter
+# WISAL — وِصال
 
-Responsive Next.js interface for WISAL, the planned Arabic multi-activity marketplace and service network.
+وِصال منصة عربية متعددة الخدمات قيد التطوير، وتستهدف ربط العملاء بمقدمي الخدمات والموردين عبر تجربة موحدة تحمل علامة وِصال.
 
-## Current implementation status
+## الحالة التشغيلية
 
-This repository is an evolving starter, not yet a production marketplace.
-- The storefront reads active categories and active products from the existing Supabase project.
-- Supplier registration/sign-in and a supplier dashboard exist in the application code; supplier product submissions are saved as unpublished drafts.
-- An admin dashboard exists for supplier and product review.
-- Customer account sign-in/registration and a WISAL order-update timeline are present in the development branch.
-- SQL migrations define least-privilege order/order-item reads and idempotent customer status updates; they still require non-production validation before live application.
-- Live customer checkout, payment collection/refunds, delivery-provider integrations, and automated customer messaging are **not active**.
-- Do not represent a supplier application, product draft, or preview deployment as a completed live transaction.
-- Review the existing database schema and RLS policies before adding migrations or changing production data.
+- الموقع وواجهاته قيد التطوير والاختبار؛ لا توجد حاليًا عمليات شراء أو تحصيل أو تحويل أموال حقيقية.
+- الصفحة الرئيسية تعرض خدمات المطاعم والوجبات، والسوق الإلكتروني، والبقالة والاحتياجات اليومية، والمقاهي.
+- بوابة الموردين تتضمن التسجيل ومراجعة الطلبات وإدارة المنتجات المسودة.
+- اعتماد المورد ونشر المنتجات وتسعيرها يخضع لإدارة وِصال.
+- كتالوج العملاء يجب أن يقرأ من العرض الآمن `wisal_storefront_products` فقط، وألا يكشف هوية المورد أو بيانات التوريد أو التكاليف الداخلية.
+- توجد قاعدة مالية داخلية لتسجيل الحركات والمستحقات؛ وهي سجل محاسبي تشغيلي وليست بوابة دفع أو إثبات تحويل بنكي.
+- جداول الطلبات موجودة في قاعدة البيانات، لكن إنشاء الطلبات والدفع والتسليم الفعلي لا تُعد مفعلة لمجرد وجود الجداول أو الواجهات.
 
-## Agreed business rules
+## قواعد الخصوصية والتشغيل
 
-- WISAL is the customer-facing commercial relationship. Do not expose supplier/store identities, supplier procurement prices, internal margins, or internal notes to customers.
-- The initial launch commission is **3% of the product value only**, excluding shipping and taxes. This is an approved business direction, not yet an active calculation in the application.
-- Suppliers require WISAL approval before they can add products. Product publishing remains controlled by WISAL administration.
-- Customer contact is intentionally limited. Proactive human contact is reserved for delivery progress, damaged-item reports, and non-delivery reports, while required support and legal channels remain available.
-- Automated transactional updates must not become marketing messages. See `docs/order-notifications-and-customer-communication.md`.
+- يتعامل العميل مع وِصال كواجهة موحدة، ولا تُعرض له أسماء الموردين أو مصادر التوريد أو تكاليف الشراء أو الملاحظات الداخلية.
+- لا يستطيع المورد اعتماد حسابه بنفسه أو تغيير صلاحيات حسابه.
+- لا تُفعّل المدفوعات أو الاستردادات أو التحويلات أو الرسائل الخارجية قبل استكمال التحقق التقني والتشغيلي والقانوني والحصول على الموافقات اللازمة.
+- تظل الصيدليات خارج نطاق التطوير الحالي.
+- تواصل خدمة العملاء يقتصر على الحالات التشغيلية والالتزامات النظامية المعتمدة.
 
-## Development requirements
+## البنية التقنية
 
-- Node.js 18.17 or newer
-- npm
+- واجهة الويب: Next.js وReact.
+- قاعدة البيانات والمصادقة: Supabase.
+- الاستضافة: Vercel.
+- يجب إبقاء مفاتيح Supabase السرية في الخادم فقط، وعدم تضمين مفاتيح الخدمة في ملفات المتصفح أو متغيرات `NEXT_PUBLIC_`.
+- جميع الجداول المكشوفة عبر واجهة البيانات يجب أن تستخدم RLS بسياسات مبنية على أقل صلاحية لازمة.
 
-## Run locally
+## التشغيل المحلي
+
+يتطلب Node.js وnpm.
 
 ```bash
+cd wisal-starter
 npm install
 cp .env.example .env.local
 npm run dev
 ```
 
-Then open http://localhost:3000.
-
-## Supabase environment
-
-Add the existing project's URL and the **anon/public key** to `.env.local`:
+أضف إلى `.env.local` عنوان مشروع Supabase والمفتاح العام المخصص للمتصفح:
 
 ```env
 NEXT_PUBLIC_SUPABASE_URL=https://YOUR_PROJECT.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=YOUR_ANON_KEY
+NEXT_PUBLIC_SUPABASE_ANON_KEY=YOUR_PUBLIC_KEY
 ```
 
-Never put the `service_role` key in browser code or a `NEXT_PUBLIC_` variable.
+لا تستخدم مفتاح `service_role` في المتصفح.
 
-## Delivery roadmap
+## شروط الانتقال إلى التشغيل التجاري
 
-1. Verify production and preview deployments, environment configuration, and the admin/supplier access boundaries.
-2. Finish supplier onboarding, approval, draft-product review, and publishing with least-privilege RLS.
-3. Validate the new customer-account and order-access migrations in a non-production Supabase project; then implement secure server-side order creation and audited status transitions before enabling checkout.
-4. Add server-side commission calculation using the approved 3% product-value basis; keep rates and exceptions admin-controlled.
-5. Build a WISAL-branded order-status timeline and notification outbox with idempotent server-verified events.
-6. Integrate licensed delivery partners and merchant order intake through documented, authenticated interfaces.
-7. Add restaurant, cafe, grocery, and other licensed verticals as separate service types without displacing the multi-supplier marketplace.
-8. Activate payment and messaging providers only after commercial terms, compliance, consent, credentials, and end-to-end tests are approved.
-
-## Safety and release gates
-
-- Never expose service-role secrets to the browser.
-- Never trust browser-submitted payment or delivery status as authoritative.
-- Never send duplicate transactional messages for webhook retries.
-- Keep checkout, payment collection, live messaging, and production database changes disabled until their release gates are satisfied.
-- Test Arabic and English customer journeys, mobile responsiveness, authorization, RLS, failure handling, and privacy boundaries before launch.
+يلزم قبل استقبال طلبات أو أموال حقيقية التحقق من الكيان القانوني وصلاحيات التشغيل في كل سوق، وسياسة البائع/الوكيل، والضرائب والفوترة، ومزود دفع مرخص، وآلية التسوية والاسترداد، والتوصيل وخدمة العملاء، والاختبارات الأمنية والتشغيلية. لا يعتبر نجاح بناء الموقع أو وجود جداول قاعدة البيانات موافقة على بدء النشاط التجاري.
