@@ -5,20 +5,56 @@
 :root { color-scheme: light; }
 * { box-sizing: border-box; }
 html { direction: rtl; }
-body { margin: 0; background: #fffaf2; color: #183b36; font-family: Arial, Tahoma, sans-serif; }
+body { margin: 0; background: #fffaf2; color: #183b36; font-family: Arial, Tahoma, sans-serif; overflow: hidden; }
 button, a { -webkit-tap-highlight-color: transparent; }
 
-/* WISAL: horizontal-first, vivid homepage composition */
-.home-hero {
-  position: relative;
-  isolation: isolate;
+/* WISAL is a horizontal canvas: each major destination is a full-screen panel. */
+.wisal-horizontal-shell {
+  display: flex;
+  flex-direction: row;
+  direction: rtl;
+  align-items: stretch;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: thin;
+  scrollbar-color: #9ab9aa #f2eee5;
+}
+.wisal-horizontal-shell > .wisal-intro-panel,
+.wisal-horizontal-shell > section,
+.wisal-horizontal-shell > footer {
+  flex: 0 0 100vw;
+  width: 100vw;
+  min-width: 100vw;
+  height: 100%;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+.wisal-intro-panel {
+  display: flex;
+  flex-direction: column;
+  background: #fffaf2;
+}
+.wisal-intro-panel header { flex: 0 0 auto; }
+.wisal-intro-panel .home-hero {
+  flex: 1 0 auto;
+  width: 100%;
+  max-width: 100%;
   grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr) !important;
   align-items: center;
   gap: clamp(1rem, 3vw, 2.5rem) !important;
-  padding-top: clamp(1.5rem, 4vw, 3.5rem) !important;
-  padding-bottom: clamp(1.5rem, 4vw, 3.5rem) !important;
+  padding: clamp(1rem, 3vh, 2.5rem) clamp(1rem, 4vw, 3rem) !important;
 }
-.home-hero > div:first-child { position: relative; z-index: 1; }
+.home-hero { position: relative; isolation: isolate; }
 .home-hero h1 { font-size: clamp(2rem, 5vw, 4.5rem) !important; line-height: 1.13 !important; }
 .home-hero-panel {
   background: linear-gradient(135deg, #ffe36e 0%, #ff9b54 48%, #ff6b6b 100%) !important;
@@ -42,47 +78,80 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .home-service-card p { color: rgba(20, 24, 48, .78) !important; }
 .home-service-card span:last-child { color: #24134e !important; }
 
-/* Portrait phones retain a landscape composition: split hero and horizontal content rails. */
+.wisal-horizontal-shell > section { padding: clamp(1rem, 3vh, 2.5rem) clamp(1rem, 3vw, 2.5rem) !important; }
+.wisal-horizontal-shell > section > div { max-width: 100%; }
+.wisal-horizontal-shell > footer { margin-top: 0 !important; }
+.wisal-horizontal-shell h2 { line-height: 1.25; }
+.wisal-horizontal-shell section > .grid,
+.wisal-horizontal-shell section .home-service-grid { min-width: 0; }
+
 @media (max-width: 767px) {
-  header > div { flex-wrap: nowrap !important; gap: .5rem !important; padding-top: .8rem !important; padding-bottom: .8rem !important; }
-  header nav { order: 0 !important; width: auto !important; flex: 1; flex-wrap: nowrap !important; overflow-x: auto; white-space: nowrap; justify-content: flex-start; gap: .55rem !important; font-size: .65rem !important; scrollbar-width: none; }
-  header nav::-webkit-scrollbar { display: none; }
-  header > div > a:last-child { padding: .55rem .65rem !important; font-size: .68rem !important; white-space: nowrap; }
-  header > div > a:first-child { font-size: 1.25rem !important; white-space: nowrap; }
-  .home-hero { grid-template-columns: minmax(0, 1fr) minmax(0, .92fr) !important; gap: .65rem !important; padding-left: .8rem !important; padding-right: .8rem !important; }
-  .home-hero h1 { font-size: clamp(1.55rem, 7vw, 2.3rem) !important; }
-  .home-hero > div:first-child > p { font-size: .76rem !important; line-height: 1.65 !important; }
+  .wisal-horizontal-shell > .wisal-intro-panel,
+  .wisal-horizontal-shell > section,
+  .wisal-horizontal-shell > footer { flex-basis: 100vw; width: 100vw; min-width: 100vw; }
+  .wisal-intro-panel header > div {
+    flex-wrap: nowrap !important;
+    gap: .45rem !important;
+    padding: .55rem .7rem !important;
+  }
+  .wisal-intro-panel header nav {
+    order: 0 !important;
+    width: auto !important;
+    flex: 1;
+    flex-wrap: nowrap !important;
+    overflow-x: auto;
+    white-space: nowrap;
+    justify-content: flex-start;
+    gap: .55rem !important;
+    font-size: .64rem !important;
+    scrollbar-width: none;
+  }
+  .wisal-intro-panel header nav::-webkit-scrollbar { display: none; }
+  .wisal-intro-panel header > div > a:last-child { padding: .5rem .55rem !important; font-size: .64rem !important; white-space: nowrap; }
+  .wisal-intro-panel header > div > a:first-child img { height: 2.25rem !important; }
+  .wisal-intro-panel .home-hero {
+    grid-template-columns: minmax(0, 1fr) minmax(0, .92fr) !important;
+    gap: .6rem !important;
+    padding: .8rem !important;
+  }
+  .home-hero h1 { font-size: clamp(1.45rem, 6.5vw, 2.15rem) !important; }
+  .home-hero > div:first-child > p { font-size: .73rem !important; line-height: 1.6 !important; }
   .home-hero > div:first-child > div { gap: .35rem !important; }
-  .home-hero > div:first-child > div a { padding: .55rem .65rem !important; font-size: .68rem !important; }
-  .home-hero-panel { padding: .45rem !important; border-radius: 1.1rem !important; }
-  .home-hero-panel > div { padding: .5rem !important; border-width: 2px; border-radius: .85rem !important; }
-  .home-hero-panel > div > div { gap: .35rem !important; margin-top: .6rem !important; }
-  .home-hero-panel a { padding: .55rem !important; border-radius: .65rem !important; }
-  .home-hero-panel a p { font-size: .62rem !important; line-height: 1.4 !important; }
-  .home-hero-panel a span { font-size: .58rem !important; }
-  .home-hero-panel > div > div:last-child { padding: .65rem !important; }
-  .home-hero-panel > div > div:last-child p:last-child { font-size: 1rem !important; }
-  #services, #categories, #products, #how, #suppliers { padding-left: .8rem !important; padding-right: .8rem !important; }
-  .home-service-grid { display: flex !important; flex-wrap: nowrap !important; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; gap: .65rem !important; padding: .2rem .1rem 1rem !important; scrollbar-width: thin; }
-  .home-service-card { flex: 0 0 min(76vw, 270px); scroll-snap-align: start; padding: .8rem !important; border-radius: 1rem !important; }
-  .home-service-card h3 { font-size: .88rem !important; line-height: 1.45 !important; }
-  .home-service-card p { font-size: .7rem !important; line-height: 1.55 !important; }
-  .home-service-card span:first-child { font-size: 1.8rem !important; }
-  .home-service-card span:last-child { font-size: .68rem !important; }
-  #categories > div:last-child { display: flex !important; flex-wrap: nowrap !important; overflow-x: auto; gap: .5rem !important; padding-bottom: .75rem; scroll-snap-type: x mandatory; }
-  #categories button { flex: 0 0 7.5rem; padding: .65rem .5rem !important; font-size: .68rem !important; scroll-snap-align: start; }
-  #categories button span { font-size: 1.2rem !important; }
-  #products .grid { display: flex !important; flex-wrap: nowrap !important; overflow-x: auto; gap: .7rem !important; padding-bottom: .75rem; scroll-snap-type: x mandatory; }
-  #products article { flex: 0 0 min(78vw, 280px); scroll-snap-align: start; }
-  #how .grid { display: flex !important; flex-wrap: nowrap !important; overflow-x: auto; gap: .7rem !important; padding-bottom: .75rem; }
-  #how .grid > div { flex: 0 0 min(76vw, 260px); }
+  .home-hero > div:first-child > div a { padding: .5rem .55rem !important; font-size: .64rem !important; }
+  .home-hero-panel { padding: .4rem !important; border-radius: 1rem !important; }
+  .home-hero-panel > div { padding: .45rem !important; border-width: 2px; border-radius: .8rem !important; }
+  .home-hero-panel > div > div { gap: .3rem !important; margin-top: .5rem !important; }
+  .home-hero-panel a { padding: .45rem !important; border-radius: .6rem !important; }
+  .home-hero-panel a p { font-size: .58rem !important; line-height: 1.35 !important; }
+  .home-hero-panel a span { font-size: .54rem !important; }
+  .home-hero-panel > div > div:last-child { padding: .55rem !important; }
+  .home-hero-panel > div > div:last-child p:last-child { font-size: .9rem !important; }
+  .home-service-grid { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: .55rem !important; }
+  .home-service-card { padding: .7rem !important; border-radius: .9rem !important; }
+  .home-service-card h3 { font-size: .8rem !important; line-height: 1.4 !important; }
+  .home-service-card p { font-size: .65rem !important; line-height: 1.5 !important; }
+  .home-service-card span:first-child { font-size: 1.6rem !important; }
+  .home-service-card span:last-child { font-size: .62rem !important; }
+  #categories > div:last-child { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: .5rem !important; }
+  #categories button { min-width: 0; padding: .55rem !important; font-size: .67rem !important; }
+  #categories button span { font-size: 1.1rem !important; }
+  #products .grid { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: .55rem !important; }
+  #products article { min-width: 0; }
+  #products article > div:first-child { height: 6rem !important; }
+  #products article > div:last-child { padding: .55rem !important; }
+  #products article h3 { font-size: .72rem !important; }
+  #products article p { font-size: .65rem !important; }
+  #how .grid { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: .5rem !important; }
+  #how .grid > div { min-width: 0; font-size: .72rem; }
+  #how .grid p { font-size: .63rem !important; line-height: 1.5 !important; }
+  .wisal-horizontal-shell > section#suppliers > div { padding: 1.1rem !important; }
 }
-@media (max-width: 360px) {
-  header nav { gap: .25rem !important; font-size: .58rem !important; }
-  .home-hero h1 { font-size: 1.45rem !important; }
-  .home-hero-panel a p { font-size: .56rem !important; }
+@media (max-width: 380px) {
+  .wisal-intro-panel header nav { gap: .3rem !important; font-size: .57rem !important; }
+  .wisal-intro-panel .home-hero { grid-template-columns: minmax(0, 1fr) minmax(0, .86fr) !important; }
+  .home-hero h1 { font-size: 1.35rem !important; }
 }
 @media (orientation: landscape) and (max-width: 900px) {
-  .home-hero { gap: 1rem !important; }
+  .wisal-intro-panel .home-hero { gap: .8rem !important; }
   .home-service-grid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
 }
