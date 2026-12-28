@@ -96,7 +96,7 @@ export default function HomePage() {
     <main className="min-h-screen">
       <header className="border-b border-[#e7e3da] bg-white">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4">
-          <a href="/" className="flex items-center gap-2 text-2xl font-black text-wisal-ink"><img src="/brand/wisal-mark.svg" alt="" className="h-10 w-10" /><span>وِصال<span className="text-wisal-gold">.</span><small className="mr-2 text-[10px] font-bold tracking-[0.18em] text-[#71817a]">WISAL</small></span></a>
+          <a href="/" className="flex items-center"><img src="/brand/wisal-horizontal.svg" alt="وِصال WISAL" className="h-12 w-auto" /></a>
           <nav className="order-3 flex w-full flex-wrap gap-x-5 gap-y-2 text-xs font-semibold text-[#52645f] md:order-none md:w-auto md:gap-6 md:text-sm">
             <a href="#services">الخدمات</a><a href="/about">من نحن</a><a href="/partners">الشراكات</a><a href="/contact">تواصل</a><a href="/marketplace">التصنيفات</a><a href="/how" className="rounded-lg px-2 py-2 transition-colors hover:text-wisal-green focus:outline-none focus-visible:ring-2 focus-visible:ring-wisal-green" aria-label="افتح صفحة كيف يعمل وِصال">كيف يعمل وِصال؟</a><a href="/supplier">بوابة الموردين</a>
           </nav>
