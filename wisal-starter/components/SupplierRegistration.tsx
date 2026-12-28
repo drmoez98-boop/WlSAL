@@ -149,13 +149,7 @@ export default function SupplierRegistration() {
   }
 
   return (
-    <div className="mt-7 grid gap-6 md:grid-cols-2 md:items-start">
-      <div>
-        <div className="inline-flex rounded-full bg-white/15 px-3 py-1 text-xs font-bold">بوابة الشركاء</div>
-        <h3 className="mt-3 text-2xl font-black">ابدأ شراكتك مع وِصال</h3>
-        <p className="mt-2 text-sm leading-7 text-[#d1dfd9]">اختر نوع نشاطك، وقدّم بيانات الشراكة، وتابع حالة الطلب من بوابة واحدة. تستقبل وِصال طلبات المطاعم والمقاهي والبقالات وموردي المنتجات.</p>
-        <p className="mt-3 text-xs leading-6 text-[#d1dfd9]">نحافظ على حالة طلبك تحت إدارة وِصال، ولا يمكن تعديلها من حساب المورد.</p>
-      </div>
+    <div className="mt-7">
       {supplier ? <SupplierDashboard supplier={supplier} onSignOut={async () => {
         if (!supabase) return;
         const { error } = await supabase.auth.signOut();
