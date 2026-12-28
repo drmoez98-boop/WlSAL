@@ -47,7 +47,8 @@ export default function HomePage() {
   const visibleProducts=useMemo(()=>selectedCategory?products.filter(p=>p.category_id===selectedCategory):products,[products,selectedCategory]);
   function chooseCategory(id:string){setSelectedCategory(current=>current===id?null:id);document.getElementById("products")?.scrollIntoView({behavior:"smooth",block:"start"});}
 
-  return <main className="wisal-home" dir="rtl">
+  return <main className="wisal-home wisal-horizontal-shell" dir="rtl">
+    <div className="wisal-intro-panel">
     <header className="wisal-header">
       <a href="/" className="wisal-logo"><img src="/brand/wisal-horizontal.svg" alt="وِصال WISAL"/></a>
       <nav aria-label="القائمة الرئيسية"><a href="#services">الخدمات</a><a href="#categories">التصنيفات</a><a href="#how">كيف يعمل وصال؟</a><a href="/supplier">بوابة الموردين</a></nav>
@@ -63,6 +64,7 @@ export default function HomePage() {
         <div className="hero-actions"><a href="#services" className="hero-primary">استكشف شبكة وِصال <b>←</b></a><a href="/supplier" className="hero-secondary">اعرض منتجاتك <b>▣</b></a></div>
       </div>
     </section>
+    </div>
 
     <div className="development-notice"><span>◀</span> نسخة تأسيسية قيد التطوير — لا توجد عمليات شراء أو دفع حقيقية حاليًا.</div>
 
