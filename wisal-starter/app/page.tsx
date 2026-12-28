@@ -93,7 +93,8 @@ export default function HomePage() {
   }
 
   return (
-    <main className="min-h-screen">
+    <main className="wisal-horizontal-shell min-h-screen">
+      <div className="wisal-intro-panel">
       <header className="border-b border-[#e7e3da] bg-white">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4">
           <a href="/" className="flex items-center"><img src="/brand/wisal-horizontal.svg" alt="وِصال WISAL" className="h-12 w-auto" /></a>
@@ -125,6 +126,7 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+      </div>
 
       <section id="services" className="mx-auto max-w-6xl px-4 py-12">
         <div className="mb-6"><p className="text-sm font-bold text-wisal-green">خدمات وِصال</p><h2 className="mt-1 text-3xl font-black">شبكة واحدة… خدمات متعددة</h2><p className="mt-2 max-w-2xl text-sm leading-7 text-[#71817a]">اختر وجهتك داخل شبكة وِصال: المطاعم والوجبات، البقالة، السوق الإلكتروني متعدد الموردين، ثم المقاهي. وتظل المنتجات والتسوق جزءًا أساسيًا من الشبكة.</p></div>
