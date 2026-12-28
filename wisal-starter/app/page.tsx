@@ -12,7 +12,29 @@ const services = [
   { title: "البقالة والاحتياجات اليومية", subtitle: "احتياجات يومية بوضوح", href: "/grocery", tone: "grocery", art: "🧺" },
   { title: "المقاهي", subtitle: "وجهة للقهوة والمشروبات", href: "/cafes", tone: "cafe", art: "☕" },
 ];
-const categoryVisuals = ["👕", "📱", "🧸", "💄", "⚽", "📚", "📒", "🏠"];
+const categoryOrder = [
+  ["الكتر", "elect", "إلكترونيات"],
+  ["ازياء", "ملابس", "fashion"],
+  ["منزل", "مطبخ", "home"],
+  ["جمال", "عناي", "beauty"],
+  ["اطفال", "أطفال", "children"],
+  ["رياض", "sport"],
+  ["كتب", "book"],
+  ["مكتب", "office"],
+];
+const categoryIcons = ["📱", "👕", "🏠", "✨", "🧸", "⚽", "📚", "🖊️"];
+function normalizedCategory(name: string) {
+  return name.toLocaleLowerCase().replace(/[أإآ]/g, "ا").replace(/ة/g, "ه");
+}
+function categoryRank(name: string) {
+  const value = normalizedCategory(name);
+  const index = categoryOrder.findIndex((keys) => keys.some((key) => value.includes(normalizedCategory(key))));
+  return index < 0 ? categoryOrder.length : index;
+}
+function iconForCategory(name: string, index: number) {
+  const rank = categoryRank(name);
+  return categoryIcons[rank < categoryIcons.length ? rank : index % categoryIcons.length];
+}
 
 function HeroArt() {
   return <div className="hero-artwork" aria-label="عربة تسوق ومنتجات وأفق الرياض" role="img">
@@ -48,6 +70,10 @@ export default function HomePage() {
     return () => { active = false; };
   }, []);
 
+  const orderedCategories = useMemo(() => [...categories].sort((a, b) => {
+    const rank = categoryRank(a.name) - categoryRank(b.name);
+    return rank || a.name.localeCompare(b.name, "ar");
+  }), [categories]);
   const visibleProducts = useMemo(() => selectedCategory ? products.filter(p => p.category_id === selectedCategory) : products, [products, selectedCategory]);
   function chooseCategory(id: string) {
     setSelectedCategory(current => current === id ? null : id);
@@ -74,7 +100,7 @@ export default function HomePage() {
 
     <section id="categories" className="categories-section">
       <div className="section-title"><span/><h2>تصفح بسهولة .. تصنيفات متنوعة</h2><span/></div>
-      {loading ? <p className="state-message">جارٍ تحميل التصنيفات...</p> : categories.length === 0 ? <div className="category-grid">{["الأزياء والملابس","الإلكترونيات","الأطفال","الجمال والعناية","الرياضة","الكتب","المستلزمات المكتبية","المنزل والمطبخ"].map((name,i)=><a href="/marketplace" className={"category-card cat-"+i} key={name}><span>{categoryVisuals[i]}</span><b>{name}</b></a>)}</div> : <div className="category-grid">{categories.map((c,i)=><button type="button" key={c.id} onClick={()=>chooseCategory(c.id)} aria-pressed={selectedCategory===c.id} className={"category-card cat-"+(i%8)+(selectedCategory===c.id?" selected":"")}><span>{categoryVisuals[i%8]}</span><b>{c.name}</b></button>)}</div>}
+      {loading ? <p className="state-message">جارٍ تحميل التصنيفات...</p> : categories.length === 0 ? <div className="category-grid">{["الإلكترونيات","الأزياء والملابس","المنزل والمطبخ","الجمال والعناية","الأطفال","الرياضة","الكتب","المستلزمات المكتبية"].map((name,i)=><a href="/marketplace" className={"category-card cat-"+i} key={name}><span>{iconForCategory(name,i)}</span><b>{name}</b></a>)}</div> : <div className="category-grid">{orderedCategories.map((c,i)=><button type="button" key={c.id} onClick={()=>chooseCategory(c.id)} aria-pressed={selectedCategory===c.id} className={"category-card cat-"+(i%8)+(selectedCategory===c.id?" selected":"")}><span>{iconForCategory(c.name,i)}</span><b>{c.name}</b></button>)}</div>}
     </section>
 
     <section id="how" className="how-section"><div className="how-heading"><h2>كيف يعمل وِصال؟</h2><span/></div><div className="how-step"><b className="step-no">1</b><span className="step-art">🏬</span><div><h3>المورد ينضم</h3><p>يسجل المورد بياناته ويعرض منتجاته بعد اعتماد حسابه.</p></div></div><i className="step-arrow">←</i><div className="how-step"><span className="step-art">💻</span><div><h3>العميل يتصفح</h3><p>يتصفح العميل المنتجات المنشورة من الموردين.</p></div></div><i className="step-arrow">←</i><div className="how-step"><span className="step-art">🟢</span><div><h3>وِصال ينظم العملية</h3><p>تدار الطلبات وتسعير المنتجات وفق آليات وِصال المعتمدة.</p></div></div></section>
