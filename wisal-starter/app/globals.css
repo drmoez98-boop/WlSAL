@@ -15,11 +15,11 @@ button,a{-webkit-tap-highlight-color:transparent}button{font:inherit;cursor:poin
 .supplier-cta{border:0;background:linear-gradient(110deg,#7600bd,#4d00a7);color:white;border-radius:25px;padding:10px 16px;font-weight:850;white-space:nowrap;font-size:12px}
 .development-notice{height:32px;flex:none;margin:5px 2% 7px;border-radius:22px;background:#ffedc9;color:#55320e;text-align:center;padding:7px 8px;font-size:clamp(9px,1vw,13px);font-weight:800;white-space:nowrap}
 .view-stage{flex:1;min-height:0;overflow:hidden;padding:0 2% 7px}.view-panel{width:100%;height:100%;min-height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:center;gap:12px}
-.home-view{justify-content:space-between}.reference-hero{height:clamp(180px,37vh,360px);flex:1 1 auto;max-height:calc(100% - 180px);position:relative;display:flex;align-items:center;overflow:hidden;border-radius:20px;background:#f9d77c}
-.hero-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.hero-copy{position:relative;z-index:1;width:53%;margin-right:39%;padding:10px 0 10px 4%;text-align:center;color:#27105d}
+.home-view{justify-content:space-between}.reference-hero{height:clamp(180px,37vh,360px);flex:1 1 auto;max-height:calc(100% - 180px);position:relative;display:flex;align-items:center;overflow:hidden;border-radius:20px;background:linear-gradient(105deg,#7b16d3 0%,#ff9c27 36%,#ffe8b6 67%,#53b7ee 100%)}
+.hero-art{position:absolute;left:0;top:0;width:48%;height:100%;object-fit:cover;object-position:left center;z-index:0}.hero-copy{position:relative;z-index:1;width:48%;margin-right:50%;padding:10px 3%;text-align:right;color:#27105d}
 .hero-eyebrow{font-size:clamp(15px,1.9vw,28px);font-weight:900;margin:0 0 5px}.hero-copy h1{font-size:clamp(26px,3.4vw,52px);line-height:1.15;margin:0;font-weight:950}.hero-copy h1 span{color:#e91662}
-.hero-description{font-size:clamp(10px,1.1vw,16px);line-height:1.6;font-weight:700;color:#201c25;max-width:690px;margin:9px auto 12px}
-.hero-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}.hero-actions button{border:0;border-radius:30px;padding:10px 17px;font-size:clamp(10px,1vw,14px);font-weight:900}
+.hero-description{font-size:clamp(10px,1.1vw,16px);line-height:1.6;font-weight:700;color:#201c25;max-width:690px;margin:9px 0 12px}
+.hero-actions{display:flex;justify-content:flex-start;gap:10px;flex-wrap:wrap}.hero-actions button{border:0;border-radius:30px;padding:10px 17px;font-size:clamp(10px,1vw,14px);font-weight:900}
 .hero-primary{background:#ec1260;color:#fff}.hero-secondary{background:#fff4d6;color:#4c1687;border:2px solid #6410a5!important}
 .service-grid{flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
 .service-card{height:clamp(105px,17vh,155px);border:0;border-radius:17px;display:flex;align-items:center;justify-content:space-between;overflow:hidden;padding:9px 12px;color:#fff;text-align:right;box-shadow:0 6px 14px #38205c19}
@@ -43,7 +43,7 @@ button,a{-webkit-tap-highlight-color:transparent}button{font:inherit;cursor:poin
 @media(max-width:760px){
 .wisal-header{height:55px;padding:4px 6px;gap:3px}.wisal-logo img{width:70px}.wisal-header nav{gap:0;flex:1}.wisal-header nav button{font-size:8px;padding:6px 3px}.supplier-cta{font-size:8px;padding:7px}
 .development-notice{height:27px;margin:4px 6px 5px;padding:6px 3px;font-size:8px}.view-stage{padding:0 6px 4px}
-.reference-hero{height:clamp(145px,34vh,235px);max-height:55%;border-radius:13px}.hero-copy{width:58%;margin-right:37%;padding:4px}.hero-eyebrow{font-size:clamp(9px,2.3vw,13px)}.hero-copy h1{font-size:clamp(17px,4.3vw,28px)}.hero-description{font-size:clamp(8px,1.7vw,11px);margin:4px auto 6px}.hero-actions{gap:4px}.hero-actions button{font-size:8px;padding:6px 7px}
+.reference-hero{height:clamp(145px,34vh,235px);max-height:55%;border-radius:13px}.hero-art{width:42%}.hero-copy{width:55%;margin-right:43%;padding:4px;text-align:right}.hero-eyebrow{font-size:clamp(9px,2.3vw,13px)}.hero-copy h1{font-size:clamp(17px,4.3vw,28px)}.hero-description{font-size:clamp(8px,1.7vw,11px);margin:4px auto 6px}.hero-actions{gap:4px}.hero-actions button{font-size:8px;padding:6px 7px}
 .home-view{gap:7px}.service-grid{gap:5px}.service-card{height:clamp(85px,16vh,118px);padding:5px;border-radius:11px}.service-copy h2{font-size:clamp(8px,1.8vw,12px);white-space:normal}.service-copy p{font-size:8px;margin-bottom:4px}.service-copy>span{font-size:8px;padding:5px}.service-card img{width:34%}.home-shortcuts button{font-size:8px;padding:6px 9px}
 .section-heading{gap:6px}.section-heading h1{font-size:15px}.category-grid{gap:6px}.category-tile{height:clamp(70px,15vh,100px);border-radius:12px}.category-tile i{font-size:20px}.category-tile span{font-size:9px}
 .products-heading p{font-size:9px}.products-heading h1{font-size:17px}.market-actions button{font-size:8px;padding:6px}.product-grid{gap:5px}.product-card>div:last-child{padding:4px}.product-card h3{font-size:9px}.product-card p{font-size:8px}.product-card strong{font-size:9px}
@@ -52,7 +52,7 @@ button,a{-webkit-tap-highlight-color:transparent}button{font:inherit;cursor:poin
 .supplier-panel{padding:14px}.supplier-panel h1{font-size:21px}.supplier-panel p{font-size:10px}.supplier-panel a,.supplier-panel button{font-size:9px;padding:7px 9px}
 .wisal-footer{height:34px;padding:3px 6px;font-size:7px}.footer-brand{font-size:9px}.footer-brand img{width:18px;height:18px}
 }
-@media(max-width:430px) and (orientation:portrait){.wisal-header nav button{font-size:7px;padding:5px 2px}.reference-hero{height:28vh}.service-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.service-card{height:clamp(65px,11vh,90px)}.service-copy p{display:none}.product-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr))}.product-image{height:48%}}
+@media(max-width:430px) and (orientation:portrait){.wisal-header nav button{font-size:7px;padding:5px 2px}.reference-hero{height:28vh}.hero-art{width:36%}.hero-copy{width:62%;margin-right:36%}.service-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.service-card{height:clamp(65px,11vh,90px)}.service-copy p{display:none}.product-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr))}.product-image{height:48%}}
 @media(orientation:landscape) and (max-height:500px){.wisal-header{height:46px}.development-notice{height:23px;padding:4px}.reference-hero{height:31vh}.hero-copy h1{font-size:24px}.hero-description{font-size:9px;margin:3px auto}.service-card{height:88px}.home-view{gap:4px}.home-shortcuts button{padding:4px 9px}.category-tile{height:68px}.how-steps article{min-height:115px}.wisal-footer{height:30px}}
 
 
