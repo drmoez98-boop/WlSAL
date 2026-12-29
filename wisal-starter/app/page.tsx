@@ -11,7 +11,7 @@ const services=[
  {title:"المقاهي",description:"القهوة والمشروبات من المقاهي",art:"/brand/service-cafes.svg",tone:"cafes",view:"cafes" as View},
  {title:"السوق الإلكتروني",description:"منتجات متنوعة من الموردين",art:"/brand/service-marketplace.svg",tone:"market",view:"market" as View}
 ];
-const nav=[["الرئيسية","home"],["المطاعم","restaurants"],["البقالة","grocery"],["المقاهي","cafes"],["السوق الإلكتروني","market"],["التصنيفات","categories"],["كيف يعمل؟","how"]] as const;
+const nav=[["الخدمات","home"],["التصنيفات","categories"],["كيف يعمل وِصال؟","how"],["بوابة الموردين","suppliers"]] as const;
 const rank=(name:string)=>{const n=name.toLowerCase();const groups=[["أزياء","ازياء","ملابس","fashion"],["إلكتر","الكتر","elect"],["أطفال","اطفال","children"],["جمال","عناية","beauty"],["رياض","sport"],["كتب","book"],["مكتب","office"],["منزل","مطبخ","home"]];const i=groups.findIndex(g=>g.some(x=>n.includes(x)));return i<0?99:i;};
 
 export default function HomePage(){
@@ -68,6 +68,6 @@ export default function HomePage(){
    </div><button className="panel-back" onClick={()=>go("home")}>العودة إلى الرئيسية</button></section>}
    {view==="suppliers"&&<section className="view-panel suppliers-view"><div className="supplier-panel"><p>بوابة الموردين</p><h1>ابدأ شراكتك مع وِصال</h1><p>أنشئ حسابًا لمتجرك، أرسل بياناتك للمراجعة، ثم تابع منتجاتك بعد اعتماد حسابك.</p><a href="/supplier">الدخول إلى بوابة الموردين</a><button onClick={()=>go("home")}>العودة إلى الرئيسية</button></div></section>}
   </div>
-  <footer className="wisal-footer"><button className="footer-brand" onClick={()=>go("home")}><img src="/brand/wisal-mark.svg" alt=""/> وِصال WISAL</button><span>© {new Date().getFullYear()} وِصال — جميع الحقوق محفوظة</span><a href="mailto:wisalmarketplace@gmail.com">wisalmarketplace@gmail.com</a></footer>
+  <footer className="wisal-footer"><button className="footer-brand" onClick={()=>go("home")}><img src="/brand/wisal-mark.svg" alt=""/> وِصال WISAL</button><span>© {new Date().getFullYear()} وِصال — جميع الحقوق محفوظة</span><a className="footer-qr" href="/brand/wisal-qr.svg" target="_blank" rel="noopener noreferrer" aria-label="فتح رمز وِصال الرسمي"><img src="/brand/wisal-qr.svg" alt="رمز وِصال الرسمي"/></a><a href="mailto:wisalmarketplace@gmail.com">wisalmarketplace@gmail.com</a></footer>
  </main>;
 }
