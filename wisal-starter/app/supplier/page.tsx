@@ -1,10 +1,9 @@
-"use client";
-
 import Link from "next/link";
 import SupplierRegistration from "../../components/SupplierRegistration";
 
-export default function SupplierPage({ searchParams }: { searchParams?: { type?: string | string[] } }) {
-  const requestedType = typeof searchParams?.type === "string" ? searchParams.type : "";
+export default async function SupplierPage({ searchParams }: { searchParams: Promise<{ type?: string | string[] }> }) {
+  const resolvedSearchParams = await searchParams;
+  const requestedType = typeof resolvedSearchParams.type === "string" ? resolvedSearchParams.type : "";
   const supportedTypes = ["marketplace_supplier", "restaurant", "cafe", "grocery"] as const;
   const initialBusinessType = supportedTypes.includes(requestedType as (typeof supportedTypes)[number])
     ? requestedType as (typeof supportedTypes)[number]
