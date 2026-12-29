@@ -54,3 +54,8 @@ button,a{-webkit-tap-highlight-color:transparent}button{font:inherit;cursor:poin
 }
 @media(max-width:430px) and (orientation:portrait){.wisal-header nav button{font-size:7px;padding:5px 2px}.reference-hero{height:28vh}.service-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.service-card{height:clamp(65px,11vh,90px)}.service-copy p{display:none}.product-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr))}.product-image{height:48%}}
 @media(orientation:landscape) and (max-height:500px){.wisal-header{height:46px}.development-notice{height:23px;padding:4px}.reference-hero{height:31vh}.hero-copy h1{font-size:24px}.hero-description{font-size:9px;margin:3px auto}.service-card{height:88px}.home-view{gap:4px}.home-shortcuts button{padding:4px 9px}.category-tile{height:68px}.how-steps article{min-height:115px}.wisal-footer{height:30px}}
+
+
+.footer-qr{display:flex;align-items:center;justify-content:center;flex:none;border:1px solid #e4d5f1;border-radius:8px;padding:2px;background:#fff}
+.footer-qr img{display:block;width:24px;height:24px;object-fit:contain}
+@media(max-width:760px){.footer-qr img{width:19px;height:19px}.wisal-footer{gap:6px}}
