@@ -1,4 +1,4 @@
-/* Focused mobile-first homepage spacing adjustment: shorten the hero by about half and give service cards the recovered space. */
+/* Focused mobile-first homepage spacing adjustment: shorten the hero by about half and give the three approved service cards the recovered space. */
 .home-view{
   grid-template-rows:minmax(120px,.72fr) 24px minmax(118px,1.2fr) minmax(0,.8fr) minmax(0,.75fr) !important;
   gap:5px !important;
@@ -6,7 +6,6 @@
 .reference-hero{min-height:0 !important;height:100% !important;max-height:none !important}
 .service-grid{grid-template-columns:repeat(3,minmax(0,1fr)) !important;gap:5px !important}
 .service-card{min-width:0;padding:6px 7px !important}
-.service-card.cafe{background:linear-gradient(115deg,#32c7c0 0%,#159b9c 100%)}
 .service-copy h2{white-space:normal;line-height:1.25}
 .service-copy p{display:none}
 .service-copy>span{font-size:clamp(7px,.8vw,11px);padding:5px 6px}
