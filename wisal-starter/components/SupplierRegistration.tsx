@@ -5,12 +5,11 @@ import { useRouter } from "next/navigation";
 import { supabase } from "../lib/supabase";
 import SupplierDashboard from "./SupplierDashboard";
 
-type BusinessType = "marketplace_supplier" | "restaurant" | "cafe" | "grocery";
+type BusinessType = "marketplace_supplier" | "restaurant" | "grocery";
 type SupplierRecord = { id: string; status: string; store_name: string; business_type: BusinessType; city?: string | null; country?: string | null; phone?: string | null; description?: string | null }; 
 const businessTypes: { value: BusinessType; label: string; icon: string; detail: string }[] = [
   { value: "marketplace_supplier", label: "مورد منتجات", icon: "🛍️", detail: "عرض منتجات متنوعة في السوق الإلكتروني" },
   { value: "restaurant", label: "مطعم ووجبات", icon: "🍽️", detail: "المطاعم والوجبات" },
-  { value: "cafe", label: "مقهى", icon: "☕", detail: "القهوة والمشروبات" },
   { value: "grocery", label: "بقالة واحتياجات يومية", icon: "🛒", detail: "الاحتياجات اليومية" },
 ];
 const businessTypeLabel = (value: BusinessType) => businessTypes.find((item) => item.value === value)?.label ?? "مورد منتجات";
