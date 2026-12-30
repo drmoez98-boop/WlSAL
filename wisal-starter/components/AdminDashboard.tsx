@@ -120,8 +120,8 @@ export default function AdminDashboard() {
       setMessage("إعدادات الاتصال بقاعدة البيانات غير مكتملة.");
       return;
     }
-    if (password.length < 6) {
-      setMessage("كلمة المرور الجديدة يجب ألا تقل عن 6 أحرف.");
+    if (password.length < 8) {
+      setMessage("كلمة المرور الجديدة يجب ألا تقل عن 8 أحرف.");
       return;
     }
     setBusyId("recovery");
@@ -272,7 +272,7 @@ export default function AdminDashboard() {
             {recoveryMode && <p className="text-sm leading-6 text-[#71817a]">أدخل كلمة المرور الجديدة لحساب المدير.</p>}
             <label className="block text-sm font-bold">{recoveryMode ? "كلمة المرور الجديدة" : "كلمة المرور"}
               <div className="mt-1 flex gap-2">
-                <input type={showPassword ? "text" : "password"} required minLength={6} value={password} onChange={(event) => setPassword(event.target.value)} className="min-w-0 flex-1 rounded-xl border border-[#dce4de] px-3 py-3 font-normal" />
+                <input type={showPassword ? "text" : "password"} required minLength={recoveryMode ? 8 : 1} value={password} onChange={(event) => setPassword(event.target.value)} className="min-w-0 flex-1 rounded-xl border border-[#dce4de] px-3 py-3 font-normal" />
                 <button type="button" onClick={() => setShowPassword((current) => !current)} className="shrink-0 rounded-xl border border-[#dce4de] px-3 py-2 text-sm font-bold text-[#28745d]" aria-label={showPassword ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}>
                   {showPassword ? "إخفاء" : "إظهار"}
                 </button>
