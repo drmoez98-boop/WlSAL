@@ -3,7 +3,7 @@
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
 
-type Supplier = { id: string; status: string; store_name: string; business_type: "marketplace_supplier" | "restaurant" | "cafe" | "grocery"; city?: string | null; country?: string | null; phone?: string | null; description?: string | null };
+type Supplier = { id: string; status: string; store_name: string; business_type: "marketplace_supplier" | "restaurant" | "grocery"; city?: string | null; country?: string | null; phone?: string | null; description?: string | null };
 type Category = { id: string; name: string };
 type Product = {
   id: string;
