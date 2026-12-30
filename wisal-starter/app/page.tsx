@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "../lib/supabase";
+import "./homepage-tuning.css";
 
 type Category={id:string;name:string};
 type Product={id:string;name:string;description:string|null;price:number;image_url:string|null;category_id:string|null};
@@ -8,7 +9,7 @@ type View="home"|"restaurants"|"grocery"|"market"|"categories"|"how"|"suppliers"
 const services=[
  {title:"المطاعم والوجبات",description:"المطاعم والوجبات ضمن شبكة وِصال",art:"/brand/service-restaurants.svg",tone:"restaurant",view:"restaurants" as View},
  {title:"السوق الإلكتروني",description:"منتجات متنوعة من الموردين",art:"/brand/service-marketplace.svg",tone:"market",view:"market" as View},
- {title:"البقالة والاحتياجات",description:"احتياجاتك اليومية في مكان واحد",art:"/brand/service-grocery.svg",tone:"grocery",view:"grocery" as View}
+ {title:"البقالة والاحتياجات اليومية",description:"احتياجاتك اليومية في مكان واحد",art:"/brand/service-grocery.svg",tone:"grocery",view:"grocery" as View}
 ];
 const nav=[["الخدمات","home"],["التصنيفات","categories"],["كيف يعمل وِصال؟","how"],["بوابة الموردين","suppliers"]] as const;
 const rank=(name:string)=>{const n=name.toLowerCase();const groups=[["أزياء","ازياء","ملابس","fashion"],["إلكتر","الكتر","elect"],["أطفال","اطفال","children"],["جمال","عناية","beauty"],["رياض","sport"],["كتب","book"],["مكتب","office"],["منزل","مطبخ","home"]];const i=groups.findIndex(g=>g.some(x=>n.includes(x)));return i<0?99:i;};

@@ -1,0 +1,24 @@
+/* Focused mobile-first homepage spacing adjustment: shorten the hero by about half and give the three approved service cards the recovered space. */
+.home-view{
+  grid-template-rows:minmax(120px,.72fr) 24px minmax(118px,1.2fr) minmax(0,.8fr) minmax(0,.75fr) !important;
+  gap:5px !important;
+}
+.reference-hero{min-height:0 !important;height:100% !important;max-height:none !important}
+.service-grid{grid-template-columns:repeat(3,minmax(0,1fr)) !important;gap:5px !important}
+.service-card{min-width:0;padding:6px 7px !important}
+.service-copy h2{white-space:normal;line-height:1.25}
+.service-copy p{display:none}
+.service-copy>span{font-size:clamp(7px,.8vw,11px);padding:5px 6px}
+.service-card img{width:30%;min-width:22px}
+@media(max-width:760px){
+ .home-view{grid-template-rows:minmax(120px,.72fr) 23px minmax(118px,1.2fr) minmax(0,.8fr) minmax(0,.75fr) !important;gap:4px !important}
+ .service-grid{grid-template-columns:repeat(3,minmax(0,1fr)) !important;gap:4px !important}
+ .service-card{padding:5px 4px !important;border-radius:10px}
+ .service-copy h2{font-size:clamp(8px,2.05vw,11px) !important;line-height:1.25}
+ .service-copy>span{font-size:7px;padding:4px 5px}
+ .service-card img{width:27%;min-width:18px}
+}
+@media(max-width:430px) and (orientation:portrait){
+ .home-view{grid-template-rows:minmax(120px,.72fr) 23px minmax(118px,1.2fr) minmax(0,.8fr) minmax(0,.75fr) !important}
+ .service-grid{grid-template-columns:repeat(3,minmax(0,1fr)) !important}
+}
