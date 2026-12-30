@@ -51,6 +51,9 @@ jobs:
       - name: Install dependencies
         run: cd "$WISAL_ROOT" && npm install --no-audit --no-fund
 
+      - name: Run ESLint
+        run: cd "$WISAL_ROOT" && npm run lint
+
       - name: Run automated regression tests
         run: cd "$WISAL_ROOT" && npm test
 
