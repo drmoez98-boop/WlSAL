@@ -38,7 +38,6 @@ export default function HomePage(){
    <nav aria-label="التنقل داخل وِصال">{nav.map(([label,key])=><button key={key} type="button" onClick={()=>go(key)} aria-pressed={view===key}>{label}</button>)}</nav>
    <button className="supplier-cta" onClick={()=>go("suppliers")}>انضم كمورد</button>
   </header>
-  <div className="development-notice">● نسخة تأسيسية قيد التطوير — لا توجد عمليات شراء أو دفع حقيقية حاليًا.</div>
   <div className="view-stage" aria-live="polite">
    {view==="home"&&<section className="view-panel home-view">
     <div className="reference-hero"><img className="hero-art" src="/brand/home-hero.svg" alt="عربة تسوق ومنتجات وأفق مدينة الرياض"/><div className="hero-copy">
@@ -46,10 +45,12 @@ export default function HomePage(){
      <p className="hero-description">شبكة وِصال تربط العملاء بالتجار والموردين ومقدمي الخدمات، عبر واجهة عربية موحدة وتجربة واضحة وموثوقة.</p>
      <div className="hero-actions"><button className="hero-primary" onClick={()=>go("market")}>استكشف شبكة وِصال ←</button><button className="hero-secondary" onClick={()=>go("suppliers")}>اعرض منتجاتك</button></div>
     </div></div>
+    <div className="development-notice">● نسخة تأسيسية قيد التطوير — لا توجد عمليات شراء أو دفع حقيقية حاليًا.</div>
     <div className="service-grid">{services.map(s=><button key={s.view} type="button" className={"service-card "+s.tone} onClick={()=>go(s.view)}>
      <div className="service-copy"><h2>{s.title}</h2><p>{s.description}</p><span>اكتشف الخدمة ←</span></div><img src={s.art} alt="" aria-hidden="true"/>
     </button>)}</div>
-    <div className="home-shortcuts"><button onClick={()=>go("categories")}>تصفح التصنيفات ←</button><button onClick={()=>go("how")}>كيف يعمل وِصال؟ ←</button></div>
+    <section className="home-categories" aria-label="تصنيفات المنتجات"><div className="home-section-title"><span/>تصفح بسهولة .. تصنيفات متنوعة<span/></div><div className="home-category-row">{categories.slice(0,8).map((cat,i)=><button key={cat.id} className={"home-category category-"+(i%8)} onClick={()=>choose(cat.id)}><i>{["⌂","▤","▣","⚽","✿","♧","▦","◆"][i]}</i><span>{cat.name}</span></button>)}</div></section>
+    <section className="home-how" aria-label="كيف يعمل وِصال؟"><div className="home-how-title"><h2>كيف يعمل وِصال؟</h2><span>١ المورد ينضم</span><span>٢ العميل يتصفح</span><span>٣ وِصال ينظم العملية</span></div><div className="home-how-copy"><p>يسجل المورد بياناته ويعرض منتجاته بعد اعتماد حسابه.</p><p>يتصفح العميل المنتجات المنشورة من الموردين.</p><p>تدار الخدمات وفق السياسات والإجراءات المعتمدة.</p></div></section>
    </section>}
    {service&&view!=="market"&&<section className={"view-panel service-view "+service.tone}>
     <img src={service.art} alt="" aria-hidden="true"/><div><p>إحدى خدمات شبكة وِصال</p><h1>{service.title}</h1><p>{service.description}. هذه المساحة قيد التجهيز، وستظهر الجهات المشاركة بعد استكمال اعتمادها.</p><strong>الخدمة قيد الإعداد — لا توجد طلبات أو مدفوعات مفعّلة.</strong><div className="hero-actions"><a className="hero-primary" href={"/supplier?type="+servicePartnerType[view]}>سجّل نشاطك في وِصال</a><button className="hero-secondary" onClick={()=>go("market")}>تصفح السوق الإلكتروني</button><button className="panel-back" onClick={()=>go("home")}>العودة إلى الرئيسية</button></div></div>
