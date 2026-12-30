@@ -9,7 +9,7 @@ type Supplier = {
   id: string;
   user_id: string;
   store_name: string;
-  business_type: "marketplace_supplier" | "restaurant" | "cafe" | "grocery";
+  business_type: "marketplace_supplier" | "restaurant" | "grocery";
   city: string | null;
   country: string | null;
   phone: string | null;
