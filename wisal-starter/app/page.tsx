@@ -40,11 +40,11 @@ export default function HomePage(){
   <div className="view-stage" aria-live="polite">
    {view==="home"&&<section className="view-panel home-view">
     <div className="reference-hero"><img className="hero-art" src="/brand/home-hero.svg" alt="عربة تسوق ومنتجات وأفق مدينة الرياض"/><div className="hero-copy">
-     <p className="hero-eyebrow">سوق عربي متعدد الموردين</p><h1>كل ما تبحث عنه، <span>في وِصال.</span></h1>
+     <p className="hero-eyebrow">وِصال .. سوقك العربي الشامل</p><h1>كل ما تحتاجه، <span>في مكان واحد.</span></h1>
      <p className="hero-description">شبكة وِصال تربط العملاء بالتجار والموردين ومقدمي الخدمات، عبر واجهة عربية موحدة وتجربة واضحة وموثوقة.</p>
-     <div className="hero-actions"><button className="hero-primary" onClick={()=>go("market")}>استكشف شبكة وِصال ←</button><button className="hero-secondary" onClick={()=>go("suppliers")}>اعرض منتجاتك</button></div>
+     <div className="hero-actions"><button className="hero-primary" onClick={()=>go("market")}>ابدأ التسوق الآن ←</button><button className="hero-secondary" onClick={()=>go("categories")}>اكتشف خدماتنا</button></div>
     </div></div>
-    <div className="development-notice">● نسخة تأسيسية قيد التطوير — لا توجد عمليات شراء أو دفع حقيقية حاليًا.</div>
+    <div className="development-notice">✦ مع وِصال .. تسوق بذكاء وسهولة وأمان</div>
     <div className="service-grid">{services.map(s=><button key={s.view} type="button" className={"service-card "+s.tone} onClick={()=>go(s.view)}>
      <div className="service-copy"><h2>{s.title}</h2><p>{s.description}</p><span>اكتشف الخدمة ←</span></div><img src={s.art} alt="" aria-hidden="true"/>
     </button>)}</div>
