@@ -31,6 +31,7 @@ export default function HomePage(){
  const go=(next:View)=>{setView(next);if(next==="market")setPage(0);};
  const choose=(id:string)=>{setCategory(old=>old===id?null:id);setPage(0);go("market");};
  const service=services.find(s=>s.view===view);
+ const servicePartnerType:Record<string,string>={restaurants:"restaurant",grocery:"grocery",cafes:"cafe",market:"marketplace_supplier"};
  return <main className="wisal-app" dir="rtl">
   <header className="wisal-header">
    <button className="wisal-logo" onClick={()=>go("home")} aria-label="الرئيسية"><img src="/brand/wisal-horizontal.svg" alt="وِصال WISAL"/></button>
@@ -51,7 +52,7 @@ export default function HomePage(){
     <div className="home-shortcuts"><button onClick={()=>go("categories")}>تصفح التصنيفات ←</button><button onClick={()=>go("how")}>كيف يعمل وِصال؟ ←</button></div>
    </section>}
    {service&&view!=="market"&&<section className={"view-panel service-view "+service.tone}>
-    <img src={service.art} alt="" aria-hidden="true"/><div><p>إحدى خدمات شبكة وِصال</p><h1>{service.title}</h1><p>{service.description}. هذه المساحة قيد التجهيز، وستظهر الجهات المشاركة بعد استكمال اعتمادها.</p><strong>الخدمة قيد الإعداد — لا توجد طلبات أو مدفوعات مفعّلة.</strong><button className="panel-back" onClick={()=>go("home")}>العودة إلى الرئيسية</button></div>
+    <img src={service.art} alt="" aria-hidden="true"/><div><p>إحدى خدمات شبكة وِصال</p><h1>{service.title}</h1><p>{service.description}. هذه المساحة قيد التجهيز، وستظهر الجهات المشاركة بعد استكمال اعتمادها.</p><strong>الخدمة قيد الإعداد — لا توجد طلبات أو مدفوعات مفعّلة.</strong><div className="hero-actions"><a className="hero-primary" href={"/supplier?type="+servicePartnerType[view]}>سجّل نشاطك في وِصال</a><button className="hero-secondary" onClick={()=>go("market")}>تصفح السوق الإلكتروني</button><button className="panel-back" onClick={()=>go("home")}>العودة إلى الرئيسية</button></div></div>
    </section>}
    {view==="categories"&&<section className="view-panel categories-view"><div className="section-heading"><span/><h1>تصفح بسهولة .. تصنيفات متنوعة</h1><span/></div>
     {loading?<p className="empty-note">جارٍ تحميل التصنيفات...</p>:categories.length===0?<p className="empty-note">لا توجد تصنيفات متاحة حاليًا.</p>:<div className="category-grid">{categories.map((c,i)=><button key={c.id} className={"category-tile category-"+(i%8)} onClick={()=>choose(c.id)}><i>{["✦","▣","♧","✿","◉","▤","▦","⌂"][i%8]}</i><span>{c.name}</span></button>)}</div>}
@@ -66,7 +67,7 @@ export default function HomePage(){
     <article><b>٢</b><i>⌕</i><h2>العميل يتصفح</h2><p>يتصفح العميل المنتجات والخدمات المتاحة في شبكة وِصال.</p></article>
     <article><b>٣</b><i>✓</i><h2>وِصال ينظم العملية</h2><p>تُنظَّم الخدمات وفق السياسات والإجراءات المعتمدة.</p></article>
    </div><button className="panel-back" onClick={()=>go("home")}>العودة إلى الرئيسية</button></section>}
-   {view==="suppliers"&&<section className="view-panel suppliers-view"><div className="supplier-panel"><p>بوابة الموردين</p><h1>ابدأ شراكتك مع وِصال</h1><p>أنشئ حسابًا لمتجرك، أرسل بياناتك للمراجعة، ثم تابع منتجاتك بعد اعتماد حسابك.</p><a href="/supplier">الدخول إلى بوابة الموردين</a><button onClick={()=>go("home")}>العودة إلى الرئيسية</button></div></section>}
+   {view==="suppliers"&&<section className="view-panel suppliers-view"><div className="supplier-panel"><p>بوابة الموردين</p><h1>ابدأ شراكتك مع وِصال</h1><p>أنشئ حسابًا لمتجرك، أرسل بياناتك للمراجعة، ثم تابع منتجاتك بعد اعتماد حسابك.</p><a href="/supplier?type=marketplace_supplier">التسجيل كمورد للسوق الإلكتروني</a><button onClick={()=>go("market")}>تصفح السوق الإلكتروني</button><button onClick={()=>go("home")}>العودة إلى الرئيسية</button></div></section>}
   </div>
   <footer className="wisal-footer"><button className="footer-brand" onClick={()=>go("home")}><img src="/brand/wisal-mark.svg" alt=""/> وِصال WISAL</button><span>© {new Date().getFullYear()} وِصال — جميع الحقوق محفوظة</span><a className="footer-qr" href="/brand/wisal-qr.svg" target="_blank" rel="noopener noreferrer" aria-label="فتح رمز وِصال الرسمي"><img src="/brand/wisal-qr.svg" alt="رمز وِصال الرسمي"/></a><a href="mailto:wisalmarketplace@gmail.com">wisalmarketplace@gmail.com</a></footer>
  </main>;
