@@ -106,8 +106,8 @@ export default function SupplierRegistration({ initialBusinessType = "marketplac
       setMessage("يرجى إدخال اسم النشاط ورقم الهاتف واختيار نوع الشراكة.");
       return;
     }
-    if (mode === "recovery" && password.length < 6) {
-      setMessage("كلمة المرور الجديدة يجب ألا تقل عن 6 أحرف.");
+    if (mode === "recovery" && password.length < 8) {
+      setMessage("كلمة المرور الجديدة يجب ألا تقل عن 8 أحرف.");
       return;
     }
     setBusy(true);
@@ -166,7 +166,7 @@ export default function SupplierRegistration({ initialBusinessType = "marketplac
         <input id="supplier-email" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className="mb-3 w-full rounded-xl border border-[#dce4de] px-3 py-3 outline-none focus:border-[#28745d]" placeholder="name@example.com" />
         <label className="mb-1 block text-sm font-bold" htmlFor="supplier-password">{mode === "recovery" ? "كلمة المرور الجديدة" : "كلمة المرور"}</label>
         <div className="relative mb-3">
-          <input id="supplier-password" type={showPassword ? "text" : "password"} required minLength={6} autoComplete={mode === "signup" ? "new-password" : "current-password"} value={password} onChange={(e) => setPassword(e.target.value)} className="w-full rounded-xl border border-[#dce4de] px-3 py-3 pl-20 outline-none focus:border-[#28745d]" placeholder="ستة أحرف على الأقل" />
+          <input id="supplier-password" type={showPassword ? "text" : "password"} required minLength={mode === "signup" || mode === "recovery" ? 8 : 1} autoComplete={mode === "signup" || mode === "recovery" ? "new-password" : "current-password"} value={password} onChange={(e) => setPassword(e.target.value)} className="w-full rounded-xl border border-[#dce4de] px-3 py-3 pl-20 outline-none focus:border-[#28745d]" placeholder="ثمانية أحرف على الأقل" />
           <button type="button" onClick={() => setShowPassword((visible) => !visible)} aria-label={showPassword ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"} className="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-bold text-[#28745d]">{showPassword ? "إخفاء" : "إظهار"}</button>
         </div>
         {mode !== "recovery" && <>
