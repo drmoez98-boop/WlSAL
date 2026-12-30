@@ -159,7 +159,7 @@ export default function SupplierDashboard({
         <div>
           <p className="text-sm font-bold text-[#28745d]">لوحة المورد</p>
           <h3 className="mt-1 text-2xl font-black">{profileName}</h3>
-          <p className="mt-2 text-sm text-[#71817a]">{({ marketplace_supplier: "مورد منتجات", restaurant: "مطعم ووجبات", cafe: "مقهى", grocery: "بقالة واحتياجات يومية" } as Record<string, string>)[supplier.business_type] ?? "شريك وِصال"} · {[profileCity, profileCountry].filter(Boolean).join("، ")}</p>
+          <p className="mt-2 text-sm text-[#71817a]">{({ marketplace_supplier: "مورد منتجات", restaurant: "مطعم ووجبات", grocery: "بقالة واحتياجات يومية" } as Record<string, string>)[supplier.business_type] ?? "شريك وِصال"} · {[profileCity, profileCountry].filter(Boolean).join("، ")}</p>
         </div>
         <button type="button" onClick={onSignOut} className="rounded-xl border border-[#dce4de] px-4 py-2 text-sm font-bold">تسجيل الخروج</button>
       </div>
@@ -199,7 +199,7 @@ export default function SupplierDashboard({
 
       {supplier.status === "approved" && (
         <form onSubmit={handleAddProduct} className="mt-6 rounded-2xl border border-[#e6e9e4] p-4 md:p-5">
-          <h4 className="text-lg font-black">{supplier.business_type === "restaurant" ? "إضافة صنف إلى قائمة الطعام" : supplier.business_type === "cafe" ? "إضافة مشروب أو صنف للمقهى" : supplier.business_type === "grocery" ? "إضافة صنف إلى كتالوج البقالة" : "إضافة منتج جديد"}</h4>
+          <h4 className="text-lg font-black">{supplier.business_type === "restaurant" ? "إضافة صنف إلى قائمة الطعام" : supplier.business_type === "grocery" ? "إضافة صنف إلى كتالوج البقالة" : "إضافة منتج جديد"}</h4>
           <p className="mt-1 text-xs leading-6 text-[#71817a]">سيُحفظ الصنف كمسودة غير منشورة. لا توجد طلبات أو مدفوعات مفعّلة، والنشر بعد مراجعة الإدارة فقط.</p>
           <div className="mt-4 grid gap-3 md:grid-cols-2">
             <label className="text-sm font-bold">{supplier.business_type === "marketplace_supplier" ? "اسم المنتج" : "اسم الصنف"}
@@ -230,7 +230,7 @@ export default function SupplierDashboard({
 
       <div className="mt-6">
           <div className="flex items-center justify-between gap-3">
-              <h4 className="text-lg font-black">{supplier.business_type === "restaurant" ? "أصناف قائمة الطعام" : supplier.business_type === "cafe" ? "أصناف قائمة المقهى" : supplier.business_type === "grocery" ? "أصناف كتالوج البقالة" : "منتجات متجري"}</h4>
+              <h4 className="text-lg font-black">{supplier.business_type === "restaurant" ? "أصناف قائمة الطعام" : supplier.business_type === "grocery" ? "أصناف كتالوج البقالة" : "منتجات متجري"}</h4>
               <span className="rounded-full bg-[#edf4f0] px-3 py-1 text-sm font-bold">{products.length} منتج</span>
             </div>
             {loading ? <p className="py-6 text-sm text-[#71817a]">جارٍ تحميل المنتجات...</p> : products.length === 0 ? <p className="mt-3 rounded-xl bg-[#f7f8f5] p-4 text-sm text-[#71817a]">لا توجد منتجات مسجلة في متجرك حتى الآن.</p> : (
