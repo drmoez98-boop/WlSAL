@@ -87,3 +87,19 @@ button,a{-webkit-tap-highlight-color:transparent}button{font:inherit;cursor:poin
  .home-section-title{font-size:9px}.home-category i{font-size:12px}.home-category span{font-size:6px}
  .service-copy h2{font-size:9px}.service-copy p{font-size:6px}.service-copy>span{font-size:6px;padding:3px 5px}
 }
+
+
+/* Tighten the homepage stack and remove unnecessary vertical whitespace. */
+.view-stage{padding-top:0;padding-bottom:3px}
+.view-panel{gap:6px}
+.home-view{grid-template-rows:minmax(0,38fr) 27px minmax(0,20fr) minmax(0,17fr) minmax(0,18fr);gap:4px}
+.reference-hero{margin:0;align-self:stretch}
+.development-notice{margin:0;min-height:0}
+.service-grid,.home-categories,.home-how{margin:0}
+@media(max-width:760px){
+ .home-view{grid-template-rows:minmax(0,38fr) 22px minmax(0,20fr) minmax(0,17fr) minmax(0,18fr);gap:3px}
+ .view-stage{padding:0 5px 2px}
+}
+@media(orientation:landscape) and (max-height:500px){
+ .home-view{grid-template-rows:minmax(0,39fr) 18px minmax(0,20fr) minmax(0,17fr) minmax(0,18fr);gap:2px}
+}
