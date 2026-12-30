@@ -103,3 +103,17 @@ button,a{-webkit-tap-highlight-color:transparent}button{font:inherit;cursor:poin
 @media(orientation:landscape) and (max-height:500px){
  .home-view{grid-template-rows:minmax(0,39fr) 18px minmax(0,20fr) minmax(0,17fr) minmax(0,18fr);gap:2px}
 }
+
+
+/* Zero vertical separation: stack homepage sections directly together. */
+.view-stage,.view-panel,.home-view{gap:0!important;row-gap:0!important}
+.view-stage,.view-panel{padding-top:0!important;padding-bottom:0!important;margin-top:0!important;margin-bottom:0!important}
+.home-view{grid-template-rows:none!important;grid-auto-rows:auto;align-content:start;row-gap:0!important;padding-top:0!important;padding-bottom:0!important;margin-top:0!important;margin-bottom:0!important}
+.reference-hero,.development-notice,.service-grid,.home-categories,.home-how{margin-top:0!important;margin-bottom:0!important}
+.reference-hero,.development-notice,.service-grid,.home-categories,.home-how{align-self:stretch}
+@media(max-width:760px){
+ .view-stage,.view-panel,.home-view{gap:0!important;row-gap:0!important;padding-top:0!important;padding-bottom:0!important}
+}
+@media(orientation:landscape) and (max-height:500px){
+ .view-stage,.view-panel,.home-view{gap:0!important;row-gap:0!important;padding-top:0!important;padding-bottom:0!important}
+}
