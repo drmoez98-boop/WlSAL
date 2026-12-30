@@ -87,3 +87,31 @@ button,a{-webkit-tap-highlight-color:transparent}button{font:inherit;cursor:poin
  .home-section-title{font-size:9px}.home-category i{font-size:12px}.home-category span{font-size:6px}
  .service-copy h2{font-size:9px}.service-copy p{font-size:6px}.service-copy>span{font-size:6px;padding:3px 5px}
 }
+
+/* Tight homepage layout: remove the empty vertical bands between every section. */
+.view-stage{padding-bottom:0}
+.home-view{
+  grid-template-rows:minmax(0,34fr) 25px minmax(0,18fr) minmax(0,19fr) minmax(0,20fr);
+  row-gap:0;
+  column-gap:0;
+}
+.home-view>.reference-hero,
+.home-view>.development-notice,
+.home-view>.service-grid,
+.home-view>.home-categories,
+.home-view>.home-how{margin-block:0}
+.home-categories{gap:0}
+.home-how{gap:2px;padding-block:3px}
+.service-grid{gap:5px}
+.home-category-row{gap:4px}
+@media(max-width:760px){
+  .home-view{grid-template-rows:minmax(0,34fr) 22px minmax(0,18fr) minmax(0,19fr) minmax(0,20fr);row-gap:0}
+  .home-categories{gap:0}
+  .home-how{gap:1px;padding-block:2px}
+  .service-grid{gap:3px}
+  .home-category-row{gap:2px}
+}
+@media(orientation:landscape) and (max-height:500px){
+  .home-view{grid-template-rows:minmax(0,34fr) 19px minmax(0,18fr) minmax(0,19fr) minmax(0,20fr);row-gap:0}
+  .home-how{gap:0;padding-block:1px}
+}
