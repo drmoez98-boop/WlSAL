@@ -44,7 +44,7 @@ export default function HomePage(){
      <p className="hero-description">شبكة وِصال تربط العملاء بالتجار والموردين ومقدمي الخدمات، عبر واجهة عربية موحدة وتجربة واضحة وموثوقة.</p>
      <div className="hero-actions"><button className="hero-primary" onClick={()=>go("market")}>ابدأ التسوق الآن ←</button><button className="hero-secondary" onClick={()=>go("categories")}>اكتشف خدماتنا</button></div>
     </div></div>
-    <div className="development-notice">✦ مع وِصال .. تسوق بذكاء وسهولة وأمان</div>
+    <div className="development-notice">تنويه: خدمات الشراء والدفع الإلكتروني غير مفعّلة حاليًا.</div>
     <div className="service-grid">{services.map(s=><button key={s.view} type="button" className={"service-card "+s.tone} onClick={()=>go(s.view)}>
      <div className="service-copy"><h2>{s.title}</h2><p>{s.description}</p><span>اكتشف الخدمة ←</span></div><img src={s.art} alt="" aria-hidden="true"/>
     </button>)}</div>
