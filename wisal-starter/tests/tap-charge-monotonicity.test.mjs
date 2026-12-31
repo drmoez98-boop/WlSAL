@@ -11,6 +11,8 @@ test("CI applies the monotonic Tap charge state migration before refund tests", 
   assert.match(migration, /v_intent\.status in \('captured','partially_refunded','refunded','disputed'\)/);
   assert.match(migration, /p_provider_status <> 'CAPTURED'/);
   assert.match(migration, /ignored_stale/);
+  assert.match(migration, /p_provider_status is null/);
+  assert.match(migration, /p_currency is distinct from 'SAR'/);
   assert.match(migration, /revoke all on function public\.wisal_apply_tap_charge_event_v1[\s\S]*service_role/);
   assert.match(integration, /ci-capture-after-shipped-001/);
   assert.match(integration, /ci-stale-failed-001/);
