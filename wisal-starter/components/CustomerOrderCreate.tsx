@@ -18,6 +18,7 @@ export default function CustomerOrderCreate() {
   const [message,setMessage]=useState("");
   const requestKey=useRef<string|null>(null);
   const load=useCallback(async()=>{
+    await Promise.resolve();
     if(!supabase){setMessage("المتجر غير متصل بقاعدة البيانات.");setLoading(false);return;}
     const {data,error}=await supabase.from("wisal_storefront_products")
       .select("id,name,price,stock,image_url").order("created_at",{ascending:false}).limit(80);
@@ -42,7 +43,7 @@ export default function CustomerOrderCreate() {
     if(!requestKey.current)requestKey.current=crypto.randomUUID();
     setSaving(true);
     try{
-      const response=await fetch("/api/orders",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({requestKey:requestKey.current,items:cart.map(x=>({productId:x.product.id,quantity:x.quantity})),city,district,address:undefined,deliveryAddress:address,phone})});
+      const response=await fetch("/api/orders",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({requestKey:requestKey.current,items:cart.map(x=>({productId:x.product.id,quantity:x.quantity})),city,district,deliveryAddress:address,phone})});
       const result=await response.json().catch(()=>({}));
       if(!response.ok){setMessage(result.error||"تعذر إنشاء الطلب.");return;}
       requestKey.current=null;setCart([]);
