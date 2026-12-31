@@ -109,3 +109,16 @@ The following is an engineering status snapshot, not legal approval or permissio
 - [ ] Production backup remains outstanding. The current Supabase Free plan does not provide automatic daily backups; manual CLI backup requires secure access to the database connection string and encrypted off-CI storage. No production credentials or dump were handled in this work.
 - [ ] Supabase leaked-password protection remains unavailable on the current Free plan. Do not upgrade without separate owner approval.
 - [ ] Vercel deployment remains blocked by the reported Free-plan daily deployment cap; no further deployment attempt or plan upgrade was made.
+
+
+## 9. Read-only production verification — 2026-12-31
+
+A read-only check against the linked Supabase production project confirmed:
+- Project health: ACTIVE_HEALTHY; PostgreSQL 17.12; organization plan remains Free.
+- Current rows: orders=0, order_items=0, payment_intents=0, payment_events=0, payment_ledger_entries=0, order_notification_outbox=0.
+- Browser-role access: anon and authenticated have no SELECT on payment_intents or order_status_history.
+- Checkout RPC privileges: anon EXECUTE=false; authenticated EXECUTE=false; service_role EXECUTE=true.
+- The latest recorded production migration remains `20261231134300_wisal_security_invoker_and_notification_dedupe`. The concurrent-checkout wrapper migration `20261231235900` is not present in the production migration history and has not been applied.
+- These are point-in-time counts and privilege checks, not proof of backup/recovery or end-to-end hosted authentication.
+
+The four RLS-enabled/no-policy advisor findings remain on private order/payment tables; direct browser SELECT was verified false for payment_intents and order_status_history. Do not add broad browser policies merely to silence these informational findings.
