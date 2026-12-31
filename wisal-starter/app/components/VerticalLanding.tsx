@@ -10,13 +10,12 @@ type VerticalLandingProps = {
   benefits: string[];
   steps: string[];
   accent: string;
-  partnerType?: "marketplace_supplier" | "restaurant" | "cafe" | "grocery";
+  partnerType?: "marketplace_supplier" | "restaurant" | "grocery";
 };
 
 const networkServices = [
   { href: "/restaurants", icon: "🍽️", title: "المطاعم والوجبات", description: "اكتشف وجهة المطاعم ضمن شبكة وِصال." },
   { href: "/grocery", icon: "🛒", title: "البقالة والاحتياجات", description: "الاحتياجات اليومية ومستلزمات المنزل." },
-  { href: "/cafes", icon: "☕", title: "المقاهي", description: "القهوة والمشروبات من المقاهي الشريكة." },
   { href: "/marketplace", icon: "🛍️", title: "السوق الإلكتروني", description: "منتجات متنوعة من شبكة الموردين." },
 ];
 
@@ -29,7 +28,6 @@ export default function VerticalLanding({ eyebrow, title, description, icon, ben
           <nav aria-label="التنقل الرئيسي" className="flex flex-wrap items-center gap-2 text-sm font-bold">
             <Link href="/restaurants" className="rounded-xl px-3 py-2 text-[#52645f] transition hover:bg-[#edf4f0] hover:text-[#28634f]">المطاعم</Link>
             <Link href="/grocery" className="rounded-xl px-3 py-2 text-[#52645f] transition hover:bg-[#edf4f0] hover:text-[#28634f]">البقالة</Link>
-            <Link href="/cafes" className="rounded-xl px-3 py-2 text-[#52645f] transition hover:bg-[#edf4f0] hover:text-[#28634f]">المقاهي</Link>
             <Link href="/marketplace" className="rounded-xl px-3 py-2 text-[#52645f] transition hover:bg-[#edf4f0] hover:text-[#28634f]">السوق</Link>
           </nav>
         </div>
