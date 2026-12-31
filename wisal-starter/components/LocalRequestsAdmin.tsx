@@ -59,7 +59,11 @@ export default function LocalRequestsAdmin() {
     } finally { setLoading(false); }
   }, [token]);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    // Load requests after the admin panel mounts and the browser session is available.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void load();
+  }, [load]);
 
   async function update(item: LocalRequest, status: RequestStatus) {
     const accessToken = await token();
