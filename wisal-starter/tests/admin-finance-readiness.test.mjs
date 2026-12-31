@@ -40,3 +40,11 @@ test("admin finance API exposes refund and double-entry journal records without 
   assert.match(panel, /دفتر الأستاذ مزدوج القيد/);
   assert.match(panel, /مدين .*دائن/);
 });
+
+
+test("admin finance panel reads private order cost snapshots and keeps them out of customer APIs", () => {
+  assert.match(route, /wisal_order_item_cost_snapshots/);
+  assert.match(route, /costSnapshotsLoaded/);
+  assert.match(panel, /لقطات التكلفة الداخلية للطلبات/);
+  assert.match(panel, /لا تظهر للعملاء أو الموردين/);
+});
