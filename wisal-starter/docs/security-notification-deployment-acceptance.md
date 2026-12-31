@@ -1,7 +1,7 @@
 # WISAL validation: security, notifications, and deployment
 
 ## Scope and safety
-This branch adds a customer-safe in-app notification outbox and contract tests. It does not apply SQL to production, send external messages, enable payment, or dispatch couriers.
+This branch adds a customer-safe in-app notification outbox and contract tests. The order-lifecycle and notification SQL migrations have now been applied to the linked WISAL database after a rollback-only SQL dry run. The database still has zero orders and zero payment intents. No external messages, payment collection, or courier dispatch are enabled.
 
 ## Automated checks
 Run from `wisal-starter`:
@@ -11,7 +11,7 @@ npm run lint
 npm test
 npm run delivery:test
 npm run build
-``
+```
 The notification contract tests are static migration checks. They do not replace database integration tests.
 
 ## Required disposable-database acceptance (not yet executed)
