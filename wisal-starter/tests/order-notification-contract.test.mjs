@@ -29,3 +29,29 @@ test("notifications are idempotent and do not send externally", () => {
 test("supplier identity and internal commercial fields are absent from customer messages", () => {
   assert.doesNotMatch(migration, /supplier_name|supplier_id|supplier_supply_price|wisal_margin|procurement/i);
 });
+
+const orderMigration = await readFile(new URL("../supabase/migrations/20261231210000_wisal_atomic_order_creation_and_stock_reservation.sql", import.meta.url), "utf8");
+const ordersApi = await readFile(new URL("../app/api/orders/route.ts", import.meta.url), "utf8");
+const statusApi = await readFile(new URL("../app/api/orders/status/route.ts", import.meta.url), "utf8");
+
+test("order creation is server-only, idempotent, and locks stock rows", () => {
+  assert.match(orderMigration, /for update of p/i);
+  assert.match(orderMigration, /orders_checkout_request_key_uidx/i);
+  assert.match(orderMigration, /grant execute on function public\.wisal_create_order_atomic[\\s\\S]*to service_role/i);
+  assert.match(orderMigration, /from public,\s*anon,\s*authenticated/i);
+  assert.match(ordersApi, /auth\.role !== \"customer\"/);
+});
+
+test("expiry is bounded and paid orders are excluded from stock release", () => {
+  assert.match(orderMigration, /for update skip locked/i);
+  assert.match(orderMigration, /p_limit > 500/i);
+  assert.match(orderMigration, /new\.payment_status <> 'paid'/i);
+  assert.match(orderMigration, /stock_released_at is null/i);
+});
+
+test("supplier and admin status transitions enforce payment and fulfilment gates", () => {
+  assert.match(statusApi, /order\.payment_status !== \"paid\"/);
+  assert.match(statusApi, /lines\.every/);
+  assert.match(statusApi, /handed_to_courier/);
+  assert.match(statusApi, /payment_status\", current\.payment_status/);
+});
