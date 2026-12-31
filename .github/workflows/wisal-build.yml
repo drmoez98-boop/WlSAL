@@ -79,16 +79,28 @@ jobs:
           --health-timeout 5s
           --health-retries 20
     steps:
-      - name: Check out immutable PR source
-        uses: actions/checkout@v4
+      - name: Download immutable PR source archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WISAL_SOURCE_REF: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          curl -fsSL \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/zipball/$WISAL_SOURCE_REF" \
+            -o source.zip
+          unzip -q source.zip -d source
+          ROOT="$(find source -mindepth 1 -maxdepth 1 -type d -print -quit)"
+          test -n "$ROOT"
+          echo "WISAL_ROOT=$ROOT/wisal-starter" >> "$GITHUB_ENV"
       - name: Install PostgreSQL client
         run: |
           sudo apt-get update
           sudo apt-get install -y postgresql-client
-      - name: Run disposable PostgreSQL multi-session checkout tests
-        working-directory: wisal-starter
+      - name: Run disposable PostgreSQL multi-session checkout and restore tests
         env:
           DATABASE_URL: postgresql://postgres:postgres@localhost:5432/wisal_test
         run: |
+          cd "$WISAL_ROOT"
           bash scripts/run-concurrency-integration.sh
           bash scripts/run-backup-restore-smoke.sh
