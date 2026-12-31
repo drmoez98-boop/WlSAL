@@ -21,6 +21,7 @@ export default function OrdersPanel({ mode }: { mode: "customer" | "supplier" | 
     return data.session?.access_token ?? null;
   }, []);
   const load = useCallback(async () => {
+    await Promise.resolve();
     const accessToken = await token();
     if (!accessToken) { setMessage("سجّل الدخول لعرض الطلبات."); setLoading(false); return; }
     const response = await fetch("/api/orders",{headers:{Authorization:"Bearer "+accessToken},cache:"no-store"});
