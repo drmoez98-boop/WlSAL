@@ -55,8 +55,9 @@ export function assertPaymentTransition(current, next) {
   return true;
 }
 
-export function assertMarketplaceSplit({ capturedAmountMinor, destinations }) {
+export function assertMarketplaceSplit({ capturedAmountMinor, destinations, marketplaceRetainedMinor = 0 }) {
   if (!Number.isSafeInteger(capturedAmountMinor) || capturedAmountMinor <= 0) throw new TypeError("Captured amount must be positive minor units");
+  if (!Number.isSafeInteger(marketplaceRetainedMinor) || marketplaceRetainedMinor < 0) throw new TypeError("Marketplace retained amount must be non-negative minor units");
   if (!Array.isArray(destinations) || destinations.length === 0) throw new TypeError("At least one approved destination is required");
   const seen = new Set();
   const normalized = destinations.map((entry) => {
@@ -67,7 +68,9 @@ export function assertMarketplaceSplit({ capturedAmountMinor, destinations }) {
     return Object.freeze({ destinationId: entry.destinationId, amountMinor: entry.amountMinor });
   });
   const sum = normalized.reduce((total, item) => total + item.amountMinor, 0);
-  if (sum !== capturedAmountMinor) throw new RangeError("Marketplace split must exactly equal the captured amount");
+  if (sum + marketplaceRetainedMinor !== capturedAmountMinor) {
+    throw new RangeError("Destination amounts plus the marketplace retained balance must exactly equal the captured amount");
+  }
   return Object.freeze(normalized);
 }
 
