@@ -6,13 +6,6 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const fail = (message: string, status: number) => NextResponse.json({ error: message }, { status });
-const orderTransitions: Record<string, string[]> = {
-  pending: ["confirmed", "cancelled"],
-  confirmed: ["shipped", "cancelled"],
-  shipped: ["delivered"],
-  delivered: [],
-  cancelled: [],
-};
 const lineTransitions: Record<string, string[]> = {
   pending: ["accepted"],
   accepted: ["preparing"],
