@@ -13,6 +13,7 @@ type Product = {
   price: number;
   stock: number | null;
   image_url: string | null;
+  category_id?: string | null;
   is_active: boolean | null;
   created_at: string | null;
 };
@@ -28,6 +29,7 @@ export default function SupplierDashboard({
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [editingProductId, setEditingProductId] = useState<string | null>(null);
   const [message, setMessage] = useState("");
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
@@ -53,7 +55,7 @@ export default function SupplierDashboard({
     const [productResult, categoryResult] = await Promise.all([
       supabase
         .from("products")
-        .select("id,name,description,price,stock,image_url,is_active,created_at")
+        .select("id,name,description,price,stock,image_url,category_id,is_active,created_at")
         .eq("supplier_id", supplier.id)
         .order("created_at", { ascending: false }),
       supabase.from("categories").select("id,name").eq("is_active", true).order("name"),
@@ -138,13 +140,14 @@ export default function SupplierDashboard({
         return;
       }
 
-      const response = await fetch("/api/supplier/products", {
-        method: "POST",
+      const response = await fetch(editingProductId ? "/api/supplier/products/update" : "/api/supplier/products", {
+        method: editingProductId ? "PATCH" : "POST",
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${accessToken}`,
         },
         body: JSON.stringify({
+          ...(editingProductId ? { productId: editingProductId } : {}),
           categoryId: categoryId || null,
           name: name.trim(),
           description: description.trim(),
@@ -159,7 +162,7 @@ export default function SupplierDashboard({
         return;
       }
       let imageMessage = "";
-      if (imageFile && typeof result.product?.id === "string") {
+      if (!editingProductId && imageFile && typeof result.product?.id === "string") {
         const formData = new FormData();
         formData.set("productId", result.product.id);
         formData.set("image", imageFile);
@@ -177,6 +180,7 @@ export default function SupplierDashboard({
           imageMessage = " تم رفع الصورة للمراجعة الخاصة.";
         }
       }
+      setEditingProductId(null);
       setName("");
       setDescription("");
       setPrice("");
@@ -184,7 +188,7 @@ export default function SupplierDashboard({
       setCategoryId("");
       setImageUrl("");
       setImageFile(null);
-      setMessage((supplier.business_type === "marketplace_supplier" ? "تم حفظ المنتج كمسودة غير منشورة. النشر من اختصاص إدارة وِصال." : "تم حفظ الصنف كمسودة غير منشورة. ستراجعه الإدارة قبل إتاحته للعملاء.") + imageMessage);
+      setMessage((editingProductId ? "تم تحديث المنتج وإعادته للمراجعة؛ لن يظهر حتى اعتماد الإدارة وإعادة التسعير." : supplier.business_type === "marketplace_supplier" ? "تم حفظ المنتج كمسودة غير منشورة. النشر من اختصاص إدارة وِصال." : "تم حفظ الصنف كمسودة غير منشورة. ستراجعه الإدارة قبل إتاحته للعملاء.") + imageMessage);
       await loadDashboard();
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "تعذر إضافة المنتج حاليًا.");
@@ -239,7 +243,7 @@ export default function SupplierDashboard({
 
       {supplier.status === "approved" && supplier.business_type !== "cafe" && (
         <form onSubmit={handleAddProduct} className="mt-6 rounded-2xl border border-[#e6e9e4] p-4 md:p-5">
-          <h4 className="text-lg font-black">{supplier.business_type === "restaurant" ? "إضافة صنف إلى قائمة الطعام" : supplier.business_type === "grocery" ? "إضافة صنف إلى كتالوج البقالة" : "إضافة منتج جديد"}</h4>
+          <h4 className="text-lg font-black">{editingProductId ? "تعديل المنتج وإرساله للمراجعة" : supplier.business_type === "restaurant" ? "إضافة صنف إلى قائمة الطعام" : supplier.business_type === "grocery" ? "إضافة صنف إلى كتالوج البقالة" : "إضافة منتج جديد"}</h4>
           <p className="mt-1 text-xs leading-6 text-[#71817a]">هذا هو السعر الأساسي الذي يقدمه الشريك؛ السعر النهائي للعميل يُحدد بعد مراجعة الإدارة وإضافة التكاليف والهامش المعتمد. سيُحفظ الصنف كمسودة غير منشورة، ولا توجد طلبات أو مدفوعات مفعّلة.</p>
           <div className="mt-4 grid gap-3 md:grid-cols-2">
             <label className="text-sm font-bold">{supplier.business_type === "marketplace_supplier" ? "اسم المنتج" : "اسم الصنف"}
@@ -267,7 +271,7 @@ export default function SupplierDashboard({
               <textarea rows={3} value={description} onChange={(e) => setDescription(e.target.value)} className="mt-1 w-full rounded-xl border border-[#dce4de] px-3 py-3 font-normal" />
             </label>
           </div>
-          <button disabled={saving} type="submit" className="mt-4 w-full rounded-xl bg-[#28745d] px-5 py-3 font-bold text-white disabled:opacity-60">{saving ? "جارٍ الحفظ..." : "حفظ كمسودة"}</button>
+          <button disabled={saving} type="submit" className="mt-4 w-full rounded-xl bg-[#28745d] px-5 py-3 font-bold text-white disabled:opacity-60">{saving ? "جارٍ الحفظ..." : editingProductId ? "حفظ التعديلات وإعادة المراجعة" : "حفظ كمسودة"}</button>
         </form>
       )}
 
@@ -288,6 +292,7 @@ export default function SupplierDashboard({
                     <div className="min-w-0 flex-1">
                       <p className="truncate font-bold">{product.name}</p>
                       <p className="mt-1 text-sm text-[#68766f]">{Number(product.price).toFixed(2)} · المخزون: {product.stock ?? 0}</p>
+                      <button type="button" onClick={() => { setEditingProductId(product.id); setName(product.name); setDescription(product.description ?? ""); setPrice(String(product.price)); setStock(String(product.stock ?? 0)); setImageUrl(product.image_url ?? ""); setCategoryId(product.category_id ?? ""); setImageFile(null); setMessage("عدّل البيانات ثم احفظها؛ سيعود المنتج للمراجعة ولن يبقى منشورًا أثناء مراجعة التعديل."); window.scrollTo({ top: 0, behavior: "smooth" }); }} className="mt-2 rounded-lg border border-[#28745d] px-3 py-1 text-xs font-bold text-[#28745d]">تعديل وإعادة للمراجعة</button>
                       <span className={product.is_active ? "mt-2 inline-block rounded-full bg-[#e4f3e9] px-2 py-1 text-xs font-bold text-[#28745d]" : "mt-2 inline-block rounded-full bg-[#fff3d9] px-2 py-1 text-xs font-bold text-[#8a641c]"}>
                         {product.is_active ? "منشور" : "مسودة"}
                       </span>
