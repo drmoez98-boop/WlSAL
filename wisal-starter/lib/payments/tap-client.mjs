@@ -133,6 +133,7 @@ export async function createTapSandboxCharge({
     currency: result.currency,
     checkoutUrl: checkoutUrl ?? null,
     reference: result.reference ?? null,
+    merchantId: typeof result.merchant?.id === "string" ? result.merchant.id : null,
     liveMode: false,
   });
 }
@@ -184,6 +185,7 @@ export async function createTapSandboxRefund({
     amount: result.amount,
     currency: result.currency,
     reference: result.reference ?? null,
+    merchantId: typeof result.merchant?.id === "string" ? result.merchant.id : null,
     liveMode: false,
   });
 }
