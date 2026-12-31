@@ -39,7 +39,7 @@ export default function CustomerOrderCreate() {
     const access=await supabase?.auth.getSession();
     const token=access?.data.session?.access_token;
     if(!token){setMessage("سجّل الدخول أولًا لإرسال الطلب.");return;}
-    if(!cart.length||!district.trim()||!address.trim()||!/^\\+?[0-9]{8,15}$/.test(phone.trim())){setMessage("أكمل المنتجات والحي والعنوان ورقم الجوال.");return;}
+    if(!cart.length||!district.trim()||!address.trim()||!/^[+]?[0-9]{8,15}$/.test(phone.trim())){setMessage("أكمل المنتجات والحي والعنوان ورقم الجوال.");return;}
     if(!requestKey.current)requestKey.current=crypto.randomUUID();
     setSaving(true);
     try{
