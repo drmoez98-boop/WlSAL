@@ -123,3 +123,13 @@ No real payment collection, refunds, supplier payouts, or courier dispatch has b
 - [ ] Vercel daily deployment cap remains active. Successful GitHub builds do not establish that the live site is updated.
 
 The order-intake and local-request gates remain closed unless their separate environment flags are explicitly set to `true`. No live checkout, payment collection, refunds, supplier payouts, or courier dispatch is enabled. Do not set these flags before all legal and operational procedures are complete and separately approved.
+
+
+## 17. Dual launch-approval gate — 2026-12-31
+
+- [x] PR #126 was squash-merged to `main` as `9c45f70fd4e4bd64a3603fda6964e0974caad94e19dddee105e6d74d82a9fbcb` after both GitHub Actions jobs passed (ESLint, automated tests, delivery tests, Next.js build, PostgreSQL 17 concurrency and backup/restore smoke tests).
+- [x] Both customer-facing intake routes now require the independent global flag `WISAL_LAUNCH_APPROVED=true` AND their route-specific flag (`WISAL_ORDER_INTAKE_ENABLED=true` or `WISAL_LOCAL_REQUESTS_ENABLED=true`). Missing or non-literal values keep the routes closed with HTTP 503 before auth or database writes.
+- [x] No environment variables were enabled by this change. The production database still shows zero orders, order items, payment intents, payment events, and local order requests.
+- [ ] The main push build for the PR #126 merge is queued. Vercel still reports deployment rate limiting (retry in 24 hours); no live deployment is confirmed.
+
+Do not set any of the three launch flags until formal legal/tax/merchant/delivery/partner/customer-protection procedures are complete and the owner explicitly approves the launch. A code merge is not launch authorization.
