@@ -29,8 +29,7 @@ test("supplier image upload enforces real file signatures, MIME agreement, and 5
   assert.match(source, /detectImage\(bytes\)/);
   assert.match(source, /file\.type !== kind\.mime/);
   assert.match(source, /0xff && bytes\[1\] === 0xd8 && bytes\[2\] === 0xff/);
-  assert.match(source, /"RIFF"/);
-  assert.match(source, /"WEBP"/);
+  assert.match(source, /bytes\[0\] === 0x52[\s\S]*?bytes\[11\] === 0x50/);
 });
 
 test("admin image publication requires admin role and copies validated bytes to public bucket", async () => {
