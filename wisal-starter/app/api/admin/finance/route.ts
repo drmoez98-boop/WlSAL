@@ -1,0 +1,119 @@
+import { NextRequest, NextResponse } from "next/server";
+import { createClient } from "@supabase/supabase-js";
+import { createSupabaseAdminClient } from "../../../../lib/supabase-admin";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+const fail = (message: string, status: number) =>
+  NextResponse.json({ error: message }, { status, headers: { "Cache-Control": "no-store" } });
+
+async function getAdmin(request: NextRequest) {
+  const authorization = request.headers.get("authorization") ?? "";
+  const token = authorization.startsWith("Bearer ") ? authorization.slice(7).trim() : "";
+  if (!token) return { response: fail("سجّل الدخول بحساب الإدارة.", 401) } as const;
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!url || !anon) return { response: fail("الخدمة غير متاحة مؤقتًا.", 503) } as const;
+
+  const auth = createClient(url, anon, {
+    auth: { autoRefreshToken: false, persistSession: false },
+  });
+  const { data, error } = await auth.auth.getUser(token);
+  if (error || !data.user) return { response: fail("جلسة الدخول غير صالحة.", 401) } as const;
+
+  try {
+    const admin = createSupabaseAdminClient();
+    const { data: profile, error: profileError } = await admin
+      .from("profiles").select("role").eq("id", data.user.id).maybeSingle();
+    if (profileError) return { response: fail("تعذر التحقق من صلاحية الحساب.", 503) } as const;
+    if (profile?.role !== "admin") return { response: fail("غير مصرح لك بعرض البيانات المالية.", 403) } as const;
+    return { admin } as const;
+  } catch (error) {
+    console.error("WISAL admin finance: service configuration failed", error);
+    return { response: fail("الخدمة غير متاحة مؤقتًا.", 503) } as const;
+  }
+}
+
+export async function GET(request: NextRequest) {
+  const auth = await getAdmin(request);
+  if ("response" in auth) return auth.response;
+
+  try {
+    const [orders, intents, events, ledger, supplierEntries] = await Promise.all([
+      auth.admin.from("orders")
+        .select("id,total_amount,items_subtotal,delivery_amount,tax_amount,status,payment_status,created_at")
+        .order("created_at", { ascending: false }).limit(100),
+      auth.admin.from("payment_intents")
+        .select("id,order_id,provider,environment,currency,amount_minor,status,provider_charge_id,created_at,updated_at")
+        .order("created_at", { ascending: false }).limit(100),
+      auth.admin.from("payment_events")
+        .select("id,payment_intent_id,provider_event_id,event_type,processed_at,received_at")
+        .order("received_at", { ascending: false }).limit(100),
+      auth.admin.from("payment_ledger_entries")
+        .select("id,payment_intent_id,entry_type,direction,amount_minor,currency,external_reference,created_at")
+        .order("created_at", { ascending: false }).limit(250),
+      auth.admin.from("supplier_financial_entries")
+        .select("id,supplier_id,entry_type,amount,currency,status,reference,description,effective_at")
+        .order("effective_at", { ascending: false }).limit(100),
+    ]);
+
+    const failed = [orders.error, intents.error, events.error, ledger.error, supplierEntries.error].find(Boolean);
+    if (failed) {
+      console.error("WISAL admin finance: read failed", failed);
+      return fail("تعذر تحميل السجل المالي. لم تُنفذ أي عملية مالية.", 503);
+    }
+
+    const intentRows = intents.data ?? [];
+    const ledgerRows = ledger.data ?? [];
+    const supplierRows = supplierEntries.data ?? [];
+    const eventRows = events.data ?? [];
+    const orderRows = orders.data ?? [];
+
+    const countBy = (rows: Array<Record<string, unknown>>, key: string) =>
+      rows.reduce<Record<string, number>>((acc, row) => {
+        const value = String(row[key] ?? "unknown");
+        acc[value] = (acc[value] ?? 0) + 1;
+        return acc;
+      }, {});
+
+    const ledgerByType = ledgerRows.reduce<Record<string, { debitMinor: number; creditMinor: number; count: number }>>((acc, row) => {
+      const type = String(row.entry_type);
+      const current = acc[type] ?? { debitMinor: 0, creditMinor: 0, count: 0 };
+      const amount = Number(row.amount_minor);
+      if (Number.isSafeInteger(amount) && amount > 0) {
+        if (row.direction === "debit") current.debitMinor += amount;
+        if (row.direction === "credit") current.creditMinor += amount;
+      }
+      current.count += 1;
+      acc[type] = current;
+      return acc;
+    }, {});
+
+    return NextResponse.json({
+      readOnly: true,
+      limits: { orders: 100, paymentIntents: 100, paymentEvents: 100, ledgerEntries: 250, supplierEntries: 100 },
+      summary: {
+        ordersLoaded: orderRows.length,
+        paymentIntentsLoaded: intentRows.length,
+        paymentEventsLoaded: eventRows.length,
+        processedPaymentEvents: eventRows.filter((row) => row.processed_at !== null).length,
+        ledgerEntriesLoaded: ledgerRows.length,
+        supplierEntriesLoaded: supplierRows.length,
+        orderPaymentStatuses: countBy(orderRows as Array<Record<string, unknown>>, "payment_status"),
+        paymentStatuses: countBy(intentRows as Array<Record<string, unknown>>, "status"),
+        ledgerByType,
+        supplierEntryStatuses: countBy(supplierRows as Array<Record<string, unknown>>, "status"),
+      },
+      orders: orderRows,
+      paymentIntents: intentRows,
+      paymentEvents: eventRows,
+      ledgerEntries: ledgerRows,
+      supplierEntries: supplierRows,
+      message: "عرض داخلي للقراءة فقط؛ لا ينفذ تحصيلًا أو استردادًا أو تحويلًا للموردين.",
+    }, { headers: { "Cache-Control": "no-store" } });
+  } catch (error) {
+    console.error("WISAL admin finance: unexpected error", error);
+    return fail("حدث خطأ أثناء تحميل السجل المالي.", 500);
+  }
+}
