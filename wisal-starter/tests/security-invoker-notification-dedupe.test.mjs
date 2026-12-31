@@ -16,7 +16,7 @@ test("admin and RLS helper RPCs are changed to SECURITY INVOKER", () => {
   }
 });
 
-test("one idempotent in-app trigger handles every customer-visible order state", () => {
+test("one idempotent in-app trigger is limited to delivery progress", () => {
   for (const state of ["shipped", "delivered"]) {
     assert.ok(migration.includes("WHEN '" + state + "' THEN"));
   }
