@@ -164,7 +164,7 @@ export default function SupplierDashboard({
         formData.set("image", imageFile);
         const imageResponse = await fetch("/api/supplier/products/image", {
           method: "POST",
-          headers: { Authorization: \`Bearer \${accessToken}\` },
+          headers: { Authorization: "Bearer " + accessToken },
           body: formData,
         });
         const imageResult = await imageResponse.json().catch(() => ({}));
