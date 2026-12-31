@@ -9,7 +9,9 @@ test("order creation requires a verified customer and bounded, idempotent reques
   assert.match(route, /authorization\.startsWith\("Bearer "\)/);
   assert.match(route, /auth\.auth\.getUser\(token\)/);
   assert.match(route, /auth\.role !== "customer"/);
-  assert.match(route, /WISAL_ORDER_INTAKE_ENABLED !== "true"/);
+  assert.match(route, /WISAL_LAUNCH_APPROVED === "true"/);
+  assert.match(route, /WISAL_ORDER_INTAKE_ENABLED === "true"/);
+  assert.ok(route.indexOf("CUSTOMER_ORDER_INTAKE_ENABLED") < route.indexOf("const auth = await authenticate(request)"));
   assert.match(route, /readBody\(request\)/);
   assert.match(route, /maxBytes = 16_384/);
   assert.match(route, /requestKey\.length < 16/);

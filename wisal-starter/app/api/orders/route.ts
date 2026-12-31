@@ -50,9 +50,12 @@ async function readBody(request: NextRequest, maxBytes = 16_384): Promise<unknow
 }
 
 export async function POST(request: NextRequest) {
-  // Fail closed until WISAL's official operational launch is explicitly approved.
-  // This prevents unpaid order creation and stock reservations in the meantime.
-  if (process.env.WISAL_LAUNCH_APPROVED !== "true" || process.env.WISAL_ORDER_INTAKE_ENABLED !== "true") {
+  // Two independent approvals are required before customer intake can open.
+  // Keep both values false/unset until legal, delivery, pricing, support, and launch readiness are signed off.
+  const CUSTOMER_ORDER_INTAKE_ENABLED =
+    process.env.WISAL_LAUNCH_APPROVED === "true" &&
+    process.env.WISAL_ORDER_INTAKE_ENABLED === "true";
+  if (!CUSTOMER_ORDER_INTAKE_ENABLED) {
     return fail("استقبال الطلبات غير مفعّل حاليًا.", 503);
   }
   const auth = await authenticate(request);

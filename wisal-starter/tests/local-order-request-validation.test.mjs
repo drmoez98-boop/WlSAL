@@ -38,9 +38,10 @@ test("local request intake is explicitly a review request, not a paid order", as
 });
 
 
-test("local customer request intake fails closed until official launch approval", async () => {
+test("local customer request intake requires launch approval and its dedicated switch", async () => {
   const source = await readFile(routeUrl, "utf8");
-  assert.match(source, /WISAL_LAUNCH_APPROVED !== "true" \|\| process\.env\.WISAL_LOCAL_REQUESTS_ENABLED !== "true"/);
+  assert.match(source, /process\.env\.WISAL_LAUNCH_APPROVED === "true"/);
+  assert.match(source, /process\.env\.WISAL_LOCAL_REQUEST_INTAKE_ENABLED === "true"/);
   assert.match(source, /استقبال الطلبات المحلية غير مفعّل قبل الإطلاق الرسمي/);
-  assert.ok(source.indexOf("WISAL_LOCAL_REQUESTS_ENABLED") < source.indexOf("authClient.auth.getUser(token)"));
+  assert.ok(source.indexOf("LOCAL_REQUEST_INTAKE_ENABLED") < source.indexOf("authClient.auth.getUser(token)"));
 });
