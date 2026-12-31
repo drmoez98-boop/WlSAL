@@ -7,7 +7,7 @@ create table if not exists public.order_notification_outbox (
   order_id uuid not null references public.orders(id) on delete restrict,
   recipient_user_id uuid not null references auth.users(id) on delete restrict,
   event_type text not null check (event_type in (
-    'order_confirmed','preparing','on_the_way','delivered','cancelled'
+    'on_the_way','delivered'
   )),
   customer_title text not null,
   customer_message text not null,
@@ -57,10 +57,6 @@ begin
   end if;
 
   case new.status
-    when 'confirmed' then
-      v_event := 'order_confirmed';
-      v_title := 'تم تأكيد طلبك';
-      v_message := 'تم تأكيد طلبك لدى وِصال وبدأت إجراءات تجهيزه.';
     when 'shipped' then
       v_event := 'on_the_way';
       v_title := 'طلبك في الطريق إليك';
@@ -69,10 +65,6 @@ begin
       v_event := 'delivered';
       v_title := 'تم تسليم طلبك';
       v_message := 'تم تسجيل اكتمال تسليم طلبك. شكرًا لاختيارك وِصال.';
-    when 'cancelled' then
-      v_event := 'cancelled';
-      v_title := 'تم إلغاء الطلب';
-      v_message := 'تم تحديث حالة طلبك إلى ملغي. يمكنك التواصل مع دعم وِصال عند الحاجة.';
     else
       -- Pending/unpaid, unknown, or intermediate states are not customer confirmations.
       return new;
@@ -97,48 +89,6 @@ drop trigger if exists wisal_order_customer_notification on public.orders;
 create trigger wisal_order_customer_notification
   after insert or update of status on public.orders
   for each row execute function public.wisal_enqueue_customer_order_update();
-
--- Notify once when fulfilment actually begins. "On the way" is emitted only by the
--- order-level shipped transition after admin verifies every line was handed to courier.
-create or replace function public.wisal_enqueue_customer_preparing_update()
-returns trigger
-language plpgsql
-security definer
-set search_path = ''
-as $$
-declare
-  v_order public.orders%rowtype;
-begin
-  if new.fulfillment_status not in ('accepted','preparing') then return new; end if;
-  if tg_op = 'UPDATE' then
-    if old.fulfillment_status is not distinct from new.fulfillment_status then return new; end if;
-  end if;
-
-  select * into v_order from public.orders where id = new.order_id;
-  if not found or v_order.customer_id is null or v_order.payment_status <> 'paid' then
-    return new;
-  end if;
-
-  insert into public.order_notification_outbox(
-    idempotency_key, order_id, recipient_user_id, event_type,
-    customer_title, customer_message, delivery_state, channel
-  ) values (
-    'order:' || new.order_id::text || ':preparing',
-    new.order_id, v_order.customer_id, 'preparing',
-    'بدأ تجهيز طلبك',
-    'بدأت وِصال تجهيز طلبك. سنوافيك بتحديث عند انتقاله إلى التوصيل.',
-    'queued', 'in_app'
-  ) on conflict (idempotency_key) do nothing;
-
-  return new;
-end;
-$$;
-
-revoke all on function public.wisal_enqueue_customer_preparing_update() from public, anon, authenticated;
-drop trigger if exists wisal_order_item_preparing_notification on public.order_items;
-create trigger wisal_order_item_preparing_notification
-  after insert or update of fulfillment_status on public.order_items
-  for each row execute function public.wisal_enqueue_customer_preparing_update();
 
 comment on table public.order_notification_outbox is
   'Private customer-safe WISAL in-app order updates. No external messaging provider is invoked.';
