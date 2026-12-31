@@ -18,4 +18,7 @@ test("CI applies the monotonic Tap charge state migration before refund tests", 
   assert.match(integration, /ci-stale-failed-001/);
   assert.match(integration, /ci-capture-after-partial-001/);
   assert.match(integration, /ci-capture-after-full-001/);
+  assert.match(migration, /payment_intent_status','disputed'/);
+  assert.match(integration, /ci-cancelled-late-capture-01/);
+  assert.match(integration, /Late capture on cancelled order did not mark payment intent disputed/);
 });
