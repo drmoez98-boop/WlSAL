@@ -28,8 +28,8 @@ function parseNumericInput(value: unknown): number {
 
 async function readLimitedJson(request: NextRequest): Promise<unknown | null | "too_large"> {
   try {
-    const declaredLength = Number(request.headers.get("content-length") ?? "0");
-    if (Number.isFinite(declaredLength) && declaredLength > MAX_BODY_BYTES) return "too_large";
+    const declaredLength = request.headers.get("content-length");
+    if (declaredLength && /^\\d+$/.test(declaredLength) && Number(declaredLength) > MAX_BODY_BYTES) return "too_large";
 
     const reader = request.body?.getReader();
     if (!reader) return null;
@@ -53,7 +53,7 @@ async function readLimitedJson(request: NextRequest): Promise<unknown | null | "
       bytes.set(chunk, offset);
       offset += chunk.byteLength;
     }
-    return JSON.parse(new TextDecoder().decode(bytes));
+    return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
   } catch {
     return null;
   }
