@@ -30,7 +30,7 @@ test("published images are publicly readable but not browser-writable", async ()
   const sql = await readFile(migrationUrl, "utf8");
 
   assert.match(sql, /'product-images'[\s\S]*?true[\s\S]*?5242880/i);
-  assert.match(sql, /'WISAL customers read published product images'[\s\S]*?for select[\s\S]*?to anon, authenticated[\s\S]*?bucket_id = 'product-images'/i);
+  assert.match(sql, /"WISAL customers read published product images"[\s\S]*?for select[\s\S]*?to anon, authenticated[\s\S]*?bucket_id = 'product-images'/i);
   assert.match(sql, /Intentionally no browser INSERT, UPDATE, or DELETE policy for product-images/i);
   assert.doesNotMatch(sql, /create policy[\s\S]{0,300}on storage\.objects[\s\S]{0,100}for (?:insert|update|delete)[\s\S]{0,100}bucket_id = 'product-images'/i);
 });
