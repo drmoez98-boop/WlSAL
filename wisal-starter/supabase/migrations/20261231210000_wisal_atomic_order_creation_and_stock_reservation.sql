@@ -66,7 +66,7 @@ begin
      or length(trim(coalesce(p_delivery_address,''))) < 5
      or length(trim(coalesce(p_delivery_city,''))) < 2
      or length(trim(coalesce(p_delivery_district,''))) < 2
-     or p_customer_phone !~ '^\\+?[0-9]{8,15}$' then
+     or p_customer_phone !~ '^\+?[0-9]{8,15}$' then
     raise exception 'Invalid order request' using errcode = '22023';
   end if;
 
