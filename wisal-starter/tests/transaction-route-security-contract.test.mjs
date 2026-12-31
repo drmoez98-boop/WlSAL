@@ -27,7 +27,9 @@ test("supplier fulfillment cannot start before payment and is scoped to owned li
   assert.match(route, /lineTransitions\[line\.fulfillment_status\]/);
   assert.match(route, /\.eq\("fulfillment_status", line\.fulfillment_status\)/);
   assert.match(route, /actor\.role !== "admin"/);
-  assert.match(route, /cannot confirm|لا يمكن تأكيد الطلب/i);
+  assert.match(route, /wisal_admin_update_order_status_atomic/);
+  assert.match(route, /لم يتم اعتماد التحديث/);
+  assert.doesNotMatch(route, /\.from\("order_status_history"\)\.insert/);
 });
 
 test("Tap checkout remains sandbox-only and binds the charge to the authenticated customer's order", async () => {
