@@ -26,7 +26,7 @@ seed() {
     insert into auth.users(id) values ('11111111-1111-4111-8111-111111111111');
     insert into public.profiles(id,role) values ('11111111-1111-4111-8111-111111111111','customer');
     insert into public.suppliers(id,status) values ('22222222-2222-4222-8222-222222222222','approved');
-    insert into public.products(id,supplier_id,is_active,customer_price,stock,storefront_name,name)
+    insert into public.products(id,supplier_id,is_active,customer_price,stock,supplier_supply_price,shipping_cost,customs_cost,other_costs,wisal_margin,storefront_name,name)
       values ('33333333-3333-4333-8333-333333333333','22222222-2222-4222-8222-222222222222',true,10.00,$stock,4.00,1.00,0.50,0.50,4.00,'CI product','CI product');
   "
 }
