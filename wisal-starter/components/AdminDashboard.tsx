@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { supabase } from "../lib/supabase";
 import AdminProductPricing from "./AdminProductPricing";
+import LocalRequestsAdmin from "./LocalRequestsAdmin";
 
 type Supplier = {
   id: string;
@@ -313,6 +314,8 @@ export default function AdminDashboard() {
           <div className="rounded-2xl bg-white p-5"><p className="text-sm text-[#71817a]">طلبات تنتظر المراجعة</p><p className="mt-2 text-3xl font-black">{pendingCount}</p></div>
           <div className="rounded-2xl bg-white p-5"><p className="text-sm text-[#71817a]">منتجات منشورة</p><p className="mt-2 text-3xl font-black">{activeCount}</p></div>
         </section>
+
+        <LocalRequestsAdmin />
 
         <section className="mt-6 rounded-2xl bg-white p-5 shadow-sm">
           <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-xl font-black">طلبات الشركاء</h2><p className="mt-1 text-sm text-[#71817a]">مراجعة واعتماد المطاعم والبقالات وموردي المنتجات.</p></div><div className="flex flex-wrap gap-2"><select aria-label="تصفية حسب نوع النشاط" value={partnerTypeFilter} onChange={(e) => setPartnerTypeFilter(e.target.value)} className="rounded-xl border border-[#dce4de] bg-white px-3 py-2 text-sm"><option value="all">كل الأنشطة</option><option value="restaurant">المطاعم والوجبات</option><option value="grocery">البقالة</option><option value="marketplace_supplier">موردو المنتجات</option></select><button onClick={() => void loadData()} className="rounded-xl border border-[#dce4de] px-4 py-2 text-sm font-bold">تحديث البيانات</button></div></div>
