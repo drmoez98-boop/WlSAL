@@ -1,9 +1,9 @@
 -- Reduce the exposed SECURITY DEFINER surface without weakening RLS.
 -- The existing admin RPCs already have matching admin-only RLS policies.
-ALTER FUNCTION public.admin_update_supplier_status(uuid, text) SECURITY INVOKER;
-ALTER FUNCTION public.wisal_admin_list_products() SECURITY INVOKER;
-ALTER FUNCTION public.wisal_admin_save_product(uuid, numeric, numeric, numeric, numeric, text, text, text) SECURITY INVOKER;
-ALTER FUNCTION public.wisal_admin_set_product_active(uuid, boolean) SECURITY INVOKER;
+-- The four admin write/read RPCs remain SECURITY DEFINER because their
+-- authenticated callers intentionally do not hold table-level privileges for
+-- internal supplier-cost columns. Each RPC retains an auth.uid() admin guard
+-- and explicit EXECUTE is already denied to PUBLIC and anon.
 ALTER FUNCTION public.wisal_is_admin() SECURITY INVOKER;
 ALTER FUNCTION public.wisal_is_supplier_for(uuid) SECURITY INVOKER;
 
