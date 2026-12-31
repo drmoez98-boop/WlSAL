@@ -14,6 +14,6 @@ test("homepage how-it-works steps are real accessible buttons", () => {
   for (const label of labels) {
     assert.match(page, new RegExp(`<button[^>]*onClick=\\{\\(\\)=>go\\("how"\\)\\}[^>]*>${label}</button>`));
   }
-  assert.match(css, /\.home-how-title button\\{/);
-  assert.match(css, /\.home-how-title button:focus-visible/);
+  assert.ok(css.includes(".home-how-title button{"));
+  assert.ok(css.includes(".home-how-title button:focus-visible"));
 });
