@@ -18,6 +18,7 @@ type FinancePayload = {
     journalLinesLoaded: number;
     costSnapshotsLoaded: number;
     accountingSchemaAvailable: boolean;
+    costSnapshotsAvailable: boolean;
     refundStatuses: Record<string, number>;
     orderPaymentStatuses: Record<string, number>;
     paymentStatuses: Record<string, number>;
@@ -227,8 +228,8 @@ export default function AdminFinancePanel() {
         </div>
         <div className="mt-4 rounded-xl border border-[#e6e9e4] p-4">
           <h3 className="font-black">لقطات التكلفة الداخلية للطلبات</h3>
-          <p className="mt-1 text-xs text-[#87928c]">سعر التوريد وتكاليف الشحن والجمارك والهامش كما كانت وقت إنشاء الطلب؛ لا تظهر للعملاء أو الموردين.</p>
-          {!summary.accountingSchemaAvailable ? <p className="mt-2 text-sm text-[#87928c]">ستظهر لقطات التكلفة بعد نشر ترحيلات المحاسبة.</p> :
+          <p className="mt-1 text-xs text-[#87928c]">سعر التوريد وتكاليف الشحن والجمارك والهامش كما كانت وقت إنشاء الطلب؛ القيم لكل وحدة، ولا تظهر للعملاء أو الموردين.</p>
+          {!summary.costSnapshotsAvailable ? <p className="mt-2 text-sm text-[#87928c]">ستظهر لقطات التكلفة بعد نشر ترحيل حفظ التكلفة.</p> :
             data.costSnapshots.length === 0 ? <p className="mt-2 text-sm text-[#71817a]">لا توجد لقطات تكلفة للطلبات حتى الآن.</p> :
             <div className="mt-3 space-y-2">{data.costSnapshots.slice(0, 10).map((snapshot) => <div key={snapshot.id} className="border-b border-[#edf0ec] pb-2 text-sm">
               <div className="flex flex-wrap justify-between gap-2">
