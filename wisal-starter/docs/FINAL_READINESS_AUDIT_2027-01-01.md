@@ -29,7 +29,7 @@ No real customer checkout, payment collection, refund execution, supplier payout
 ## Remaining engineering and hosted acceptance
 
 - Vercel account build-rate limit must clear; deploy the current main commit and verify the actual Preview/Production URL.
-- Verify Vercel environment variables securely, especially that `SUPABASE_SERVICE_ROLE_KEY` is server-only and that both server-side launch gates remain fail-closed: `WISAL_LAUNCH_APPROVED` and `WISAL_ORDER_INTAKE_ENABLED`. Their live Vercel values are not visible through the current connection.
+- Repository `.env.example` defaults all three intake switches to `false`; the actual Vercel values remain unverified. Verify `WISAL_LAUNCH_APPROVED`, `WISAL_ORDER_INTAKE_ENABLED`, and `WISAL_LOCAL_REQUEST_INTAKE_ENABLED` directly in Vercel, and confirm `SUPABASE_SERVICE_ROLE_KEY` is server-only. Source code and CI do not prove the live hosting configuration.
 - Complete hosted authentication, customer/supplier/admin role isolation, and route acceptance tests against the deployed preview without enabling real transactions.
 - Reconcile every repository migration with the live migration ledger and schema, then rehearse the full ordered chain on a disposable Supabase-compatible PostgreSQL baseline. Include journal balance invariants, duplicate webhook handling, partial/full refund reservations and reversals, order-cost snapshots, and backup/restore.
 - Enable leaked-password protection if available on the project plan; otherwise document the limitation and approved compensating controls.
