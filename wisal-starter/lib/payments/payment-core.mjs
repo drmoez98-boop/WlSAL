@@ -14,7 +14,7 @@ const TRANSITIONS = {
 function decimalToMinorUnits(value) {
   if (!(typeof value === "string" || typeof value === "number")) throw new TypeError("Amount must be a decimal string or number");
   const raw = String(value).trim();
-  if (!/^\\d+(?:\\.\\d{1,2})?$/.test(raw)) throw new TypeError("Amount must have at most two decimal places");
+  if (!/^\d+(?:\.\d{1,2})?$/.test(raw)) throw new TypeError("Amount must have at most two decimal places");
   const [whole, fraction = ""] = raw.split(".");
   const minor = Number(whole) * 100 + Number(fraction.padEnd(2, "0"));
   if (!Number.isSafeInteger(minor) || minor <= 0) throw new RangeError("Amount must be a positive safe SAR amount");
