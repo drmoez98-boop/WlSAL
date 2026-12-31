@@ -21,6 +21,11 @@ const errorResponse = (message: string, status: number) =>
   NextResponse.json({ error: message }, { status });
 
 export async function POST(request: NextRequest) {
+  // Keep customer service-request intake closed until legal and operational launch approval.
+  if (process.env.WISAL_LOCAL_REQUESTS_ENABLED !== "true") {
+    return errorResponse("استقبال الطلبات المحلية غير مفعّل قبل الإطلاق الرسمي.", 503);
+  }
+
   try {
     const contentType = request.headers.get("content-type") ?? "";
     if (!/^application\/json(?:\s*;|$)/i.test(contentType.trim())) {
