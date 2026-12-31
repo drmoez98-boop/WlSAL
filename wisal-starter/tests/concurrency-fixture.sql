@@ -29,6 +29,43 @@ create table public.order_items (
   quantity integer not null, unit_price numeric(12,2) not null,
   product_name_snapshot text, fulfillment_status text not null default 'pending'
 );
+
+create table public.payment_intents (
+  id uuid primary key default gen_random_uuid(),
+  order_id uuid not null references public.orders(id),
+  customer_id uuid not null references auth.users(id),
+  provider text not null default 'tap',
+  environment text not null default 'sandbox',
+  currency text not null default 'SAR',
+  amount_minor bigint not null,
+  idempotency_key text not null unique,
+  provider_charge_id text unique,
+  status text not null default 'pending',
+  order_snapshot jsonb not null default '{}'::jsonb,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  checkout_url text
+);
+create table public.payment_events (
+  id uuid primary key default gen_random_uuid(),
+  payment_intent_id uuid not null references public.payment_intents(id),
+  provider text not null default 'tap',
+  provider_event_id text not null,
+  event_type text not null,
+  payload_sha256 text not null,
+  processed_at timestamptz,
+  received_at timestamptz not null default now(),
+  unique(provider, provider_event_id)
+);
+create table public.payment_ledger_entries (
+  id uuid primary key default gen_random_uuid(),
+  payment_intent_id uuid not null references public.payment_intents(id),
+  entry_type text not null,
+  direction text not null,
+  amount_minor bigint not null,
+  currency text not null default 'SAR',
+  external_reference text not null
+);
 create table public.order_status_history (
   id uuid primary key default gen_random_uuid(), order_id uuid not null references public.orders(id),
   actor_user_id uuid references auth.users(id), actor_role text not null,
