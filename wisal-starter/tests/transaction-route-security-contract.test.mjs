@@ -26,7 +26,7 @@ test("supplier fulfillment cannot start before payment and is scoped to owned li
   assert.match(route, /actor\\.role !== "admin"/);
   assert.match(migration, /status = 'approved'/);
   assert.match(migration, /supplier_id = v_supplier_id/);
-  assert.match(migration, /v_payment_status <> 'paid'/);
+  assert.match(migration, /v_payment_status is distinct from 'paid'/);
   assert.match(migration, /Supplier fulfillment transition is not allowed/);
 });
 
