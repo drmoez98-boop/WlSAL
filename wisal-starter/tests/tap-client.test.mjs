@@ -147,6 +147,7 @@ test("creates and retrieves only verified SAR sandbox refunds", async () => {
       return response({
         id: "re_test123", object: "refund", charge_id: "chg_test123",
         status: "ACCEPTED", amount: 2.5, currency: "SAR", live_mode: false,
+        merchant: { id: "merchant_test" },
         reference: { idempotent: "wisal:refund:attempt1" },
       });
     },
@@ -154,6 +155,7 @@ test("creates and retrieves only verified SAR sandbox refunds", async () => {
   assert.equal(createBody.post.url, "https://wisal.example/api/payments/tap/refund-webhook");
   assert.equal(created.id, "re_test123");
   assert.equal(created.liveMode, false);
+  assert.equal(created.merchantId, "merchant_test");
   assert.equal(created.reference.idempotent, "wisal:refund:attempt1");
 
   const retrieved = await retrieveTapSandboxRefund({
@@ -163,12 +165,14 @@ test("creates and retrieves only verified SAR sandbox refunds", async () => {
       return response({
         id: "re_test123", object: "refund", charge_id: "chg_test123",
         status: "REFUNDED", amount: 2.5, currency: "SAR", live_mode: false,
+        merchant: { id: "merchant_test" },
         reference: { idempotent: "wisal:refund:attempt1" },
       });
     },
   });
   assert.equal(retrieved.status, "REFUNDED");
   assert.equal(retrieved.chargeId, "chg_test123");
+  assert.equal(retrieved.merchantId, "merchant_test");
   await assert.rejects(retrieveTapSandboxRefund({
     refundId: "re_wrong", env,
     fetchImpl: async () => response({ id: "re_other", object: "refund", charge_id: "chg_test123", amount: 2.5, currency: "SAR" }),
