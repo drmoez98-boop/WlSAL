@@ -22,7 +22,6 @@ declare
   v_next_status text;
   v_duplicate boolean;
   v_order_status text;
-  v_order_payment_status text;
 begin
   if p_currency <> 'SAR' or p_amount_minor <= 0
     or p_provider_charge_id !~ '^chg_[A-Za-z0-9]+$'
@@ -116,6 +115,9 @@ begin
     ) on conflict do nothing;
 
     if v_order_status = 'cancelled' then
+      update public.payment_events
+      set processed_at = now()
+      where provider = 'tap' and provider_event_id = p_provider_event_id;
       return jsonb_build_object(
         'duplicate', false,
         'status', 'captured_needs_review',
