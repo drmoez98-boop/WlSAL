@@ -4,6 +4,7 @@ import {
   createTapSandboxCharge,
   retrieveTapSandboxCharge,
   createTapSandboxRefund,
+  retrieveTapSandboxRefund,
 } from "../lib/payments/tap-client.mjs";
 
 const env = {
@@ -132,4 +133,44 @@ test("surfaces provider errors without exposing secret values", async () => {
     customer: { first_name: "A", last_name: "B", email: "a@example.com" }, env,
     fetchImpl: async () => response({ response: { message: "declined", code: "DECLINED" } }, 422),
   }), (error) => error.status === 422 && error.message === "declined" && !error.message.includes(env.TAP_MERCHANT_SECRET_KEY));
+});
+
+
+test("creates and retrieves only verified SAR sandbox refunds", async () => {
+  let createBody;
+  const created = await createTapSandboxRefund({
+    chargeId: "chg_test123", amount: "2.50", reason: "requested_by_customer",
+    idempotencyKey: "wisal:refund:attempt1", env,
+    fetchImpl: async (url, options) => {
+      assert.equal(url, "https://api.tap.company/v2/refunds/");
+      createBody = JSON.parse(options.body);
+      return response({
+        id: "re_test123", object: "refund", charge_id: "chg_test123",
+        status: "ACCEPTED", amount: 2.5, currency: "SAR", live_mode: false,
+        reference: { idempotent: "wisal:refund:attempt1" },
+      });
+    },
+  });
+  assert.equal(createBody.post.url, "https://wisal.example/api/payments/tap/refund-webhook");
+  assert.equal(created.id, "re_test123");
+  assert.equal(created.liveMode, false);
+  assert.equal(created.reference.idempotent, "wisal:refund:attempt1");
+
+  const retrieved = await retrieveTapSandboxRefund({
+    refundId: "re_test123", env,
+    fetchImpl: async (url) => {
+      assert.equal(url, "https://api.tap.company/v2/refunds/re_test123");
+      return response({
+        id: "re_test123", object: "refund", charge_id: "chg_test123",
+        status: "REFUNDED", amount: 2.5, currency: "SAR", live_mode: false,
+        reference: { idempotent: "wisal:refund:attempt1" },
+      });
+    },
+  });
+  assert.equal(retrieved.status, "REFUNDED");
+  assert.equal(retrieved.chargeId, "chg_test123");
+  await assert.rejects(retrieveTapSandboxRefund({
+    refundId: "re_wrong", env,
+    fetchImpl: async () => response({ id: "re_other", object: "refund", charge_id: "chg_test123", amount: 2.5, currency: "SAR" }),
+  }), /does not match/);
 });
