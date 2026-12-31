@@ -33,3 +33,9 @@ test("supplier dashboard submits products through the authenticated server API",
   assert.match(source, /Authorization: `Bearer \${accessToken}`/);
   assert.doesNotMatch(source, /from\("products"\)\.insert/);
 });
+
+test("supplier product price is clearly described as a base price before WISAL costs", async () => {
+  const source = await readFile(dashboardUrl, "utf8");
+  assert.match(source, /السعر الأساسي للصنف قبل تكاليف وِصال/);
+  assert.match(source, /السعر النهائي للعميل يُحدد بعد مراجعة الإدارة وإضافة التكاليف والهامش المعتمد/);
+});
