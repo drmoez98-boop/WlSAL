@@ -91,6 +91,10 @@ export async function POST(request: NextRequest) {
     }
 
     let providerRefund;
+    if (!reserved.provider_refund_id && typeof reserved.created_at === "string" &&
+        Date.now() - Date.parse(reserved.created_at) > 20 * 60 * 60 * 1000) {
+      return fail("تعذر استرجاع معرّف الاسترداد من Tap خلال نافذة منع التكرار؛ أوقفنا إعادة الإرسال التلقائي ويلزم إجراء مطابقة إدارية.", 409);
+    }
     if (reserved.provider_refund_id) {
       providerRefund = await retrieveTapSandboxRefund({ refundId: reserved.provider_refund_id });
     } else {
