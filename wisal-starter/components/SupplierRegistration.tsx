@@ -120,7 +120,7 @@ export default function SupplierRegistration({ initialBusinessType = "marketplac
         return;
       }
       if (mode === "signup") {
-        const { data, error } = await supabase.auth.signUp({ email: email.trim(), password, options: { emailRedirectTo: `${window.location.origin}/auth/callback?next=/supplier`, data: { role: "supplier" } } });
+        const { data, error } = await supabase.auth.signUp({ email: email.trim(), password, options: { emailRedirectTo: `${window.location.origin}/auth/callback?next=/supplier` } });
         if (error) throw error;
         if (!data.session || !data.user) {
           setMessage("تم إنشاء حساب الشراكة. افتح بريدك الإلكتروني وأكّد عنوانك، ثم ارجع إلى هنا واختر «لدي حساب» لإكمال طلبك.");
