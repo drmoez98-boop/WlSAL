@@ -32,7 +32,7 @@ This is a repository-side audit snapshot, not a declaration of legal, payment, o
 - No delivery company integration, executed service agreement, verified delivery quote, or courier settlement configuration is evidenced. The delivery adapter alone is not an operational carrier integration.
 - Saudi tax/VAT treatment, invoice issuance, provider fees, refund accounting, chargeback handling, supplier payable allocation, delivery payable allocation, and payout reconciliation still require approved rules and end-to-end test evidence.
 - Tap sandbox credentials are not configured; no sandbox API transaction has been executed.
-- The double-entry journal migration and refund/journal additions remain repository-side until the complete migration chain is rehearsed against a disposable database, backup/recovery is confirmed, and a separate release approval is obtained.
+- CI now applies the selected double-entry journal, Tap capture-posting, and Tap refund migrations to disposable PostgreSQL and tests balanced capture journals, duplicate webhook idempotency, partial/full refunds, over-refund rejection, and journal immutability. This is not yet a full migration-chain rehearsal: reconcile the live timestamp aliases, run the entire ordered repository migration chain plus backup/restore, and obtain separate release approval before applying any financial migration to live Supabase.
 - Merchant legal entity, owner/KYC, provider eligibility, supplier contracts/KYC, courier contract, and legal review of customer terms/privacy remain external prerequisites.
 
 ## Release acceptance checklist
