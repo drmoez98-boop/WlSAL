@@ -1,0 +1,91 @@
+# WISAL — Internal Operations Runbook
+
+**Status:** internal operating procedures for controlled preparation and partner review. This is not authorization to accept real orders or money.
+
+## 1. Operating boundaries
+
+- Use the approved Saudi operating entity and authorized representatives once formally established; do not represent an unverified individual or partner as the contracting seller.
+- Internal administration, supplier onboarding, catalog preparation, and read-only finance review may be used for controlled setup.
+- Customer order intake and local service-request intake remain closed unless both the global launch approval and the relevant route-specific flag are explicitly enabled after all prerequisites and owner approval.
+- Payment capture, refunds, supplier payouts, split settlement, and courier dispatch are not activated by these procedures.
+- Never expose supplier identity, supplier source URL, supply price, internal landed costs, or WISAL margin to customers.
+- Pricing is prepared internally as supplier supply price + approved shipping/customs/tax/other landed costs + WISAL margin. No percentage commission is assumed.
+
+## 2. Roles and access
+
+| Role | Permitted preparation work | Restrictions |
+|---|---|---|
+| Administrator | Review partner applications; approve/reject partners; review and publish products; set storefront pricing; inspect requests/orders; read financial reconciliation | Must use the admin account; finance dashboard is read-only; no launch-gate changes through the UI |
+| Supplier / merchant | Maintain its own activity profile; submit product or meal/grocery catalog drafts; update stock and product details | Cannot publish its own products; must be approved first; cannot view another partner's data |
+| Customer | Browse public approved catalog; manage own account and, when enabled, own order history | Cannot see internal supplier/cost data; intake remains closed until launch approval |
+| Service operator | Manually review a local service enquiry and verify merchant availability outside the platform | No automatic merchant confirmation, payment, purchase order, or courier dispatch |
+
+## 3. Partner onboarding
+
+1. Direct the partner to `/supplier?type=marketplace_supplier`, `/supplier?type=restaurant`, or `/supplier?type=grocery`.
+2. Partner creates an account, confirms email if required by the Auth configuration, and submits business name, phone, country/city, and description.
+3. Administrator opens `/admin`, authenticates with the approved administrator account, and checks the application details.
+4. Verify legal identity, commercial eligibility, authority to sell, relevant permits, contact details, and signed partner terms outside the application.
+5. Approve or reject the partner in the admin supplier review. Approval permits draft catalog submission; it does not activate customer transactions.
+6. Retain the verification evidence and signed agreements in the approved business records system, not in public product fields.
+
+## 4. Catalog and pricing workflow
+
+1. Partner signs in at `/supplier` and opens its dashboard.
+2. Partner creates or edits a product/catalog entry and supplies price, stock, description, category where required, and image.
+3. Submitted entries remain unpublished drafts. An edit returns the entry to review.
+4. Administrator reviews accuracy, category, image rights/quality, stock, restricted-product suitability, and customer-facing copy.
+5. Administrator sets internal supply price, landed costs, margin, and customer-facing name/description/image using the pricing controls.
+6. Administrator publishes only after all required information is complete and partner authorization is verified.
+7. Confirm that storefront output contains only customer-safe fields. Never copy internal cost fields or supplier/source identifiers into public descriptions.
+
+For restaurants and grocery partners, the current application uses the shared partner/catalog foundation. Do not claim menu modifiers, POS, kitchen ticketing, delivery marketplace integrations, or live inventory synchronization unless separately implemented and accepted.
+
+## 5. Local service enquiry handling
+
+1. When local request intake is formally enabled, an enquiry appears in the administrator's local requests panel.
+2. Review request type, description, quantity, preferred merchant, city/district, and delivery location.
+3. Verify merchant availability, item details, price, and delivery feasibility manually through approved partner channels.
+4. Record internal notes and update the request status using only valid workflow transitions.
+5. Any customer communication must follow the approved support and privacy policy. Do not promise a price, stock, delivery time, or acceptance until verified.
+6. This enquiry workflow is not a paid order. Do not create a purchase, collect payment, accept merchant confirmation, or dispatch a courier through it.
+
+## 6. Order and fulfillment controls
+
+- The customer order API has independent launch gates and creates unpaid orders only when deliberately enabled. Keep both gates false in all environments until official approval.
+- A supplier fulfillment status is not a payment instruction. Supplier progression must follow server-side checks and the verified order/payment state.
+- Administrator status changes are audited. Do not mark an order paid based on a screenshot, chat message, or manual assertion.
+- Do not use production customer data to test concurrency or lifecycle behavior. Use disposable fixtures and a separate test database.
+- Do not dispatch a courier or promise delivery until a licensed delivery partner, service area, rates, insurance/liability, exception handling, and contract are approved.
+
+## 7. Finance and reconciliation
+
+- The administrator finance panel is read-only. It is for inspecting payment intents/events, ledger/journal entries, refund records, supplier entries, and cost-allocation previews.
+- Cost allocation preview is not a posted journal and does not authorize a charge or supplier payable.
+- Do not issue a refund, supplier payout, cash settlement, or manual bank transfer based solely on dashboard data.
+- Live payment activation requires the actual contracting entity, business bank account, provider merchant underwriting, live credentials stored in the hosting secret manager, signed webhook verification, sandbox acceptance, reconciliation procedures, and owner approval.
+- Keep Tap sandbox and live environments separate; never commit credentials or put privileged keys in public client environment variables.
+
+## 8. Security and incident response
+
+- Use individual named accounts; never share administrator credentials with partners.
+- Remove or suspend access when a partner relationship or staff authorization ends.
+- Treat customer phone/address and partner documents as confidential; access only for an operational need.
+- Report suspected account compromise, data exposure, incorrect pricing, inventory mismatch, or unauthorized status change immediately to the platform owner; preserve timestamps and relevant audit identifiers.
+- Do not delete audit evidence to conceal an error. Correct records through the approved audited process.
+- Verify backups and restoration in a disposable environment before any production migration.
+
+## 9. Pre-launch acceptance checklist
+
+- [ ] Saudi entity, authorized signatory, business bank account, tax position, and legal role confirmed.
+- [ ] Merchant/payment-provider approval and live account credentials received through official channels.
+- [ ] Supplier/restaurant/grocery contracts, permits, product authenticity and service-area checks completed.
+- [ ] Licensed delivery provider contract and operational exception process approved.
+- [ ] Customer terms, privacy notice, complaints, returns/refunds/cancellation disclosures, invoice and support procedures approved.
+- [ ] Supabase leaked-password protection enabled where supported; role-isolation and RLS tests passed.
+- [ ] Full ordered migration-chain rehearsal, backup/restore rehearsal, and production migration review completed.
+- [ ] Vercel deployment, server-only secrets, Auth redirects/email, domain, and hosted mobile/desktop acceptance verified.
+- [ ] Order, payment, webhook, refund, ledger, notification, and courier test matrix passed in sandbox/disposable environments.
+- [ ] Owner gives explicit approval for the official launch date and only the relevant route-specific intake gates.
+
+**Until every applicable item is checked and launch is approved, WISAL remains in internal preparation mode.**
