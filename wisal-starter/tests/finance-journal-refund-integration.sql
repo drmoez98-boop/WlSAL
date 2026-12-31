@@ -265,4 +265,48 @@ end;
 $do$;
 reset role;
 
+-- A genuine late capture against a cancelled order must be quarantined as disputed.
+insert into auth.users(id) values ('eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee');
+insert into public.profiles(id,role)
+values ('eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee','customer');
+insert into public.orders(id,customer_id,total_amount,status,payment_status)
+values ('dddddddd-dddd-4ddd-8ddd-dddddddddddd',
+        'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee',5,'cancelled','failed');
+insert into public.payment_intents(
+  id,order_id,customer_id,provider,environment,currency,amount_minor,idempotency_key,status,order_snapshot
+) values (
+  'ffffffff-ffff-4fff-8fff-ffffffffffff',
+  'dddddddd-dddd-4ddd-8ddd-dddddddddddd',
+  'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee',
+  'tap','sandbox','SAR',500,'ci-payment-cancel-01','failed','{}'::jsonb
+);
+
+set role service_role;
+select public.wisal_apply_tap_charge_event(
+  'ffffffff-ffff-4fff-8fff-ffffffffffff',
+  'ci-cancelled-late-capture-01',
+  'chg_CICancelled01',
+  'ci-payment-cancel-01',
+  'dddddddd-dddd-4ddd-8ddd-dddddddddddd',
+  500,'SAR','CAPTURED',repeat('f',64)
+);
+reset role;
+
+do $do$
+begin
+  if (select status from public.payment_intents where id='ffffffff-ffff-4fff-8fff-ffffffffffff') <> 'disputed' then
+    raise exception 'Late capture on cancelled order did not mark payment intent disputed';
+  end if;
+  if (select payment_status from public.orders where id='dddddddd-dddd-4ddd-8ddd-dddddddddddd') <> 'disputed' then
+    raise exception 'Late capture on cancelled order did not mark order payment disputed';
+  end if;
+  if (select status from public.orders where id='dddddddd-dddd-4ddd-8ddd-dddddddddddd') <> 'cancelled' then
+    raise exception 'Late capture unexpectedly reopened a cancelled order';
+  end if;
+  if (select count(*) from public.wisal_journal_entries where payment_intent_id='ffffffff-ffff-4fff-8fff-ffffffffffff') <> 1 then
+    raise exception 'Late capture on cancelled order was not journaled for review';
+  end if;
+end;
+$do$;
+
 select 'PASS: sandbox capture, balanced journals, refund reservation/reversal, idempotency, and immutable journal' as result;
