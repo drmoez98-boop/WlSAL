@@ -67,3 +67,16 @@ test("supplier and admin dashboards connect upload and image moderation actions"
   assert.match(admin, /onPublishImage=\{\(\) => publishProductImage\(product\)\}/);
   assert.match(pricing, /اعتماد الصورة ونشرها/);
 });
+
+test("supplier signup does not request a privileged profile role and approved supplier ownership authorizes partner actions", async () => {
+  const signup = await readFile(new URL("../components/SupplierRegistration.tsx", import.meta.url), "utf8");
+  const productApi = await readFile(new URL("../app/api/supplier/products/route.ts", import.meta.url), "utf8");
+  const uploadApi = await readFile(uploadRouteUrl, "utf8");
+  assert.doesNotMatch(signup, /data:\s*\{\s*role:\s*["']supplier["']/);
+  assert.match(productApi, /!\["customer", "supplier"\]\.includes\(profile\.role\)/);
+  assert.match(uploadApi, /!\["customer", "supplier"\]\.includes\(profile\.role\)/);
+  assert.match(productApi, /supplier\.status !== "approved"/);
+  assert.match(uploadApi, /supplier\.status !== "approved"/);
+  assert.match(productApi, /\.eq\("user_id", authData\.user\.id\)/);
+  assert.match(uploadApi, /\.eq\("user_id", authData\.user\.id\)/);
+});
