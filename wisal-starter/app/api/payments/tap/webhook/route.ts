@@ -61,6 +61,7 @@ export async function POST(request: NextRequest) {
 
     const verified = await retrieveTapSandboxCharge({ chargeId: charge.id });
     if (verified.liveMode || verified.id !== charge.id || verified.currency !== "SAR" ||
+        !Number.isFinite(Number(charge.amount)) || !Number.isFinite(Number(verified.amount)) ||
         Number(verified.amount).toFixed(2) !== Number(charge.amount).toFixed(2)) {
       return fail("Retrieved Tap charge does not match the webhook.", 409);
     }
