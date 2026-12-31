@@ -40,3 +40,14 @@ test("supplier fulfillment function checks ownership and payment and atomically 
   assert.match(source, /order_item_fulfillment_history/);
   assert.match(source, /Supplier fulfillment transition is not allowed/);
 });
+
+test("CI applies the status migration to disposable PostgreSQL and exercises rollback and audit immutability", async () => {
+  const script = await readFile(new URL("../scripts/run-concurrency-integration.sh", import.meta.url), "utf8");
+  const integration = await readFile(new URL("./atomic-order-status-integration.sql", import.meta.url), "utf8");
+  assert.match(script, /20270101030000_wisal_atomic_admin_order_status\.sql/);
+  assert.match(script, /atomic-order-status-integration\.sql/);
+  assert.match(integration, /intentional CI history-write failure/);
+  assert.match(integration, /Order status was not rolled back/);
+  assert.match(integration, /unpaid supplier fulfillment/);
+  assert.match(integration, /immutable order history rejection/);
+});
