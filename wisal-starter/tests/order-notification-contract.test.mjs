@@ -48,9 +48,12 @@ test("expiry is bounded and paid orders are excluded from stock release", () => 
   assert.match(orderMigration, /stock_released_at is null/i);
 });
 
-test("supplier and admin status transitions enforce payment and fulfilment gates", () => {
-  assert.ok(statusApi.includes('order.payment_status !== "paid"'));
-  assert.match(statusApi, /lines\.every/);
-  assert.match(statusApi, /handed_to_courier/);
-  assert.ok(statusApi.includes('.eq("payment_status", current.payment_status)'));
+test("supplier and admin status transitions delegate payment and fulfilment gates to atomic database functions", async () => {
+  const statusMigration = await readFile(new URL("../supabase/migrations/20270101030000_wisal_atomic_admin_order_status.sql", import.meta.url), "utf8");
+  assert.match(statusApi, /wisal_admin_update_order_status_atomic/);
+  assert.match(statusApi, /wisal_supplier_update_fulfillment_atomic/);
+  assert.match(statusMigration, /p_next_status is null/);
+  assert.match(statusMigration, /v_payment_status is distinct from 'paid'/);
+  assert.match(statusMigration, /all order lines must be handed to the courier/i);
+  assert.match(statusMigration, /all order lines must be completed/i);
 });

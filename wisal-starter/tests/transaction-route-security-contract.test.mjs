@@ -21,13 +21,13 @@ test("order creation requires a verified customer and bounded, idempotent reques
 
 test("supplier fulfillment cannot start before payment and is scoped to owned lines", async () => {
   const route = await read("../app/api/orders/status/route.ts");
-  assert.match(route, /supplier\.status !== "approved"/);
-  assert.match(route, /\.eq\("supplier_id", supplier\.id\)/);
-  assert.match(route, /order\.payment_status !== "paid"/);
-  assert.match(route, /lineTransitions\[line\.fulfillment_status\]/);
-  assert.match(route, /\.eq\("fulfillment_status", line\.fulfillment_status\)/);
-  assert.match(route, /actor\.role !== "admin"/);
-  assert.match(route, /cannot confirm|لا يمكن تأكيد الطلب/i);
+  const migration = await read("../supabase/migrations/20270101030000_wisal_atomic_admin_order_status.sql");
+  assert.match(route, /wisal_supplier_update_fulfillment_atomic/);
+  assert.match(route, /actor[.]role !== "admin"/);
+  assert.match(migration, /status = 'approved'/);
+  assert.match(migration, /supplier_id = v_supplier_id/);
+  assert.match(migration, /v_payment_status is distinct from 'paid'/);
+  assert.match(migration, /Supplier fulfillment transition is not allowed/);
 });
 
 test("Tap checkout remains sandbox-only and binds the charge to the authenticated customer's order", async () => {
