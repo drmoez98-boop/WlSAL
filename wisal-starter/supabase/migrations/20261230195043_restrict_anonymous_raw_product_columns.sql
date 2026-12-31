@@ -11,3 +11,4 @@ GRANT SELECT (id, category_id, customer_price, stock,
               storefront_name, storefront_description, storefront_image_url,
               is_active, created_at)
 ON TABLE public.products TO anon;
+

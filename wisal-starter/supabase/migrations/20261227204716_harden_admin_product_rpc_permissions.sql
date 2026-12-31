@@ -1,4 +1,5 @@
--- Restrict privileged RPC exposure and make authorization/validation explicit.
+-- Keep privileged SECURITY DEFINER RPCs callable only by authenticated users.
+-- Each function independently checks the caller's admin role.
 REVOKE ALL ON FUNCTION public.admin_update_supplier_status(uuid, text) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.wisal_admin_save_product(uuid, numeric, numeric, numeric, numeric, text, text, text) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.wisal_admin_set_product_active(uuid, boolean) FROM PUBLIC, anon;
@@ -61,3 +62,4 @@ BEGIN
   IF NOT FOUND THEN RAISE EXCEPTION 'product not found' USING ERRCODE = 'P0002'; END IF;
 END;
 $function$;
+

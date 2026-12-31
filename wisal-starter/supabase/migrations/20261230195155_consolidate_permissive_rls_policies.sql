@@ -68,3 +68,4 @@ USING (
     WHERE p.id = (SELECT auth.uid()) AND p.role = 'admin'
   )
 );
+
