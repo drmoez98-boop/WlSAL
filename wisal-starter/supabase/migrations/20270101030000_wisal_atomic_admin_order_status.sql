@@ -146,6 +146,7 @@ declare
   v_line public.order_items%rowtype;
 begin
   if p_order_item_id is null or p_supplier_user_id is null
+     or p_next_status is null
      or p_next_status not in ('accepted','preparing','ready','handed_to_courier','completed') then
     raise exception 'Invalid supplier fulfillment request' using errcode = '22023';
   end if;
@@ -179,7 +180,7 @@ begin
   if not found then
     raise exception 'Order not found' using errcode = 'P0002';
   end if;
-  if v_payment_status <> 'paid' then
+  if v_payment_status is distinct from 'paid' then
     raise exception 'Supplier fulfillment cannot start before payment' using errcode = 'P0001';
   end if;
 
