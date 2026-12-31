@@ -11,7 +11,7 @@ const services=[
  {title:"السوق الإلكتروني",description:"منتجات متنوعة من الموردين",art:"/brand/service-marketplace.svg",tone:"market",view:"market" as View},
  {title:"البقالة والاحتياجات اليومية",description:"احتياجاتك اليومية في مكان واحد",art:"/brand/service-grocery.svg",tone:"grocery",view:"grocery" as View}
 ];
-const nav=[["الخدمات","home"],["التصنيفات","categories"],["كيف يعمل وِصال؟","how"],["بوابة الموردين","suppliers"]] as const;
+const nav=[["الخدمات","home"],["التصنيفات","categories"],["آلية العمل","how"],["بوابة الموردين","suppliers"]] as const;
 const rank=(name:string)=>{const n=name.toLowerCase();const groups=[["أزياء","ازياء","ملابس","fashion"],["إلكتر","الكتر","elect"],["أطفال","اطفال","children"],["جمال","عناية","beauty"],["رياض","sport"],["كتب","book"],["مكتب","office"],["منزل","مطبخ","home"]];const i=groups.findIndex(g=>g.some(x=>n.includes(x)));return i<0?99:i;};
 
 export default function HomePage(){
