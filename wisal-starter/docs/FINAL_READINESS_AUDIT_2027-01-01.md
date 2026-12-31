@@ -22,6 +22,12 @@ This is a repository-side audit snapshot, not a declaration of legal, payment, o
 - A separate branch `security/supplier-product-update-body-limit` contains the corresponding 16 KiB streamed-body guard for `supplier/products/update`.
 - The supplier update and admin image paths on the default branch still need these branch changes integrated. These changes have not yet been run through CI in this frozen deployment window. Do not call them merged or tested.
 
+## CI evidence and remaining route-integrity work
+
+- PR #138, #139, and #140 remain open and unmerged. Their latest GitHub Actions runs completed successfully: run #445, #455, and #452 respectively. Each passed ESLint, automated regression tests, delivery core tests, Next.js build, and disposable PostgreSQL concurrency/restore integration.
+- The two new request-body hardening branches have no workflow runs yet; their tests are authored but unexecuted. Do not mark them CI-verified.
+- The current admin order-status route updates the order row and then writes `order_status_history` in a separate database request. If the history insert fails, the status update still returns success and only logs the error. Convert this to one service-role-only transactional database operation and test rollback/idempotency before launch.
+ 
 ## Operational and commercial gaps
 
 - The notification outbox is in-app only. It is limited to shipped/delivered progress; no email, SMS, WhatsApp, preparation, or order-confirmation messages are sent.
