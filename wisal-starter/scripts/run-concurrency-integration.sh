@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-: "\${DATABASE_URL:?DATABASE_URL must point to the disposable CI PostgreSQL service}"
+: "${DATABASE_URL:?DATABASE_URL must point to the disposable CI PostgreSQL service}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 MIGRATIONS="$ROOT/supabase/migrations"
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$ROOT/tests/concurrency-fixture.sql"
