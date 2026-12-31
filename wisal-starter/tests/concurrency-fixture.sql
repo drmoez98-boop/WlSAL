@@ -79,3 +79,8 @@ create table public.order_status_history (
 grant usage on schema public, auth to service_role;
 grant select, insert, update, delete on all tables in schema public to service_role;
 grant select on auth.users to service_role;
+
+create table public.order_notification_outbox (
+  id uuid primary key default gen_random_uuid(),
+  recipient_user_id uuid not null
+);

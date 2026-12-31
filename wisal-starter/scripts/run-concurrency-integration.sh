@@ -20,6 +20,8 @@ psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$MIGRATIONS/20270101025000_wisal_res
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$MIGRATIONS/20270101030000_wisal_atomic_admin_order_status.sql"
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$MIGRATIONS/20270101040000_index_fulfillment_history_foreign_keys.sql"
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$ROOT/tests/fulfillment-history-indexes-integration.sql"
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$MIGRATIONS/20270101060000_wisal_notification_recipient_foreign_key.sql"
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$ROOT/tests/notification-recipient-fk-integration.sql"
 seed() {
   local stock="$1"
   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "
