@@ -292,7 +292,7 @@ create extension if not exists pg_cron with schema pg_catalog;
 grant usage on schema cron to postgres;
 grant all privileges on all tables in schema cron to postgres;
 
-do $
+do $$
 declare
   v_job_id bigint;
 begin
