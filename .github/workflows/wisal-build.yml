@@ -59,7 +59,7 @@ jobs:
           directory = pathlib.Path(sys.argv[1])
           versions = collections.defaultdict(list)
           for path in directory.glob("*.sql"):
-              match = re.match(r"^(\\d{14})_.+\\.sql$", path.name)
+              match = re.match(r"^(\d{14})_.+\.sql$", path.name)
               if match:
                   versions[match.group(1)].append(path.name)
           duplicates = {version: names for version, names in versions.items() if len(names) > 1}
