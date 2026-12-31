@@ -17,16 +17,19 @@ test("WISAL PWA metadata uses the official identity and installable manifest", a
   assert.match(manifest, /display: "standalone"/);
   assert.match(manifest, /dir: "rtl"/);
   assert.match(manifest, /wisal-icon-512\.png/);
+  assert.match(manifest, /purpose: "maskable"/);
 });
 
-test("offline service worker caches only the public homepage, never API or private routes", async () => {
+test("offline service worker caches only public static assets and the public homepage", async () => {
   const worker = await readFile(workerUrl, "utf8");
   assert.match(worker, /request\.method !== "GET"/);
   assert.match(worker, /url\.origin !== self\.location\.origin/);
+  assert.match(worker, /url\.pathname\.startsWith\("\/_next\/static\/"\)/);
+  assert.match(worker, /url\.pathname\.startsWith\("\/brand\/"\)/);
   assert.match(worker, /request\.mode !== "navigate" \|\| url\.pathname !== "\/"/);
   assert.match(worker, /cache\.put\("\/", copy\)/);
-  assert.doesNotMatch(worker, /cache\.put\(request/);
-  assert.doesNotMatch(worker, /url\.pathname\.startsWith\("\/api\/"\).*cache/i);
+  assert.doesNotMatch(worker, /url\.pathname\.startsWith\("\/api\/"\)/);
+  assert.doesNotMatch(worker, /url\.pathname\.startsWith\("\/auth\/"\)/);
 });
 
 test("service worker registration handles browsers without support and page load timing", async () => {

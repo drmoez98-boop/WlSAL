@@ -26,6 +26,22 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
 
   if (request.method !== "GET" || url.origin !== self.location.origin) return;
+
+  // Cache only immutable Next.js build assets and the public brand directory.
+  if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/brand/")) {
+    event.respondWith(
+      caches.match(request).then((cached) => cached || fetch(request).then((response) => {
+        if (response.ok && response.type === "basic") {
+          const copy = response.clone();
+          void caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+        }
+        return response;
+      }))
+    );
+    return;
+  }
+
+  // Only the public homepage gets an offline HTML fallback.
   if (request.mode !== "navigate" || url.pathname !== "/") return;
 
   event.respondWith(
