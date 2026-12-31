@@ -20,7 +20,7 @@ export async function PATCH(request: NextRequest) {
     if (typeof productId !== "string" || !UUID.test(productId) ||
         typeof name !== "string" || name.trim().length < 2 || name.trim().length > 160 ||
         (description !== undefined && description !== null && typeof description !== "string") ||
-        (description as string | null | undefined)?.length! > 1200 ||
+        (typeof description === "string" && description.length > 1200) ||
         typeof price !== "number" || !Number.isFinite(price) || price <= 0 ||
         typeof stock !== "number" || !Number.isSafeInteger(stock) || stock < 0 ||
         (categoryId !== null && categoryId !== undefined && typeof categoryId !== "string") ||
