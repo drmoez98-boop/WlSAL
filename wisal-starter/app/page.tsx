@@ -11,7 +11,7 @@ const services=[
  {title:"السوق الإلكتروني",description:"منتجات متنوعة من الموردين",art:"/brand/service-marketplace.svg",tone:"market",view:"market" as View},
  {title:"البقالة والاحتياجات اليومية",description:"احتياجاتك اليومية في مكان واحد",art:"/brand/service-grocery.svg",tone:"grocery",view:"grocery" as View}
 ];
-const nav=[["الخدمات","home"],["التصنيفات","categories"],["كيف يعمل وِصال؟","how"],["بوابة الموردين","suppliers"]] as const;
+const nav=[["الخدمات","home"],["التصنيفات","categories"],["آلية العمل","how"],["بوابة الموردين","suppliers"]] as const;
 const rank=(name:string)=>{const n=name.toLowerCase();const groups=[["أزياء","ازياء","ملابس","fashion"],["إلكتر","الكتر","elect"],["أطفال","اطفال","children"],["جمال","عناية","beauty"],["رياض","sport"],["كتب","book"],["مكتب","office"],["منزل","مطبخ","home"]];const i=groups.findIndex(g=>g.some(x=>n.includes(x)));return i<0?99:i;};
 
 export default function HomePage(){
@@ -50,7 +50,7 @@ export default function HomePage(){
      <div className="service-copy"><h2>{s.title}</h2><p>{s.description}</p><span>اكتشف الخدمة ←</span></div><img src={s.art} alt="" aria-hidden="true"/>
     </button>)}</div>
     <section className="home-categories" aria-label="تصنيفات المنتجات"><div className="home-section-title"><span/>تصفح بسهولة .. تصنيفات متنوعة<span/></div><div className="home-category-row">{categories.slice(0,8).map((cat,i)=><button key={cat.id} className={"home-category category-"+(i%8)} onClick={()=>choose(cat.id)}><i>{["⌂","▤","▣","⚽","✿","♧","▦","◆"][i]}</i><span>{cat.name}</span></button>)}</div></section>
-    <section className="home-how" aria-label="كيف يعمل وِصال؟"><div className="home-how-title"><h2>كيف يعمل وِصال؟</h2><span>١ المورد ينضم</span><span>٢ العميل يتصفح</span><span>٣ وِصال ينظم العملية</span></div><div className="home-how-copy"><p>يسجل المورد بياناته ويعرض منتجاته بعد اعتماد حسابه.</p><p>يتصفح العميل المنتجات المنشورة من الموردين.</p><p>تدار الخدمات وفق السياسات والإجراءات المعتمدة.</p></div></section>
+    <section className="home-how" aria-label="كيف يعمل وِصال؟"><div className="home-how-title"><h2>كيف يعمل وِصال؟</h2><button type="button" onClick={()=>go("how")} aria-label="شرح خطوة انضمام المورد">١ المورد ينضم</button><button type="button" onClick={()=>go("how")} aria-label="شرح خطوة تصفح العميل">٢ العميل يتصفح</button><button type="button" onClick={()=>go("how")} aria-label="شرح خطوة تنظيم وِصال للعملية">٣ وِصال ينظم العملية</button></div><div className="home-how-copy"><p>يسجل المورد بياناته ويعرض منتجاته بعد اعتماد حسابه.</p><p>يتصفح العميل المنتجات المنشورة من الموردين.</p><p>تدار الخدمات وفق السياسات والإجراءات المعتمدة.</p></div></section>
    </section>}
    {service&&view!=="market"&&<section className={"view-panel service-view "+service.tone}>
     <img src={service.art} alt="" aria-hidden="true"/><div><p>إحدى خدمات شبكة وِصال</p><h1>{service.title}</h1><p>{service.description}. هذه المساحة قيد التجهيز، وستظهر الجهات المشاركة بعد استكمال اعتمادها.</p><strong>الخدمة قيد الإعداد — لا توجد طلبات أو مدفوعات مفعّلة.</strong><div className="hero-actions"><a className="hero-primary" href={"/supplier?type="+servicePartnerType[view]}>سجّل نشاطك في وِصال</a><button className="hero-secondary" onClick={()=>go("market")}>تصفح السوق الإلكتروني</button><button className="panel-back" onClick={()=>go("home")}>العودة إلى الرئيسية</button></div></div>
