@@ -14,9 +14,9 @@ const orderTransitions: Record<string, string[]> = {
   cancelled: [],
 };
 const lineTransitions: Record<string, string[]> = {
-  pending: ["accepted", "cancelled"],
-  accepted: ["preparing", "cancelled"],
-  preparing: ["ready", "cancelled"],
+  pending: ["accepted"],
+  accepted: ["preparing"],
+  preparing: ["ready"],
   ready: ["handed_to_courier"],
   handed_to_courier: ["completed"],
   completed: [],
@@ -89,6 +89,9 @@ export async function PATCH(request: NextRequest) {
   if (!orderTransitions[current.status]?.includes(nextStatus)) return fail("انتقال حالة الطلب غير مسموح.", 409);
   if (nextStatus !== "cancelled" && current.payment_status !== "paid") {
     return fail("لا يمكن تأكيد الطلب أو إرساله قبل إثبات الدفع.", 409);
+  }
+  if (nextStatus === "cancelled" && current.payment_status === "paid") {
+    return fail("إلغاء الطلب المدفوع يتطلب مسار مراجعة واسترداد معتمدًا غير مفعّل بعد.", 409);
   }
   const { data, error } = await actor.admin.from("orders")
     .update({ status: nextStatus, updated_at: new Date().toISOString() })
