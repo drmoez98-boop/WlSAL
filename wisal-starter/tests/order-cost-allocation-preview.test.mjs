@@ -85,3 +85,24 @@ test("allocation preview rejects currency bucket overflow without corrupting pri
   assert.equal(result.summary.currencies.length, 1);
   assert.equal(result.summary.currencies[0].items, 1);
 });
+
+test("allocation preview accepts exact two-decimal values and rejects excess precision", () => {
+  const valid = buildOrderCostAllocationPreview([
+    row({
+      supplier_supply_price: "10.1",
+      shipping_cost: "1.20",
+      customs_cost: "0.50",
+      other_costs: "0.20",
+      wisal_margin: "3.00",
+      customer_price: "15.00",
+    }),
+  ]);
+  assert.equal(valid.summary.matched, 1);
+  assert.equal(valid.items[0].componentsMinor.supplierSupplyMinor, 1010);
+
+  const invalid = buildOrderCostAllocationPreview([
+    row({ supplier_supply_price: "10.001" }),
+  ]);
+  assert.equal(invalid.summary.invalid, 1);
+  assert.equal(invalid.items[0].status, "invalid");
+});
