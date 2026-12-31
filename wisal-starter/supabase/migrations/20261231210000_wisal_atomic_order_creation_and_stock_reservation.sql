@@ -46,7 +46,7 @@ create or replace function public.wisal_create_order_atomic(
   p_customer_phone text
 ) returns uuid
 language plpgsql
-security definer
+security invoker
 set search_path = ''
 as $$
 declare
