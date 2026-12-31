@@ -1,1 +1,1 @@
-export function getAuthCallbackPath(requestedNext: string | null): "/admin" | "/supplier";
+export function getAuthCallbackPath(requestedNext: string | null): "/admin" | "/supplier" | "/account" | "/nearby" | "/";
