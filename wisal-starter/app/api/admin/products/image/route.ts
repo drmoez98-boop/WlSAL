@@ -16,13 +16,47 @@ function validImage(bytes: Uint8Array, mime: string): boolean {
   return false;
 }
 
+
+const MAX_IMAGE_APPROVAL_BODY_BYTES = 2_048;
+
+async function readLimitedJson(request: NextRequest): Promise<unknown | null | "too_large"> {
+  const declaredLength = request.headers.get("content-length");
+  if (declaredLength && /^\\d+$/.test(declaredLength) && Number(declaredLength) > MAX_IMAGE_APPROVAL_BODY_BYTES) return "too_large";
+  const reader = request.body?.getReader();
+  if (!reader) return null;
+  const chunks: Uint8Array[] = [];
+  let totalBytes = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      totalBytes += value.byteLength;
+      if (totalBytes > MAX_IMAGE_APPROVAL_BODY_BYTES) {
+        await reader.cancel().catch(() => undefined);
+        return "too_large";
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  if (!totalBytes) return null;
+  const bytes = new Uint8Array(totalBytes);
+  let offset = 0;
+  for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+  try { return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes)); }
+  catch { return null; }
+}
+
 export async function POST(request: NextRequest) {
   try {
     const authorization = request.headers.get("authorization") ?? "";
     const token = authorization.startsWith("Bearer ") ? authorization.slice(7).trim() : "";
     if (!token) return fail("سجّل الدخول بحساب الإدارة.", 401);
 
-    const body = await request.json().catch(() => null) as { productId?: unknown } | null;
+    if (!/^application\\/json(?:\\s*;|$)/i.test(request.headers.get("content-type") ?? "")) return fail("أرسل بيانات الاعتماد بصيغة JSON.", 415);
+    const body = await readLimitedJson(request);
+    if (body === "too_large") return fail("حجم بيانات الاعتماد أكبر من المسموح.", 413);
     if (!body || typeof body.productId !== "string" || !/^[0-9a-f-]{36}$/i.test(body.productId)) {
       return fail("معرّف المنتج غير صالح.", 400);
     }
