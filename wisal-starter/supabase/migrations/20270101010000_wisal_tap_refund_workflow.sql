@@ -81,7 +81,7 @@ begin
   select coalesce(sum(amount_minor),0)::bigint into v_reserved
   from public.payment_refunds
   where payment_intent_id = p_payment_intent_id
-    and status in ('pending','accepted','refunded');
+    and status in ('pending','accepted','refunded','unknown');
 
   if v_reserved + p_amount_minor > v_intent.amount_minor then
     raise exception 'Refund amount exceeds the remaining captured balance';
