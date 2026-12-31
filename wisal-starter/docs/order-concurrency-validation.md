@@ -17,17 +17,17 @@ Migration `20261231235900_wisal_concurrent_checkout_idempotency.sql` preserves t
 - Existing SQL policies and live grants were inspected separately. Payment tables and order history have no browser read/write grants.
 - Live data counts were zero for orders, payment intents, payment events, ledger entries, local order requests, and notification outbox at the time of review.
 - GitHub Actions run #340 passed: ESLint, automated regression tests, delivery core tests, and Next.js production build. Vercel reported the PR Preview as Ready; hosted auth/customer-flow acceptance has not yet been performed.
-- The migration has NOT been applied to production. The PR remains draft pending multi-session stock/idempotency integration tests.
+- The migration has NOT been applied to production. The PR remains draft pending review of the full migration chain, hosted auth/customer-flow acceptance, production backup/recovery, and release sign-off.
 
-## Required disposable-project integration tests (not yet run)
+## Remaining disposable-project integration tests (partially complete)
 
 Do not use production data for these tests. Apply the complete migration chain to a disposable Supabase/Postgres project, create isolated test identities (customer A/B, supplier A/B, admin), approved suppliers, and active products. Then verify:
 
 1. Customer A cannot read customer B's order or notification; customer B cannot read A's.
 2. Supplier A can see only A's paid order lines and cannot read customer address, phone, totals, supplier B lines, or notification outbox.
 3. Admin can review all test orders; browser roles cannot insert/update orders, items, history, payment records, or outbox.
-4. Two separate database sessions concurrently request the last stock unit with different request keys: exactly one order succeeds and stock remains zero, never negative.
-5. Two separate sessions concurrently submit the same customer and request key: both return the same order ID and stock is decremented once.
+4. [x] Two separate database sessions concurrently request the last stock unit with different request keys: exactly one order succeeds and stock remains zero, never negative (verified in PostgreSQL 17 CI runs #354, #355, and #358).
+5. [x] Two separate sessions concurrently submit the same customer and request key: both return the same order ID and stock is decremented once (verified in PostgreSQL 17 CI runs #354, #355, and #358).
 6. Sequential retry with the same request key returns the same order ID without a second stock decrement.
 7. Expiring an unpaid reservation restores stock exactly once; paid orders are never expired or released.
 8. Replaying shipped/delivered transitions does not duplicate customer notifications.
@@ -37,7 +37,7 @@ Do not use production data for these tests. Apply the complete migration chain t
 
 Run the same SQL call in two independent `psql` sessions, using the same customer UUID, request key, and valid item JSON for case 5. Start both sessions at nearly the same time. Compare returned UUIDs and inspect the resulting order count and product stock in a third session. Repeat with different request keys and stock set to one for case 4.
 
-The repository's static tests and rollback-only SQL validation are not substitutes for live, multi-session tests. The Preview deployment is available, but hosted signup/login/password-recovery and authenticated UI acceptance still need to be performed.
+The two concurrency cases above have now passed in disposable PostgreSQL 17 CI. The remaining identity/role matrix, complete migration-chain run in a disposable Supabase project, and hosted signup/login/password-recovery/logout and authenticated UI acceptance still need to be performed. Vercel Preview is currently blocked by the reported Free-plan daily deployment cap.
 
 
 ## CI disposable PostgreSQL harness (executed successfully)
