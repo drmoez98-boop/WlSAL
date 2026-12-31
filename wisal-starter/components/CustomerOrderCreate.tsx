@@ -26,7 +26,7 @@ export default function CustomerOrderCreate() {
     else setProducts((data??[]) as Product[]);
     setLoading(false);
   },[]);
-  useEffect(()=>{void load();},[load]);
+  useEffect(()=>{const timer=window.setTimeout(()=>{void load();},0);return()=>window.clearTimeout(timer);},[load]);
   function add(product:Product){
     setCart(current=>{const found=current.find(x=>x.product.id===product.id);if(found)return current.map(x=>x.product.id===product.id?{...x,quantity:Math.min(x.quantity+1,Number(product.stock??0))}:x);return [...current,{product,quantity:1}];});
   }
