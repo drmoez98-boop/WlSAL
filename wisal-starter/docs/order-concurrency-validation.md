@@ -11,9 +11,11 @@ Migration `20261231235900_wisal_concurrent_checkout_idempotency.sql` preserves t
 - Static regression tests assert the unique-violation recovery path, customer/key scoping, re-raising unrelated conflicts, and server-only grants.
 - A rollback-only SQL dry run on the linked Supabase project successfully renamed the function inside a transaction, created the wrapper, applied grants, checked privileges, and rolled back.
 - The privilege check returned: anon execute = false; authenticated execute = false; service_role execute = true.
-- Existing SQL policies and live grants were inspected separately. Authenticated reads of `orders` and `order_items` are RLS-filtered; writes are not granted to browser roles. Payment tables and order history have no browser read/write grants.
+- A rollback-only RLS fixture test created two customers, two suppliers, one admin, two orders, two order lines, and two notifications, switched into the `authenticated` database role with each identity claim, recorded the results, and rolled back all fixtures. Customer A/B each saw exactly their own 1 order, 1 notification, and 1 order line; neither supplier saw orders or notifications, and each supplier saw only its own 1 line; admin saw both orders and both lines. All five roles had no direct INSERT/UPDATE privilege on `orders`.
+- Existing SQL policies and live grants were inspected separately. Payment tables and order history have no browser read/write grants.
 - Live data counts were zero for orders, payment intents, payment events, ledger entries, local order requests, and notification outbox at the time of review.
-- The migration has NOT been applied to production. The PR remains draft pending automated checks and disposable integration tests.
+- GitHub Actions run #340 passed: ESLint, automated regression tests, delivery core tests, and Next.js production build. Vercel reported the PR Preview as Ready; hosted auth/customer-flow acceptance has not yet been performed.
+- The migration has NOT been applied to production. The PR remains draft pending multi-session stock/idempotency integration tests.
 
 ## Required disposable-project integration tests (not yet run)
 
@@ -33,4 +35,4 @@ Do not use production data for these tests. Apply the complete migration chain t
 
 Run the same SQL call in two independent `psql` sessions, using the same customer UUID, request key, and valid item JSON for case 5. Start both sessions at nearly the same time. Compare returned UUIDs and inspect the resulting order count and product stock in a third session. Repeat with different request keys and stock set to one for case 4.
 
-The repository's static tests and rollback-only SQL validation are not substitutes for live, multi-session tests. Hosted auth and UI acceptance also remain blocked until a Vercel Preview deployment is available.
+The repository's static tests and rollback-only SQL validation are not substitutes for live, multi-session tests. The Preview deployment is available, but hosted signup/login/password-recovery and authenticated UI acceptance still need to be performed.
