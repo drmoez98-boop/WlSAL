@@ -113,10 +113,10 @@ export default function AdminFinancePanel() {
   useEffect(() => { void load(); }, [load]);
 
   const summary = data?.summary;
-  const accountNames = new Map((data?.ledgerAccounts ?? []).map((account) => [
+  const accountNames = new Map<string, string>((data?.ledgerAccounts ?? []).map((account) => [
     account.id,
     account.account_code + " · " + account.account_name,
-  ]));
+  ] as [string, string]));
   return (
     <section className="mt-6 rounded-2xl bg-white p-5 shadow-sm" aria-labelledby="wisal-finance-heading">
       <div className="flex flex-wrap items-center justify-between gap-3">
