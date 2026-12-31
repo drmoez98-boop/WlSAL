@@ -100,11 +100,26 @@ The following is an engineering status snapshot, not legal approval or permissio
 
 - [x] Customer account signup/login/password-recovery UI and strict callback allowlist are merged to `main` (PR #118, commit `725ac9eb47a5473684b92d648981d6aabe7918e227d119f6d126e1b14445d449`). The exact main push build completed successfully (run `52988115988`).
 - [ ] Hosted Supabase Auth acceptance is still pending; no real user sign-up, email, or password reset was performed.
-- [ ] PR #124 adds a separate fail-closed gate to local customer service-request intake (`WISAL_LOCAL_REQUESTS_ENABLED`). It is not merged; Vercel currently reports the daily deployment limit, while GitHub build validation is still running.
+- [x] PR #124 was squash-merged as commit `8090dfbbc51be7ab1a755a3cc44062c2b4dae082f3c46feed8d2b36072132d80`; local customer service-request intake now also fails closed unless `WISAL_LOCAL_REQUESTS_ENABLED` is explicitly `true`.
 - [x] Order creation remains fail-closed behind `WISAL_ORDER_INTAKE_ENABLED` (PR #123 merged).
 - [x] Tap checkout code remains sandbox-only behind `WISAL_CHECKOUT_MODE=sandbox`, with provider-side charge verification and signed webhook checks. No live Tap mode or live merchant credentials are configured by this work.
-- [ ] The concurrency/idempotency migration and disposable PostgreSQL CI harness are staged in PR preparation branch `prep/wisal-concurrency-validation`; they are not applied to production. Merge of the code artifact will not itself run the migration.
+- [x] PR #125 was squash-merged as commit `87cc00e96fe51eaead8bdf5bc0150ffe0451c2fe173b2753196ccf52dc3ddcab`; it adds the concurrency/idempotency migration and PostgreSQL 17 CI harness to `main`. The migration is code only and has NOT been applied to production.
 - [ ] Keep all intake flags unset/false until legal registration, tax status, merchant onboarding, delivery contracts, product/partner readiness, support/refund policies, and customer disclosures are completed and separately approved.
 - [ ] Production backup/recovery rehearsal and complete disposable Supabase migration-chain validation remain launch blockers.
 
 No real payment collection, refunds, supplier payouts, or courier dispatch has been activated. This engineering readiness work does not constitute legal or commercial authorization to trade.
+
+
+## 16. Post-preparation verification — 2026-12-31
+
+- [x] PR #118 customer account flow merged; GitHub main build run #52988115988 passed.
+- [x] PR #124 local-request fail-closed gate merged. The exact PR build completed successfully; Vercel separately reported the daily deployment cap.
+- [x] PR #125 merged the checkout idempotency wrapper migration and PostgreSQL 17 CI harness. Both PR validation jobs passed: ESLint/tests/delivery tests/Next.js build and disposable PostgreSQL same-key concurrency, last-stock race, and pg_dump/pg_restore smoke test.
+- [x] The same-key concurrency test returned one order ID to both callers and reserved stock once; the different-key last-unit test allowed exactly one successful order; the disposable restore smoke test passed.
+- [x] Production Supabase read-only verification after these merges: orders=0, order_items=0, payment_intents=0, payment_events=0, local_order_requests=0; products=3, active products=0.
+- [x] Production checkout RPC remains the original `wisal_create_order_atomic`; `wisal_create_order_atomic_impl` is absent, confirming PR #125 migration has not been applied to production.
+- [x] Production unpaid-reservation cron remains active every five minutes.
+- [ ] Main push CI for PR #125 merge is still completing; do not call it passed until final run conclusion is success.
+- [ ] Vercel daily deployment cap remains active. Successful GitHub builds do not establish that the live site is updated.
+
+The order-intake and local-request gates remain closed unless their separate environment flags are explicitly set to `true`. No live checkout, payment collection, refunds, supplier payouts, or courier dispatch is enabled. Do not set these flags before all legal and operational procedures are complete and separately approved.
