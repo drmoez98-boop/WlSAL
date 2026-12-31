@@ -96,3 +96,17 @@ All transaction gates remain closed. This document update does not enable order 
 - [ ] Leaked-password protection remains disabled in Supabase Auth (one warning). The five RLS/no-policy INFO findings on private finance/audit tables remain intentional fail-closed controls.
 
 All launch and transaction gates remain closed. This audit update does not apply any production migration or enable order intake, payment, refunds, payouts, or courier dispatch.
+
+
+## Current operator verification — after PR #159 (2027-01-01)
+
+- [x] PR #159 merged; it corrects literal escaped newline sequences in this audit document. The change is documentation-only.
+- [x] Main push CI run #53042829958 passed for merge commit `3eae866ecf870ef0c0b2e1cac92102c7292152af7ac153f1faa2d680f6d552cf`: both `build` and `concurrency-integration` completed successfully.
+- [x] GitHub's Vercel commit status for the same merge commit is `success` and reports deployment completed. This verifies deployment completion only; hosted login, customer/supplier/admin role isolation, and protected-route acceptance have not yet been executed.
+- [x] Supabase project remains `ACTIVE_HEALTHY` on PostgreSQL 17.12.0.002. The live migration ledger contains 39 entries and still ends at `20261231211034_index_fulfillment_history_foreign_keys`.
+- [x] Repository currently contains 46 SQL migration files. The full ordered chain is not yet proven: CI's current disposable PostgreSQL fixture is a focused partial schema, not a clean Supabase-compatible pre-migration baseline. The repo also retains the documented repository-only storefront/admin read migration `20261228030000_public_storefront_and_admin_product_reads.sql`, which must be reconciled against live objects before any attempt to replay it.
+- [ ] Build and review a faithful disposable baseline for the pre-existing core schema, reconcile all 46 repository files against the 39 live history entries (including historical version aliases), then run the complete ordered chain and backup/restore on an isolated disposable PostgreSQL/Supabase-compatible environment. Do not use production for this rehearsal.
+- [ ] Supabase Security Advisor still reports one warning: leaked-password protection disabled. Five RLS-enabled/no-policy INFO findings remain intentional fail-closed controls on private audit/payment tables. The current scan also reports 16 unused-index INFO findings; do not drop indexes solely from this low-traffic/pre-launch scan without workload evidence.
+- [ ] Vercel deployment completed, but actual hosted acceptance remains outstanding because the available GitHub/Supabase connections cannot inspect the deployed app's authenticated role flows or read Vercel environment values. Verify the three launch gates and server-only service-role secret scope in Vercel without changing them.
+
+No production schema, environment values, launch gates, or live transaction settings were changed during this verification. Real order intake, payment collection, refunds, payouts, and courier dispatch remain disabled.
