@@ -61,6 +61,10 @@ async function readLimitedJson(request: NextRequest): Promise<unknown | null | "
 
 export async function POST(request: NextRequest) {
   try {
+    const contentType = request.headers.get("content-type") ?? "";
+    if (!/^application\/json(?:\s*;|$)/i.test(contentType.trim())) {
+      return fail("يجب إرسال بيانات المنتج بصيغة JSON.", 415);
+    }
     const authorization = request.headers.get("authorization") ?? "";
     const token = authorization.startsWith("Bearer ") ? authorization.slice(7).trim() : "";
     if (!token) return fail("سجّل الدخول أولًا لإضافة منتج.", 401);
