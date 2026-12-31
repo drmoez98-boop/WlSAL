@@ -13,6 +13,7 @@ if not match:
 pathlib.Path(sys.argv[2]).write_text(match.group(0) + "\n")
 PY
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$ROOT/tests/atomic-checkout-function.sql"
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "grant execute on function public.wisal_create_order_atomic(uuid,text,jsonb,text,text,text,text) to service_role"
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$MIGRATIONS/20261231235900_wisal_concurrent_checkout_idempotency.sql"
 seed() {
   local stock="$1"
