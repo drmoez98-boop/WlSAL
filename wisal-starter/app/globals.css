@@ -154,3 +154,10 @@ button,a{-webkit-tap-highlight-color:transparent}button{font:inherit;cursor:poin
 
 .home-how-title button:hover,.home-how-title button:focus-visible{background:#f0e5ff;outline:2px solid #7b2ac4;outline-offset:2px}
 .home-how-title button:active{transform:translateY(1px)}
+
+
+/* Action controls inside the expanded how-WISAL explanation */
+.how-steps article button{margin-top:8px;border:1px solid #cbb6e7;border-radius:999px;background:#fff;color:#35136d;padding:7px 12px;font-size:12px;font-weight:850;cursor:pointer;transition:background .15s ease,transform .15s ease}
+.how-steps article button:hover,.how-steps article button:focus-visible{background:#f0e5ff;outline:2px solid #7b2ac4;outline-offset:2px}
+.how-steps article button:active{transform:translateY(1px)}
+.how-availability-note{margin-top:8px!important;padding:7px 9px;border-radius:9px;background:#fff4d6;color:#634500!important;font-weight:800}
