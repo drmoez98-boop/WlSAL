@@ -21,8 +21,15 @@ export default function CustomerAccountPage() {
     const client = supabase;
     let active = true;
 
+    const isRecovery = new URLSearchParams(window.location.search).get("recovery") === "1";
+    if (isRecovery) {
+      setMode("recovery");
+      setRecoveryReady(true);
+      setMessage("اكتب كلمة المرور الجديدة لحسابك.");
+    }
+
     client.auth.getSession().then(async ({ data, error }) => {
-      if (!active || error || !data.session?.user) return;
+      if (!active || isRecovery || error || !data.session?.user) return;
       const { data: profile, error: profileError } = await client
         .from("profiles")
         .select("role")
@@ -149,7 +156,7 @@ export default function CustomerAccountPage() {
     setBusy(true);
     try {
       const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-        redirectTo: `${window.location.origin}/auth/callback?next=/account`,
+        redirectTo: `${window.location.origin}/auth/callback?next=/account&flow=recovery`,
       });
       if (error) throw error;
       setMessage("إذا كان البريد مسجلًا، فستصلك رسالة لاستعادة كلمة المرور.");
