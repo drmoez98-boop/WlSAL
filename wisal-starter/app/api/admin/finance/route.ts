@@ -40,7 +40,7 @@ export async function GET(request: NextRequest) {
   if ("response" in auth) return auth.response;
 
   try {
-    const [orders, intents, events, ledger, supplierEntries] = await Promise.all([
+    const [orders, intents, events, ledger, supplierEntries, refunds, journals, journalLines, accounts] = await Promise.all([
       auth.admin.from("orders")
         .select("id,total_amount,items_subtotal,delivery_amount,tax_amount,status,payment_status,created_at")
         .order("created_at", { ascending: false }).limit(100),
@@ -56,12 +56,42 @@ export async function GET(request: NextRequest) {
       auth.admin.from("supplier_financial_entries")
         .select("id,supplier_id,entry_type,amount,currency,status,reference,description,effective_at")
         .order("effective_at", { ascending: false }).limit(100),
+      auth.admin.from("payment_refunds")
+        .select("id,payment_intent_id,provider_refund_id,amount_minor,currency,reason,status,created_at,updated_at")
+        .order("created_at", { ascending: false }).limit(100),
+      auth.admin.from("wisal_journal_entries")
+        .select("id,payment_intent_id,idempotency_key,external_reference,currency,total_minor,memo,posted_at")
+        .order("posted_at", { ascending: false }).limit(100),
+      auth.admin.from("wisal_journal_lines")
+        .select("id,journal_entry_id,account_id,debit_minor,credit_minor,line_memo,created_at")
+        .order("created_at", { ascending: false }).limit(500),
+      auth.admin.from("wisal_ledger_accounts")
+        .select("id,account_code,account_name,account_type,normal_balance,is_active")
+        .order("account_code", { ascending: true }).limit(100),
     ]);
 
-    const failed = [orders.error, intents.error, events.error, ledger.error, supplierEntries.error].find(Boolean);
-    if (failed) {
-      console.error("WISAL admin finance: read failed", failed);
+    const legacyFailed = [orders.error, intents.error, events.error, ledger.error, supplierEntries.error].find(Boolean);
+    if (legacyFailed) {
+      console.error("WISAL admin finance: read failed", legacyFailed);
       return fail("تعذر تحميل السجل المالي. لم تُنفذ أي عملية مالية.", 503);
+    }
+
+    const optionalResults = [refunds, journals, journalLines, accounts];
+    const missingOptionalSchema = optionalResults.some((result) =>
+      result.error && (
+        result.error.code === "42P01" ||
+        result.error.code === "PGRST205" ||
+        /does not exist|could not find the table|schema cache/i.test(result.error.message ?? "")
+      )
+    );
+    const optionalFailure = optionalResults.find((result) => result.error && !(
+      result.error.code === "42P01" ||
+      result.error.code === "PGRST205" ||
+      /does not exist|could not find the table|schema cache/i.test(result.error.message ?? "")
+    ));
+    if (optionalFailure) {
+      console.error("WISAL admin finance: accounting extension read failed", optionalFailure.error);
+      return fail("تعذر تحميل دفتر القيود أو الاستردادات.", 503);
     }
 
     const intentRows = intents.data ?? [];
@@ -69,6 +99,10 @@ export async function GET(request: NextRequest) {
     const supplierRows = supplierEntries.data ?? [];
     const eventRows = events.data ?? [];
     const orderRows = orders.data ?? [];
+    const refundRows = missingOptionalSchema ? [] : (refunds.data ?? []);
+    const journalRows = missingOptionalSchema ? [] : (journals.data ?? []);
+    const journalLineRows = missingOptionalSchema ? [] : (journalLines.data ?? []);
+    const accountRows = missingOptionalSchema ? [] : (accounts.data ?? []);
 
     const countBy = (rows: Array<Record<string, unknown>>, key: string) =>
       rows.reduce<Record<string, number>>((acc, row) => {
@@ -92,7 +126,7 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({
       readOnly: true,
-      limits: { orders: 100, paymentIntents: 100, paymentEvents: 100, ledgerEntries: 250, supplierEntries: 100 },
+      limits: { orders: 100, paymentIntents: 100, paymentEvents: 100, ledgerEntries: 250, supplierEntries: 100, refunds: 100, journals: 100, journalLines: 500, accounts: 100 },
       summary: {
         ordersLoaded: orderRows.length,
         paymentIntentsLoaded: intentRows.length,
@@ -100,6 +134,11 @@ export async function GET(request: NextRequest) {
         processedPaymentEvents: eventRows.filter((row) => row.processed_at !== null).length,
         ledgerEntriesLoaded: ledgerRows.length,
         supplierEntriesLoaded: supplierRows.length,
+        refundsLoaded: refundRows.length,
+        journalEntriesLoaded: journalRows.length,
+        journalLinesLoaded: journalLineRows.length,
+        accountingSchemaAvailable: !missingOptionalSchema,
+        refundStatuses: countBy(refundRows as Array<Record<string, unknown>>, "status"),
         orderPaymentStatuses: countBy(orderRows as Array<Record<string, unknown>>, "payment_status"),
         paymentStatuses: countBy(intentRows as Array<Record<string, unknown>>, "status"),
         ledgerByType,
@@ -110,7 +149,13 @@ export async function GET(request: NextRequest) {
       paymentEvents: eventRows,
       ledgerEntries: ledgerRows,
       supplierEntries: supplierRows,
-      message: "عرض داخلي للقراءة فقط؛ لا ينفذ تحصيلًا أو استردادًا أو تحويلًا للموردين.",
+      refunds: refundRows,
+      journalEntries: journalRows,
+      journalLines: journalLineRows,
+      ledgerAccounts: accountRows,
+      message: missingOptionalSchema
+        ? "عرض داخلي للقراءة فقط؛ جداول دفتر القيود والاستردادات الجديدة غير منشورة على قاعدة البيانات بعد."
+        : "عرض داخلي للقراءة فقط؛ لا ينفذ تحصيلًا أو استردادًا أو تحويلًا للموردين.",
     }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     console.error("WISAL admin finance: unexpected error", error);
