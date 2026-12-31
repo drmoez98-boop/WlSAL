@@ -100,7 +100,7 @@ The following is an engineering status snapshot, not legal approval or permissio
 
 - [x] Customer account signup/login/password-recovery UI and strict callback allowlist are merged to `main` (PR #118, commit `725ac9eb47a5473684b92d648981d6aabe7918e227d119f6d126e1b14445d449`). The exact main push build completed successfully (run `52988115988`).
 - [ ] Hosted Supabase Auth acceptance is still pending; no real user sign-up, email, or password reset was performed.
-- [x] PR #124 was squash-merged as commit `8090dfbbc51be7ab1a755a3cc44062c2b4dae082f3c46feed8d2b36072132d80`; local customer service-request intake now also fails closed unless `WISAL_LOCAL_REQUESTS_ENABLED` is explicitly `true`.
+- [x] PR #124 was squash-merged as commit `8090dfbbc51be7ab1a755a3cc44062c2b4dae082f3c46feed8d2b36072132d80`; local customer service-request intake now also fails closed unless `WISAL_LOCAL_REQUEST_INTAKE_ENABLED` is explicitly `true`.
 - [x] Order creation remains fail-closed behind `WISAL_ORDER_INTAKE_ENABLED` (PR #123 merged).
 - [x] Tap checkout code remains sandbox-only behind `WISAL_CHECKOUT_MODE=sandbox`, with provider-side charge verification and signed webhook checks. No live Tap mode or live merchant credentials are configured by this work.
 - [x] PR #125 was squash-merged as commit `87cc00e96fe51eaead8bdf5bc0150ffe0451c2fe173b2753196ccf52dc3ddcab`; it adds the concurrency/idempotency migration and PostgreSQL 17 CI harness to `main`. The migration is code only and has NOT been applied to production.
@@ -128,7 +128,7 @@ The order-intake and local-request gates remain closed unless their separate env
 ## 17. Dual launch-approval gate — 2026-12-31
 
 - [x] PR #126 was squash-merged to `main` as `9c45f70fd4e4bd64a3603fda6964e0974caad94e19dddee105e6d74d82a9fbcb` after both GitHub Actions jobs passed (ESLint, automated tests, delivery tests, Next.js build, PostgreSQL 17 concurrency and backup/restore smoke tests).
-- [x] Both customer-facing intake routes now require the independent global flag `WISAL_LAUNCH_APPROVED=true` AND their route-specific flag (`WISAL_ORDER_INTAKE_ENABLED=true` or `WISAL_LOCAL_REQUESTS_ENABLED=true`). Missing or non-literal values keep the routes closed with HTTP 503 before auth or database writes.
+- [x] Both customer-facing intake routes now require the independent global flag `WISAL_LAUNCH_APPROVED=true` AND their route-specific flag (`WISAL_ORDER_INTAKE_ENABLED=true` or `WISAL_LOCAL_REQUEST_INTAKE_ENABLED=true`). Missing or non-literal values keep the routes closed with HTTP 503 before auth or database writes.
 - [x] No environment variables were enabled by this change. The production database still shows zero orders, order items, payment intents, payment events, and local order requests.
 - [ ] The main push build for the PR #126 merge is queued. Vercel still reports deployment rate limiting (retry in 24 hours); no live deployment is confirmed.
 
@@ -165,26 +165,35 @@ Do not set any of the three launch flags until formal legal/tax/merchant/deliver
 **Important boundary:** The only owner-held paperwork wait-state tracked here is commercial registration and the business bank account. This does not waive mandatory provider underwriting, applicable licensing, consumer-protection, tax, privacy, or delivery requirements. Those must be satisfied where applicable, and engineering must prepare them in parallel rather than using them as reasons to stop all work. The production system remains fail-closed until the final activation sequence; no live charges or real customer orders are to be initiated early.
 
 
-## 16. Engineering continuation snapshot — 2026-12-31 (internal branch only)
+## 19. Engineering continuation snapshot — 2027-01-01
 
-This addendum records code-review findings and must not be read as a release approval.
+This addendum supersedes the older internal-branch notes below this checklist. It records repository and production evidence separately; it is not a launch approval.
 
-### Security hardening under review (not merged; tests not yet run)
-- A non-production branch, `security/api-request-body-limits`, adds bounded streaming JSON parsing and strict UTF-8 validation to order-status updates, admin product-image approval, customer local-request intake, supplier product creation, admin local-request updates, and order creation parsing. It also corrects numeric `Content-Length` validation and extends source-contract tests.
-- A separate branch, `security/supplier-product-update-body-limit`, adds a 16 KiB streaming body limit and strict UTF-8 parsing to supplier product updates, replacing unbounded `request.json()`.
-- These changes have not been merged, deployed, or executed through CI. Review branch diffs and run the complete workflow before considering them accepted.
+### Completed and verified in repository / CI
+- [x] PR #138–#143, #146, #149, and #150 are merged to main.
+- [x] PR #141–#143 harden request-body limits, strict UTF-8/JSON parsing, atomic order-status updates, and audit history.
+- [x] PR #146 adds disposable PostgreSQL coverage for the double-entry journal, Tap capture posting, refund reservation/reversal, idempotency, partial/full refund states, over-refund rejection, and journal immutability.
+- [x] PR #149 adds fulfillment-history foreign-key indexes; the migration was applied to production and verified. Supabase Performance Advisor returned no issues at the recorded check.
+- [x] PR #150 resolves the duplicate migration version by moving the Tap charge monotonicity migration to `20270101050000`; a CI check now rejects duplicate 14-digit migration versions.
+- [x] Main CI run #509 passed migration-version validation, ESLint, automated regression tests, delivery core tests, Next.js build, disposable PostgreSQL concurrency tests, and backup/restore smoke tests.
 
-### Additional code-review findings
-- The main-branch supplier product creation and admin local-request update parsers had bounded streams but used permissive UTF-8 decoding and permissive numeric header parsing; branch hardening addresses both.
-- The main-branch order creation parser was stream-bounded but used permissive UTF-8 decoding; branch hardening makes decoding fatal on malformed UTF-8.
-- Delivery status normalization and transition guards exist, but no licensed courier provider, verified service-area coverage, quote, contract, credentials, or dispatch integration has been supplied. Therefore delivery remains an adapter/interface foundation, not an operational delivery service.
-- The customer notification outbox is in-app only and restricted to delivery-progress/completion events; no external SMS, email, or WhatsApp delivery is configured. This matches the current limited-contact rule but requires hosted acceptance tests.
-- The current public privacy and terms pages explicitly describe themselves as preliminary and require legal review and completion of the actual operator identity, data retention/rights, complaint, refund, tax, invoice, and seller-of-record details before commercial use.
-- Double-entry journal, Tap capture/refund, and immutable order-cost snapshot SQL files dated 2027-01-01 are repository-only future migrations at this snapshot. They are not in the live migration history and must not be applied to production without schema reconciliation, isolated PostgreSQL tests, backup/restore verification, and explicit approval.
-- Refund RPC review: both the admin refund route and refund webhook pass the seven named arguments required by the repository-only future refund migration. This is a source-level match only; the migration remains unapplied and still needs isolated database execution tests.
+### Production boundaries verified read-only
+- [x] Supabase migration history ends at `20261231211034_index_fulfillment_history_foreign_keys`; PR #150 did not apply any Tap finance migration to production.
+- [x] anon/authenticated have no direct privileges on internal payment and audit-history tables. The five RLS-enabled/no-policy INFO findings are intentional fail-closed controls; do not add broad browser policies.
+- [x] Customer-facing order intake and local request intake require the shared `WISAL_LAUNCH_APPROVED=true` flag plus their exact route-specific flags: `WISAL_ORDER_INTAKE_ENABLED=true` or `WISAL_LOCAL_REQUEST_INTAKE_ENABLED=true`. Missing or non-literal values keep each route closed with HTTP 503 before authentication/database writes.
+- [x] Repository defaults in `.env.example` set all three intake flags to `false`. Actual Vercel environment values are not visible through the current GitHub/Supabase connection and remain unverified.
+- [ ] Verify the Vercel values directly in the hosting dashboard; do not infer live values from `.env.example`.
+- [ ] Verify `SUPABASE_SERVICE_ROLE_KEY` is stored only as a server-side secret in Vercel. Source code imports the server-only admin client and does not use a `NEXT_PUBLIC_` service-role variable, but hosting configuration is not visible here.
+- [ ] Complete hosted customer, supplier, and administrator signup/login/password recovery/role-isolation acceptance when a Preview deployment is available.
+- [ ] Resolve Vercel deployment rate limiting and verify the deployed Preview/Production URL.
+- [ ] Enable Supabase leaked-password protection if supported by the project plan; the current Security Advisor still reports it disabled.
+- [ ] Complete a full ordered migration-chain rehearsal from a Supabase-compatible disposable baseline. Existing CI runs focused migration/SQL integration fixtures and does not yet prove every repository migration replays from a clean baseline.
+- [ ] Reconcile repository migration names/versions with the live Supabase migration ledger before any further production migration.
 
-### Explicit hold points
-- No PR creation/merge or Vercel action while deployment work is frozen.
-- No production migrations, checkout activation, customer order intake, real refunds, supplier payouts, or courier dispatch.
-- Leaked-password protection remains a Supabase Auth configuration blocker; the current Security Advisor reports it disabled.
-- The private payment tables intentionally remain inaccessible to browser roles; do not add permissive RLS policies merely to silence informational advisor findings.
+### Finance, delivery, and legal hold
+- [ ] Double-entry journal, Tap refund workflow, private order-cost snapshots, and Tap charge monotonicity remain repository/CI capabilities until their migration chain is reconciled, rehearsed, reviewed, and separately approved for deployment.
+- [ ] Keep live Tap credentials, live collection, refunds, supplier payouts, split settlement, customer order acceptance, and courier dispatch disabled.
+- [ ] Complete Saudi entity/registration/licensing, authorized-signatory KYC, business banking, merchant-provider eligibility, tax/invoice review, supplier agreements, licensed courier agreement, customer terms/privacy/refund disclosures, and operating runbooks.
+- [ ] Complete sandbox-only provider capture/refund acceptance and licensed-delivery integration acceptance before considering launch readiness.
+
+No real-money transaction or live customer order intake is authorized by these engineering changes. All release gates remain closed until external prerequisites, hosted acceptance, and explicit owner launch approval are complete.
