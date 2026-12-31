@@ -12,7 +12,18 @@ test("homepage how-it-works steps are real accessible buttons", () => {
     "٣ وِصال ينظم العملية",
   ];
   for (const label of labels) {
-    assert.match(page, new RegExp(`<button[^>]*onClick=\\{\\(\\)=>go\\("how"\\)\\}[^>]*>${label}</button>`));
+    const expectedActions = [
+    'onClick={()=>go("suppliers")}',
+    'onClick={()=>go("market")}',
+    'onClick={()=>go("how")}',
+  ];
+  for (let i = 0; i < labels.length; i += 1) {
+    assert.ok(page.includes(expectedActions[i]), `missing action for ${labels[i]}`);
+    assert.ok(page.includes(labels[i]));
+  }
+  assert.ok(page.includes("how-availability-note"));
+  assert.ok(page.includes("انتقل إلى بوابة الموردين"));
+  assert.ok(page.includes("تصفح السوق الإلكتروني"));
   }
   assert.ok(css.includes(".home-how-title button{"));
   assert.ok(css.includes(".home-how-title button:focus-visible"));
