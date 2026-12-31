@@ -131,6 +131,12 @@ export async function POST(request: NextRequest) {
     if (latest?.status === "captured" || latest?.status === "partially_refunded" || latest?.status === "refunded") {
       return fail("This order already has a captured payment.", 409);
     }
+    if (latest && !["pending", "initiated", "failed", "expired"].includes(latest.status)) {
+      return fail("This payment attempt requires administrative review.", 409);
+    }
+    if (latest?.status === "initiated" && !latest.provider_charge_id) {
+      return fail("An initiated payment is awaiting server reconciliation.", 409);
+    }
     if (latest && Number(latest.amount_minor) !== amountMinor) return fail("Stored payment amount does not match the order.", 409);
 
     if (latest?.status === "initiated" && latest.provider_charge_id) {
