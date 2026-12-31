@@ -27,7 +27,8 @@ test("offline service worker caches only public static assets and the public hom
   assert.match(worker, /url\.pathname\.startsWith\("\/_next\/static\/"\)/);
   assert.match(worker, /url\.pathname\.startsWith\("\/brand\/"\)/);
   assert.match(worker, /request\.mode !== "navigate" \|\| url\.pathname !== "\/"/);
-  assert.match(worker, /cache\.put\("\/", copy\)/);
+  assert.match(worker, /cache\.put\("\/", response\.clone\(\)\)/);
+  assert.match(worker, /\.then\(\(\) => response\)/);
   assert.doesNotMatch(worker, /url\.pathname\.startsWith\("\/api\/"\)/);
   assert.doesNotMatch(worker, /url\.pathname\.startsWith\("\/auth\/"\)/);
 });
