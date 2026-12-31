@@ -25,7 +25,7 @@ export default function HowPage() {
             </article>
             <article className="rounded-2xl bg-white p-6">
               <span className="inline-flex rounded-full bg-[#fff3d9] px-3 py-1 text-xs font-bold text-[#8a641c]">مسارات التوسع</span>
-              <h2 className="mt-3 text-xl font-black">المطاعم والبقالة والمقاهي</h2>
+              <h2 className="mt-3 text-xl font-black">المطاعم والبقالة</h2>
               <p className="mt-3 leading-8 text-[#64736c]">تربط الشبكة العملاء بالتجار، وتنسق تنفيذ الطلبات مع شركات توصيل مرخصة. صفحات هذه الأنشطة الحالية تعريفية، وليست نظام طلبات أو توصيل مباشرًا مكتملًا.</p>
             </article>
           </div>
