@@ -125,6 +125,28 @@ create table if not exists public.order_item_fulfillment_history (
 create index if not exists order_item_fulfillment_history_item_created_idx
   on public.order_item_fulfillment_history(order_item_id, created_at desc);
 
+create or replace function public.wisal_reject_order_audit_mutation()
+returns trigger
+language plpgsql
+set search_path = ''
+as $
+begin
+  raise exception 'WISAL order audit history is immutable';
+end;
+$;
+
+revoke all on function public.wisal_reject_order_audit_mutation() from public, anon, authenticated;
+
+drop trigger if exists wisal_order_status_history_immutable on public.order_status_history;
+create trigger wisal_order_status_history_immutable
+before update or delete on public.order_status_history
+for each row execute function public.wisal_reject_order_audit_mutation();
+
+drop trigger if exists wisal_order_item_fulfillment_history_immutable on public.order_item_fulfillment_history;
+create trigger wisal_order_item_fulfillment_history_immutable
+before update or delete on public.order_item_fulfillment_history
+for each row execute function public.wisal_reject_order_audit_mutation();
+
 alter table public.order_item_fulfillment_history enable row level security;
 revoke all on public.order_item_fulfillment_history from public, anon, authenticated;
 grant all on public.order_item_fulfillment_history to service_role;
