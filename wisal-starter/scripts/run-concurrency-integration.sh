@@ -15,6 +15,7 @@ PY
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$ROOT/tests/atomic-checkout-function.sql"
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "grant execute on function public.wisal_create_order_atomic(uuid,text,jsonb,text,text,text,text) to service_role"
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$MIGRATIONS/20261231235900_wisal_concurrent_checkout_idempotency.sql"
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$MIGRATIONS/20270101020000_wisal_private_order_cost_snapshots.sql"
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$MIGRATIONS/20270101030000_wisal_atomic_admin_order_status.sql"
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$MIGRATIONS/20270101040000_index_fulfillment_history_foreign_keys.sql"
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$ROOT/tests/fulfillment-history-indexes-integration.sql"
@@ -26,7 +27,7 @@ seed() {
     insert into public.profiles(id,role) values ('11111111-1111-4111-8111-111111111111','customer');
     insert into public.suppliers(id,status) values ('22222222-2222-4222-8222-222222222222','approved');
     insert into public.products(id,supplier_id,is_active,customer_price,stock,storefront_name,name)
-      values ('33333333-3333-4333-8333-333333333333','22222222-2222-4222-8222-222222222222',true,10.00,$stock,'CI product','CI product');
+      values ('33333333-3333-4333-8333-333333333333','22222222-2222-4222-8222-222222222222',true,10.00,$stock,4.00,1.00,0.50,0.50,4.00,'CI product','CI product');
   "
 }
 call_sql() {
@@ -45,6 +46,7 @@ COUNT="$(psql "$DATABASE_URL" -X -q -A -t -c 'select count(*) from public.orders
 STOCK="$(psql "$DATABASE_URL" -X -q -A -t -c "select stock from public.products where id='33333333-3333-4333-8333-333333333333'" | tr -d '[:space:]')"
 [[ "$COUNT" == "1" && "$STOCK" == "4" ]] || { echo "Same-key invariant failed: orders=$COUNT stock=$STOCK"; exit 1; }
 echo "PASS: same key returned $ID_A twice; one order; stock=4."
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$ROOT/tests/order-cost-snapshot-integration.sql"
 
 echo "Testing different-key race for the last stock unit..."
 seed 1
