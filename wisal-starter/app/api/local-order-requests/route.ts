@@ -22,7 +22,7 @@ const errorResponse = (message: string, status: number) =>
 
 export async function POST(request: NextRequest) {
   // Keep customer service-request intake closed until legal and operational launch approval.
-  if (process.env.WISAL_LOCAL_REQUESTS_ENABLED !== "true") {
+  if (process.env.WISAL_LAUNCH_APPROVED !== "true" || process.env.WISAL_LOCAL_REQUESTS_ENABLED !== "true") {
     return errorResponse("استقبال الطلبات المحلية غير مفعّل قبل الإطلاق الرسمي.", 503);
   }
 
