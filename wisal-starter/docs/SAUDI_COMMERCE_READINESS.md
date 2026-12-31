@@ -133,3 +133,33 @@ The order-intake and local-request gates remain closed unless their separate env
 - [ ] The main push build for the PR #126 merge is queued. Vercel still reports deployment rate limiting (retry in 24 hours); no live deployment is confirmed.
 
 Do not set any of the three launch flags until formal legal/tax/merchant/delivery/partner/customer-protection procedures are complete and the owner explicitly approves the launch. A code merge is not launch authorization.
+
+
+## 18. Owner wait-state narrowed to commercial registration and bank — 2026-12-31
+
+**Operating instruction:** Engineering and platform preparation must continue independently. Do not pause technical work while the owner completes the commercial registration and business bank-account procedures.
+
+### Owner-held external prerequisites
+- [ ] Complete the Saudi commercial registration / legally appropriate business registration for the actual operating entity and owner.
+- [ ] Open the business bank account in the same entity's legal name and obtain the bank's required verification details.
+- [ ] Once those exist, complete payment-provider merchant underwriting and receive the live merchant credentials. This is an external provider approval dependent on the legal entity and bank account; it cannot be fabricated or bypassed by code.
+
+### Engineering work — WISAL team responsibility, not an owner wait-state
+- [x] Customer account flow merged; hosted signup, confirmation, login, password recovery and logout acceptance remains to be executed by the engineering operator.
+- [x] Customer order and local-service request routes have dual fail-closed launch gates.
+- [x] Checkout idempotency and disposable PostgreSQL concurrency/restore tests are merged and passed in CI; production migration remains to be scheduled with a verified backup/recovery procedure.
+- [ ] Complete the production migration-chain rehearsal, production backup/recovery rehearsal, and apply the reviewed migration safely.
+- [ ] Complete hosted auth acceptance, mail delivery configuration, role/permission and end-to-end checkout tests.
+- [ ] Resolve the Vercel deployment rate limit when its retry window expires, deploy the latest main commit, and verify the actual production domain and mobile flows.
+- [ ] Complete production observability, alerts, error handling, database retention/backup arrangements, and security retest.
+- [ ] Prepare payment-provider integration for immediate credential handoff; verify signed webhooks, server-side payment status, idempotency, refund paths and reconciliation in sandbox before any live credentials are used.
+- [ ] Complete merchant onboarding configuration, delivery integration readiness, customer support tooling, privacy/terms/returns disclosures, and production runbooks as implementation work proceeds in parallel.
+
+### Automatic activation sequence after the two owner-held prerequisites
+1. Verify the registration and bank account belong to the actual operating entity.
+2. Submit/complete the payment provider's merchant verification and receive live credentials.
+3. Inject credentials through the hosting provider's secure environment-variable interface (never through chat or source control), run a controlled live verification, and verify signed webhooks.
+4. Confirm the technical acceptance suite and operational readiness checks are green.
+5. Enable the global launch flag and the relevant route-specific flags only after the owner confirms the official start date.
+
+**Important boundary:** The only owner-held paperwork wait-state tracked here is commercial registration and the business bank account. This does not waive mandatory provider underwriting, applicable licensing, consumer-protection, tax, privacy, or delivery requirements. Those must be satisfied where applicable, and engineering must prepare them in parallel rather than using them as reasons to stop all work. The production system remains fail-closed until the final activation sequence; no live charges or real customer orders are to be initiated early.
