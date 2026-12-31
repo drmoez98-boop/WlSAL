@@ -23,7 +23,7 @@ test("supplier fulfillment cannot start before payment and is scoped to owned li
   const route = await read("../app/api/orders/status/route.ts");
   const migration = await read("../supabase/migrations/20270101030000_wisal_atomic_admin_order_status.sql");
   assert.match(route, /wisal_supplier_update_fulfillment_atomic/);
-  assert.match(route, /actor\\.role !== "admin"/);
+  assert.match(route, /actor[.]role !== "admin"/);
   assert.match(migration, /status = 'approved'/);
   assert.match(migration, /supplier_id = v_supplier_id/);
   assert.match(migration, /v_payment_status is distinct from 'paid'/);
