@@ -73,7 +73,7 @@ test("rejects amount and checkout URL mismatches", async () => {
     ...input, fetchImpl: async () => response({ id: "chg_test", status: "INITIATED", amount: 12.01, currency: "SAR" }),
   }), /amount or currency mismatch/);
   await assert.rejects(createTapSandboxCharge({
-    ...input, fetchImpl: async () => response({ id: "chg_test", status: "INITIATED", amount: 12, currency: "SAR", transaction: { url: "https://evil.example/pay" } }),
+    ...input, fetchImpl: async () => response({ id: "chg_test", status: "INITIATED", amount: 12, currency: "SAR", transaction: { url: "http://evil.example/pay" } }),
   }), /unsafe checkout URL/);
 });
 
