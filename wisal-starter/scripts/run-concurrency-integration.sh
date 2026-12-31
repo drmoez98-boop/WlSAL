@@ -16,6 +16,8 @@ psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$ROOT/tests/atomic-checkout-function
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "grant execute on function public.wisal_create_order_atomic(uuid,text,jsonb,text,text,text,text) to service_role"
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$MIGRATIONS/20261231235900_wisal_concurrent_checkout_idempotency.sql"
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$MIGRATIONS/20270101030000_wisal_atomic_admin_order_status.sql"
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$MIGRATIONS/20270101040000_index_fulfillment_history_foreign_keys.sql"
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$ROOT/tests/fulfillment-history-indexes-integration.sql"
 seed() {
   local stock="$1"
   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "
