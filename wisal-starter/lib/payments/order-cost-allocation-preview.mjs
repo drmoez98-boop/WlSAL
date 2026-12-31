@@ -9,7 +9,7 @@ const COMPONENTS = [
 function toMinor(value) {
   if (value === null || value === undefined || value === "") return null;
   const raw = typeof value === "number" ? value.toFixed(2) : String(value).trim();
-  const match = /^(\\d+)(?:\\.(\\d{1,2}))?$/.exec(raw);
+  const match = /^(\d+)(?:\.(\d{1,2}))?$/.exec(raw);
   if (!match) return null;
   const whole = Number(match[1]);
   const fraction = Number((match[2] ?? "").padEnd(2, "0"));
