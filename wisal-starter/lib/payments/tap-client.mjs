@@ -174,7 +174,7 @@ export async function createTapSandboxRefund({
       post: { url: base + "/api/payments/tap/refund-webhook" },
     },
   });
-  if (result.charge_id !== id || result.currency !== "SAR" || sarAmount(result.amount) !== requestedAmount) {
+  if (typeof result.id !== "string" || !result.id.startsWith("re_") || result.charge_id !== id || result.currency !== "SAR" || sarAmount(result.amount) !== requestedAmount) {
     throw new Error("Tap refund response does not match the requested charge or amount");
   }
   return Object.freeze({
