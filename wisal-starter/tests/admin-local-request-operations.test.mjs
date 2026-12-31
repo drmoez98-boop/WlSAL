@@ -34,3 +34,16 @@ test("admin local request API enforces forward-only operational status transitio
   assert.match(source, /return fail\("لا يمكن نقل الطلب من حالته الحالية إلى الحالة المطلوبة\.", 409\)/);
   assert.match(source, /\.eq\("status", currentStatus\)/, "update must guard against concurrent status changes");
 });
+
+test("local request RLS exposes no admin notes to customers and defines no browser write policy", async () => {
+  const columnGrant = await readFile(new URL("../supabase/migrations/20261231032331_restrict_local_request_customer_visible_columns.sql", import.meta.url), "utf8");
+  const readPolicy = await readFile(new URL("../supabase/migrations/20261231040000_optimize_local_request_read_policy.sql", import.meta.url), "utf8");
+  assert.match(columnGrant, /revoke select on table public\.local_order_requests from authenticated/);
+  const grant = columnGrant.match(/grant select \(([\s\S]*?)\)\s*on public\.local_order_requests to authenticated/);
+  assert.ok(grant, "customer-visible column grant must be explicit");
+  assert.doesNotMatch(grant[1], /admin_notes/i, "internal admin notes must never be granted to customers");
+  assert.match(readPolicy, /for select/i);
+  assert.match(readPolicy, /customer_id = \(select auth\.uid\(\)\)/);
+  assert.match(readPolicy, /p\.role = 'admin'/);
+  assert.doesNotMatch(readPolicy, /for (insert|update|delete)/i, "this migration must not grant browser writes");
+});
