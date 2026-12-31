@@ -7,8 +7,9 @@ const route = await readFile(
   "utf8",
 );
 
-test("order intake remains hard-disabled until a separately reviewed launch change", () => {
-  assert.match(route, /const CUSTOMER_ORDER_INTAKE_ENABLED = false/);
+test("customer order intake requires both explicit launch approval and its dedicated switch", () => {
+  assert.match(route, /process\.env\.WISAL_LAUNCH_APPROVED === "true"/);
+  assert.match(route, /process\.env\.WISAL_ORDER_INTAKE_ENABLED === "true"/);
   assert.match(route, /استقبال الطلبات غير مفعّل حاليًا/);
   assert.match(route, /return fail\([\s\S]*503\)/);
   assert.ok(route.indexOf("CUSTOMER_ORDER_INTAKE_ENABLED") < route.indexOf("const auth = await authenticate(request)"));
