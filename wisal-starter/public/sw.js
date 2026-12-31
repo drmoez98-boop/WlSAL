@@ -30,13 +30,16 @@ self.addEventListener("fetch", (event) => {
   // Cache only immutable Next.js build assets and the public brand directory.
   if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/brand/")) {
     event.respondWith(
-      caches.match(request).then((cached) => cached || fetch(request).then((response) => {
-        if (response.ok && response.type === "basic") {
-          const copy = response.clone();
-          void caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
-        }
-        return response;
-      }))
+      caches.match(request).then((cached) => {
+        if (cached) return cached;
+        return fetch(request).then((response) => {
+          if (!response.ok || response.type !== "basic") return response;
+          return caches.open(CACHE_NAME)
+            .then((cache) => cache.put(request, response.clone()))
+            .catch(() => undefined)
+            .then(() => response);
+        });
+      })
     );
     return;
   }
@@ -47,11 +50,11 @@ self.addEventListener("fetch", (event) => {
   event.respondWith(
     fetch(request)
       .then((response) => {
-        if (response.ok && response.type === "basic") {
-          const copy = response.clone();
-          void caches.open(CACHE_NAME).then((cache) => cache.put("/", copy));
-        }
-        return response;
+        if (!response.ok || response.type !== "basic") return response;
+        return caches.open(CACHE_NAME)
+          .then((cache) => cache.put("/", response.clone()))
+          .catch(() => undefined)
+          .then(() => response);
       })
       .catch(async () => (await caches.match("/")) || Response.error())
   );
