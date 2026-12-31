@@ -11,6 +11,11 @@ create table public.suppliers (id uuid primary key, user_id uuid, status text no
 create table public.products (
   id uuid primary key, supplier_id uuid not null references public.suppliers(id),
   is_active boolean not null, customer_price numeric(12,2), stock integer not null,
+  supplier_supply_price numeric(12,2) not null default 0,
+  shipping_cost numeric(12,2) not null default 0,
+  customs_cost numeric(12,2) not null default 0,
+  other_costs numeric(12,2) not null default 0,
+  wisal_margin numeric(12,2) not null default 0,
   storefront_name text, name text not null
 );
 create table public.orders (
