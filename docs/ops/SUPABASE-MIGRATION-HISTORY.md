@@ -43,3 +43,38 @@ The repository also contains `20261228030000_public_storefront_and_admin_product
 ## Operational rule
 
 This PR only restores source history. **Do not re-apply these files to the existing production database.** No SQL was executed against the live database during this reconciliation. Production migrations must be reviewed against the live schema, applied through the migration workflow, and recorded in the repository in the same change.
+
+
+## Live ledger reconciliation refresh — 2027-01-01
+
+A fresh read-only comparison was performed against the active production project's migration ledger and the current `main` tree.
+
+- Production project status: `ACTIVE_HEALTHY`, PostgreSQL `17.12.0.002`.
+- Live migration ledger: **39 entries**.
+- Repository migration directory: **46 SQL files**.
+- **37 of the 39 live entries** have a repository file with the same canonical migration name after normalizing the leading `wisal_` prefix and historical embedded timestamp suffixes. Many of these intentionally have different 14-digit version prefixes; compare canonical names as well as version strings.
+- **Two live entries still have no canonical-name match in the repository**:
+  - `20261231104302_wisal_order_notification_outbox_20261227000100`
+  - `20261231104311_wisal_secure_order_lifecycle_20261227000200`
+  Their implementation may be represented by later files under changed names, but that equivalence has not been proven by a full SQL diff. Preserve the exact live history and resolve these through source-level comparison before any clean replay.
+- **Nine repository files have no canonical-name match in the live ledger**:
+  - `20261228030000_public_storefront_and_admin_product_reads.sql`
+  - `20261231120000_payment_ledger_sandbox_foundation.sql`
+  - `20261231235900_wisal_concurrent_checkout_idempotency.sql`
+  - `20261231240001_wisal_double_entry_journal_foundation.sql`
+  - `20270101000000_wisal_tap_capture_double_entry_posting.sql`
+  - `20270101010000_wisal_tap_refund_workflow.sql`
+  - `20270101020000_wisal_private_order_cost_snapshots.sql`
+  - `20270101025000_wisal_restore_checkout_idempotency.sql`
+  - `20270101050000_wisal_tap_charge_monotonicity.sql`
+- The eight finance/checkout files after the historical sandbox foundation are repository-side work not recorded in the live ledger; CI coverage does not mean they are deployed. The sandbox foundation file also remains unmatched and must be reviewed separately rather than assumed applied.
+- The live database's read-only object inventory confirms the current production schema includes the private payment tables, order notification outbox, order lifecycle history, and privacy-safe storefront view. Object presence alone does not prove that every repository migration's SQL is identical to the live definition.
+
+### Safe next actions
+
+1. Retrieve and compare the recorded definitions for the two unmatched live migration entries with the corresponding repository migrations and document exact equivalence or required restoration.
+2. Diff the repository-only storefront/admin migration against the live view, RPCs, grants, and policies. Do not replay it on production.
+3. Build a Supabase-compatible disposable baseline that represents the schema immediately before the first recorded migration; then run the complete ordered migration sequence and restore test there.
+4. Keep production unchanged until the baseline replay, schema diff, backup/restore, and security checks pass and a separate production change is reviewed and approved.
+
+This refresh is documentation-only. It does not alter production schema, migration history, environment variables, launch gates, or transaction state. Real order intake, payment collection, refunds, supplier payouts, and courier dispatch remain disabled.
