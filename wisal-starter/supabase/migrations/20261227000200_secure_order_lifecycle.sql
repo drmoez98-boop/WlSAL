@@ -13,7 +13,7 @@ language sql
 stable
 security definer
 set search_path = ''
-as $
+as $$
   -- app_metadata is server-managed by Supabase and cannot be changed by the user.
   -- Do not trust user-editable profiles.role as the sole admin authorization source.
   select coalesce(auth.jwt() -> 'app_metadata' ->> 'role', '') = 'admin';
@@ -25,7 +25,7 @@ language sql
 stable
 security definer
 set search_path = ''
-as $
+as $$
   select auth.uid() is not null and exists (
     select 1 from public.suppliers s
     where s.id = p_supplier_id
@@ -108,7 +108,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 declare
   v_event text;
   v_title text;
