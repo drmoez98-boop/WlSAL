@@ -28,3 +28,15 @@ test("admin finance panel is explicitly read-only and avoids treating recent led
   assert.match(panel, /لا تنفذ هذه اللوحة أي تحصيل أو استرداد أو تحويل/);
   assert.match(dashboard, /<AdminFinancePanel \/>/);
 });
+
+
+test("admin finance API exposes refund and double-entry journal records without breaking before migrations", () => {
+  for (const table of ["payment_refunds", "wisal_journal_entries", "wisal_journal_lines", "wisal_ledger_accounts"]) {
+    assert.ok(route.includes('.from("' + table + '")'), "missing read for " + table);
+  }
+  assert.match(route, /missingOptionalSchema/);
+  assert.match(route, /accountingSchemaAvailable/);
+  assert.match(panel, /طلبات الاسترداد/);
+  assert.match(panel, /دفتر الأستاذ مزدوج القيد/);
+  assert.match(panel, /مدين .*دائن/);
+});
