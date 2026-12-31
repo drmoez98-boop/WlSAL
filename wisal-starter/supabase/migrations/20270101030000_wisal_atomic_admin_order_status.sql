@@ -129,11 +129,11 @@ create or replace function public.wisal_reject_order_audit_mutation()
 returns trigger
 language plpgsql
 set search_path = ''
-as $
+as $audit$
 begin
   raise exception 'WISAL order audit history is immutable';
 end;
-$;
+$audit$;
 
 revoke all on function public.wisal_reject_order_audit_mutation() from public, anon, authenticated;
 
