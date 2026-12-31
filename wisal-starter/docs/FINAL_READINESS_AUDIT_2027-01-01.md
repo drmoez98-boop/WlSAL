@@ -1,19 +1,19 @@
-# WISAL readiness audit — 2027-01-01 (current main, post-PR #153)
+# WISAL readiness audit — 2027-01-01 (current main, post-PR #157)
 
 ## Scope and release boundary
 
-This is an evidence-based engineering and operational readiness snapshot, not legal, payment-provider, or production-launch approval. Repository integration is active. The main GitHub CI run for merge commit `8e33a0392539d33d0994ae4f235059925e9901b9ea9f3b570ffd31636d5e5aaf` passed. This does not prove that Vercel deployed the commit or that hosted acceptance passed.
+This is an evidence-based engineering and operational readiness snapshot, not legal, payment-provider, or production-launch approval. Repository integration is active. The main GitHub CI run for merge commit `eafa74d907bfcf24e18bef5cfd2cb1c985655bdc1337ddc0a6569b07ea8cc0ca` (PR #157) passed both build and disposable PostgreSQL integration jobs. This does not prove that Vercel deployed the commit or that hosted acceptance passed.
 
 No real customer checkout, payment collection, refund execution, supplier payout, courier dispatch, or live order intake is approved. Keep these capabilities disabled until legal, commercial, hosted acceptance, and explicit launch gates are satisfied.
 
 ## GitHub and CI evidence
 
-- PRs #138–#143, #146, #147, #149, #150, and #153 are merged.
+- PRs #138–#143, #146, #147, #149, #150, #153, #155, #156, and #157 are merged.
 - PR #147 adds the Tap charge-event monotonicity guard; PR #150 resolves its migration-version collision and adds a unique-version CI guard. PR #153 carries the Tap webhook readiness audit forward on current main.
 - PR #146 adds disposable PostgreSQL integration coverage for double-entry journal posting, Tap capture, refund reservation/reversal, duplicate idempotency, partial/full refund state, over-refund rejection, and journal immutability.
 - PR #149 adds indexes for the private fulfillment-history foreign keys. Its production migration was applied and verified; Supabase Performance Advisor returned no issues at that check.
-- PR #150 fixes a duplicate Supabase migration version by moving the Tap charge monotonicity migration to `20270101050000`, updates the integration script, and adds a CI guard for unique 14-digit migration versions.
-- Main push CI run #509 for merge commit `8e33a0392539d33d0994ae4f235059925e9901b9ea9f3b570ffd31636d5e5aaf` passed both jobs: migration-version validation, ESLint, automated regression tests, delivery core tests, Next.js build, disposable PostgreSQL checkout concurrency, and backup/restore smoke tests.
+- PR #150 fixes a duplicate Supabase migration version by moving the Tap charge monotonicity migration to `20270101050000`, updates the integration script, and adds a CI guard for unique 14-digit migration versions.\n- PR #156 adds the internal operations runbook and updates Saudi commerce readiness guidance.\n- PR #157 adds PostgreSQL CI coverage for immutable private order cost snapshots and restores the checkout idempotency wrapper after the cost-snapshot migration; same-key concurrent calls are verified to return one order ID and decrement stock once.
+- Main push CI run #521 for merge commit `eafa74d907bfcf24e18bef5cfd2cb1c985655bdc1337ddc0a6569b07ea8cc0ca` passed both jobs: migration-version validation, ESLint, automated regression tests, delivery core tests, Next.js build, disposable PostgreSQL checkout concurrency, private cost-snapshot immutability, and backup/restore smoke tests.
 - GitHub CI success is not hosted deployment success. The latest Vercel commit status still reports deployment rate limiting (retry in 24 hours); no Vercel Preview or Production deployment is verified.
 
 ## Live Supabase observations (read-only, 2027-01-01)
@@ -82,3 +82,4 @@ No real customer checkout, payment collection, refund execution, supplier payout
 - [ ] Resolve Vercel deployment rate limiting, deploy current main, and run hosted acceptance. The current GitHub/Supabase connection cannot inspect or change Vercel environment variables.
 
 All transaction gates remain closed. This document update does not enable order intake, payment, refunds, payouts, or courier dispatch.
+\n\n## Operator refresh — after PR #157\n\n- [x] PR #157 merged to `main`; merge commit `eafa74d907bfcf24e18bef5cfd2cb1c985655bdc1337ddc0a6569b07ea8cc0ca`.\n- [x] Main CI run #521 passed both jobs, including the disposable PostgreSQL concurrency and backup/restore job.\n- [x] Checkout same-key idempotency is re-applied after the private cost-snapshot migration in the disposable integration sequence; tests assert one order, one stock decrement, and one immutable private cost snapshot.\n- [ ] Full ordered migration-chain rehearsal remains outstanding. Live migration ledger read currently ends at `20261231211034_index_fulfillment_history_foreign_keys`; later repository migrations must not be assumed deployed or replayed against production.\n- [ ] Vercel deployment, environment gates, server-only secrets, and hosted role-isolation remain unverified; previous Vercel rate-limit status must be checked in the Vercel dashboard.\n- [ ] Leaked-password protection remains disabled in Supabase Auth (one warning). The five RLS/no-policy INFO findings on private finance/audit tables remain intentional fail-closed controls.\n\nAll launch and transaction gates remain closed. This audit update does not apply any production migration or enable order intake, payment, refunds, payouts, or courier dispatch.\n
