@@ -50,9 +50,11 @@ async function readBody(request: NextRequest, maxBytes = 16_384): Promise<unknow
 }
 
 export async function POST(request: NextRequest) {
-  // Hard stop: environment variables must never enable customer order intake before official launch.
-  // Keep this literal false until legal, delivery, pricing, support, and launch gates are signed off.
-  const CUSTOMER_ORDER_INTAKE_ENABLED = false;
+  // Two independent approvals are required before customer intake can open.
+  // Keep both values false/unset until legal, delivery, pricing, support, and launch readiness are signed off.
+  const CUSTOMER_ORDER_INTAKE_ENABLED =
+    process.env.WISAL_LAUNCH_APPROVED === "true" &&
+    process.env.WISAL_ORDER_INTAKE_ENABLED === "true";
   if (!CUSTOMER_ORDER_INTAKE_ENABLED) {
     return fail("استقبال الطلبات غير مفعّل حاليًا.", 503);
   }
