@@ -34,6 +34,7 @@ export default function SupplierDashboard({
   const [stock, setStock] = useState("0");
   const [categoryId, setCategoryId] = useState("");
   const [imageUrl, setImageUrl] = useState("");
+  const [imageFile, setImageFile] = useState<File | null>(null);
   const [profileName, setProfileName] = useState(supplier.store_name);
   const [profilePhone, setProfilePhone] = useState(supplier.phone ?? "");
   const [profileCity, setProfileCity] = useState(supplier.city ?? "");
@@ -156,13 +157,33 @@ export default function SupplierDashboard({
         setMessage(typeof result.error === "string" ? result.error : "لم تتم إضافة المنتج.");
         return;
       }
+      let imageMessage = "";
+      if (imageFile && typeof result.product?.id === "string") {
+        const formData = new FormData();
+        formData.set("productId", result.product.id);
+        formData.set("image", imageFile);
+        const imageResponse = await fetch("/api/supplier/products/image", {
+          method: "POST",
+          headers: { Authorization: \`Bearer \${accessToken}\` },
+          body: formData,
+        });
+        const imageResult = await imageResponse.json().catch(() => ({}));
+        if (!imageResponse.ok) {
+          imageMessage = typeof imageResult.error === "string"
+            ? " تم حفظ المنتج، لكن تعذر رفع الصورة: " + imageResult.error
+            : " تم حفظ المنتج، لكن تعذر رفع الصورة.";
+        } else {
+          imageMessage = " تم رفع الصورة للمراجعة الخاصة.";
+        }
+      }
       setName("");
       setDescription("");
       setPrice("");
       setStock("0");
       setCategoryId("");
       setImageUrl("");
-      setMessage(supplier.business_type === "marketplace_supplier" ? "تم حفظ المنتج كمسودة غير منشورة. النشر من اختصاص إدارة وِصال." : "تم حفظ الصنف كمسودة غير منشورة. ستراجعه الإدارة قبل إتاحته للعملاء.");
+      setImageFile(null);
+      setMessage((supplier.business_type === "marketplace_supplier" ? "تم حفظ المنتج كمسودة غير منشورة. النشر من اختصاص إدارة وِصال." : "تم حفظ الصنف كمسودة غير منشورة. ستراجعه الإدارة قبل إتاحته للعملاء.") + imageMessage);
       await loadDashboard();
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "تعذر إضافة المنتج حاليًا.");
@@ -235,7 +256,10 @@ export default function SupplierDashboard({
             <label className="text-sm font-bold">الكمية المتاحة
               <input type="number" min="0" step="1" value={stock} onChange={(e) => setStock(e.target.value)} className="mt-1 w-full rounded-xl border border-[#dce4de] px-3 py-3 font-normal" />
             </label>
-            <label className="text-sm font-bold md:col-span-2">رابط صورة المنتج (اختياري)
+            <label className="text-sm font-bold md:col-span-2">رفع صورة المنتج (اختياري، JPEG أو PNG أو WebP، بحد أقصى 5 ميجابايت)
+              <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => setImageFile(e.target.files?.[0] ?? null)} className="mt-1 w-full rounded-xl border border-[#dce4de] px-3 py-3 font-normal" />
+            </label>
+            <label className="text-sm font-bold md:col-span-2">أو رابط صورة خارجي (اختياري)
               <input type="url" value={imageUrl} onChange={(e) => setImageUrl(e.target.value)} className="mt-1 w-full rounded-xl border border-[#dce4de] px-3 py-3 font-normal" placeholder="https://" />
             </label>
             <label className="text-sm font-bold md:col-span-2">وصف المنتج (اختياري)
