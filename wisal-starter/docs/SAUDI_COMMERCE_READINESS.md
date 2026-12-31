@@ -59,3 +59,38 @@
 - Ministry of Commerce: [E-store evaluation standards announcement](https://mc.gov.sa/en/mediacenter/News/Pages/09-09-25-01.aspx).
 
 Re-check the current official text and any applicable implementing regulations with qualified Saudi counsel before launch.
+
+
+## 7. Verified engineering state — 2026-12-31
+
+The following is an engineering status snapshot, not legal approval or permission to transact.
+
+### Completed and verified
+- [x] Server-side customer order creation and stock reservation foundation is migrated; unpaid reservations expire automatically. This does not activate customer checkout or payment collection.
+- [x] Tap integration remains sandbox-only. Late captures on cancelled orders are retained for reconciliation and do not restore or confirm the cancelled order.
+- [x] Customer notification outbox is in-app only and limited to shipped/delivered delivery progress. No confirmation, preparation, cancellation, email, SMS, or WhatsApp message is sent.
+- [x] Admin supplier/product operations now use a server-only API that verifies the bearer session and admin role before using the service-role client.
+- [x] Four legacy admin SECURITY DEFINER RPCs are no longer executable by PUBLIC, anon, or authenticated browser roles. The two RLS helper functions now run as SECURITY INVOKER.
+- [x] Duplicate order notification triggers were consolidated. Transactional verification confirmed exactly one in-app event for each shipped/delivered transition and no events for confirmation/cancellation.
+- [x] The order-history foreign-key indexes identified by the database advisor were added.
+- [x] Latest merged-main GitHub Actions run #335 passed ESLint, automated tests, delivery tests, and the Next.js production build.
+
+### Remaining technical / platform blockers
+- [ ] Supabase leaked-password protection remains disabled. Supabase documents this feature as available on the Pro plan and above; it must be enabled in Authentication settings after the project plan is upgraded. Do not treat a successful code build as a substitute.
+- [ ] Vercel Preview/Production deployment is blocked by the Free-plan daily deployment cap (`api-deployments-free-per-day`). Do not repeatedly retry or upgrade without owner approval. Hosted auth, customer, supplier, and admin flows remain unverified.
+- [ ] Complete live signup, email confirmation, login, password recovery, logout, and role-isolation tests when a Preview deployment is available.
+- [ ] Complete a disposable-database end-to-end matrix for customer A/B, supplier A/B, and admin, including concurrent last-unit stock reservation, idempotent retries, expiry, and notification isolation.
+- [ ] Complete a reviewed production backup/restore rehearsal and record the recovery procedure.
+- [ ] Finish legal, tax, payment-provider, delivery-partner, and customer-disclosure sign-off before enabling transactions.
+
+### Current production data and financial safety
+- Verified row counts at this snapshot: orders = 0; payment intents = 0; payment events = 0; payment ledger entries = 0; customer notifications = 0.
+- No real payment collection, refund, supplier payout, split settlement, or courier dispatch is enabled.
+- No percentage commission is approved. Do not revive the historical 3% migration; current pricing remains supplier supply price plus approved landed costs plus WISAL margin.
+- Customer-visible catalog and notification content must continue to exclude supplier identities, source URLs, supplier prices, and internal margin data.
+
+### Supabase advisor interpretation
+- The six authenticated SECURITY DEFINER findings were cleared by moving the RLS helpers to SECURITY INVOKER and revoking browser execution from the four privileged legacy admin RPCs.
+- The two unindexed order-history foreign keys were indexed.
+- Four RLS-enabled/no-policy informational findings remain on private order history and payment tables. These tables are intentionally service-role-only; do not add broad browser policies to silence the advisor.
+- Unused-index findings are informational on a database with no live order traffic; review after real workload measurements rather than dropping indexes pre-launch.
