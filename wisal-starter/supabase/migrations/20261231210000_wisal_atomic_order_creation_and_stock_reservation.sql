@@ -269,6 +269,12 @@ begin
         and payment_status = 'unpaid'
         and stock_released_at is null;
     if found then
+      insert into public.order_status_history(
+        order_id, actor_user_id, actor_role, from_status, to_status, note
+      ) values (
+        v_order.id, null, 'system', 'pending', 'cancelled',
+        'Unpaid stock reservation expired automatically.'
+      );
       v_count := v_count + 1;
     end if;
   end loop;
