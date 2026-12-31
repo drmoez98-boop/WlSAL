@@ -135,7 +135,10 @@ export async function POST(request: NextRequest) {
       console.error("WISAL supplier product: profile lookup failed", profileError);
       return fail("تعذر التحقق من صلاحية الحساب حاليًا.", 503);
     }
-    if (!profile || profile.role !== "supplier") {
+    // A partner application is represented by an owned supplier row.
+    // Do not grant supplier privileges from user-editable signup metadata or profile role.
+    // Customer accounts may also own an approved supplier record.
+    if (!profile || !["customer", "supplier"].includes(profile.role)) {
       return fail("هذه الخدمة متاحة لحسابات الشركاء فقط.", 403);
     }
 
