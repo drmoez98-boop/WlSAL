@@ -2,6 +2,10 @@
 -- WISAL margin allocation. This does not post supplier payables or enable payouts.
 create table if not exists public.wisal_order_item_cost_snapshots (
   order_item_id uuid primary key references public.order_items(id) on delete restrict,
+  order_id uuid not null references public.orders(id) on delete restrict,
+  supplier_id uuid not null references public.suppliers(id) on delete restrict,
+  product_id uuid not null references public.products(id) on delete restrict,
+  quantity integer not null check (quantity > 0),
   supplier_supply_price numeric(12,2) not null check (supplier_supply_price >= 0),
   shipping_cost numeric(12,2) not null check (shipping_cost >= 0),
   customs_cost numeric(12,2) not null check (customs_cost >= 0),
@@ -179,10 +183,12 @@ begin
     -- Internal-only immutable cost basis captured at order creation.
     -- These values are never returned by customer/supplier order APIs.
     insert into public.wisal_order_item_cost_snapshots (
-      order_item_id, supplier_supply_price, shipping_cost, customs_cost,
+      order_item_id, order_id, supplier_id, product_id, quantity,
+      supplier_supply_price, shipping_cost, customs_cost,
       other_costs, wisal_margin, customer_price, currency
     ) values (
-      v_order_item_id, v_product.supplier_supply_price, v_product.shipping_cost,
+      v_order_item_id, v_order_id, v_product.supplier_id, v_product.id, v_item.quantity,
+      v_product.supplier_supply_price, v_product.shipping_cost,
       v_product.customs_cost, v_product.other_costs, v_product.wisal_margin,
       v_product.customer_price, 'SAR'
     );
