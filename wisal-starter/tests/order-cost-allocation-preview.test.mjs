@@ -68,6 +68,7 @@ test("allocation preview rejects per-row arithmetic overflow", () => {
 
 test("allocation preview rejects currency bucket overflow without corrupting prior totals", () => {
   const large = row({
+    quantity: 1,
     supplier_supply_price: "90071992547409.90",
     shipping_cost: "0.00",
     customs_cost: "0.00",
