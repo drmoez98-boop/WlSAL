@@ -2,6 +2,7 @@
 
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
+import OrdersPanel from "./OrdersPanel";
 
 type Supplier = { id: string; status: string; store_name: string; business_type: "marketplace_supplier" | "restaurant" | "cafe" | "grocery"; city?: string | null; country?: string | null; phone?: string | null; description?: string | null };
 type Category = { id: string; name: string };
@@ -269,6 +270,8 @@ export default function SupplierDashboard({
           <button disabled={saving} type="submit" className="mt-4 w-full rounded-xl bg-[#28745d] px-5 py-3 font-bold text-white disabled:opacity-60">{saving ? "جارٍ الحفظ..." : "حفظ كمسودة"}</button>
         </form>
       )}
+
+      <OrdersPanel mode="supplier" />
 
       <div className="mt-6">
           <div className="flex items-center justify-between gap-3">
