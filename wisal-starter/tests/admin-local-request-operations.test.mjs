@@ -37,7 +37,7 @@ test("admin local request API enforces forward-only operational status transitio
 
 test("local request RLS exposes no admin notes to customers and defines no browser write policy", async () => {
   const columnGrant = await readFile(new URL("../supabase/migrations/20261231032331_restrict_local_request_customer_visible_columns.sql", import.meta.url), "utf8");
-  const readPolicy = await readFile(new URL("../supabase/migrations/20261231040000_optimize_local_request_read_policy.sql", import.meta.url), "utf8");
+  const readPolicy = await readFile(new URL("../supabase/migrations/20261231034223_optimize_local_request_read_policy.sql", import.meta.url), "utf8");
   assert.match(columnGrant, /revoke select on table public\.local_order_requests from authenticated/);
   const grant = columnGrant.match(/grant select \(([\s\S]*?)\)\s*on public\.local_order_requests to authenticated/);
   assert.ok(grant, "customer-visible column grant must be explicit");
