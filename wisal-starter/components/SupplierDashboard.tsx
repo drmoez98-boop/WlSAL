@@ -161,8 +161,9 @@ export default function SupplierDashboard({
         setMessage(typeof result.error === "string" ? result.error : "لم تتم إضافة المنتج.");
         return;
       }
+      const wasEditing = Boolean(editingProductId);
       let imageMessage = "";
-      if (!editingProductId && imageFile && typeof result.product?.id === "string") {
+      if (imageFile && typeof result.product?.id === "string") {
         const formData = new FormData();
         formData.set("productId", result.product.id);
         formData.set("image", imageFile);
@@ -188,7 +189,7 @@ export default function SupplierDashboard({
       setCategoryId("");
       setImageUrl("");
       setImageFile(null);
-      setMessage((editingProductId ? "تم تحديث المنتج وإعادته للمراجعة؛ لن يظهر حتى اعتماد الإدارة وإعادة التسعير." : supplier.business_type === "marketplace_supplier" ? "تم حفظ المنتج كمسودة غير منشورة. النشر من اختصاص إدارة وِصال." : "تم حفظ الصنف كمسودة غير منشورة. ستراجعه الإدارة قبل إتاحته للعملاء.") + imageMessage);
+      setMessage((wasEditing ? "تم تحديث المنتج وإعادته للمراجعة؛ لن يظهر حتى اعتماد الإدارة وإعادة التسعير." : supplier.business_type === "marketplace_supplier" ? "تم حفظ المنتج كمسودة غير منشورة. النشر من اختصاص إدارة وِصال." : "تم حفظ الصنف كمسودة غير منشورة. ستراجعه الإدارة قبل إتاحته للعملاء.") + imageMessage);
       await loadDashboard();
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "تعذر إضافة المنتج حاليًا.");
