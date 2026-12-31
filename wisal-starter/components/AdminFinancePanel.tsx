@@ -16,6 +16,7 @@ type FinancePayload = {
     refundsLoaded: number;
     journalEntriesLoaded: number;
     journalLinesLoaded: number;
+    costSnapshotsLoaded: number;
     accountingSchemaAvailable: boolean;
     refundStatuses: Record<string, number>;
     orderPaymentStatuses: Record<string, number>;
@@ -30,6 +31,7 @@ type FinancePayload = {
   journalEntries: Array<{ id: string; payment_intent_id: string; external_reference: string; currency: string; total_minor: number; memo: string; posted_at: string }>;
   journalLines: Array<{ id: string; journal_entry_id: string; account_id: string; debit_minor: number; credit_minor: number; line_memo: string | null }>;
   ledgerAccounts: Array<{ id: string; account_code: string; account_name: string; account_type: string; normal_balance: string; is_active: boolean }>;
+  costSnapshots: Array<{ id: string; order_item_id: string; order_id: string; supplier_id: string; product_id: string; quantity: number; supplier_supply_price: number; shipping_cost: number; customs_cost: number; other_costs: number; wisal_margin: number; customer_price: number; currency: string; created_at: string }>;
   message: string;
 };
 
@@ -138,6 +140,7 @@ export default function AdminFinancePanel() {
             ["قيود دفتر الدفع", summary.ledgerEntriesLoaded],
             ["طلبات الاسترداد", summary.refundsLoaded],
             ["قيود المحاسبة المزدوجة", summary.journalEntriesLoaded],
+            ["لقطات تكلفة الطلبات", summary.costSnapshotsLoaded],
           ].map(([label, value]) => <div key={String(label)} className="rounded-xl bg-[#f7f8f5] p-4">
             <p className="text-xs text-[#71817a]">{label}</p><p className="mt-1 text-2xl font-black">{value}</p>
           </div>)}
@@ -217,6 +220,24 @@ export default function AdminFinancePanel() {
                 </div>;
               })}</div>}
           </div>
+        </div>
+        <div className="mt-4 rounded-xl border border-[#e6e9e4] p-4">
+          <h3 className="font-black">لقطات التكلفة الداخلية للطلبات</h3>
+          <p className="mt-1 text-xs text-[#87928c]">سعر التوريد وتكاليف الشحن والجمارك والهامش كما كانت وقت إنشاء الطلب؛ لا تظهر للعملاء أو الموردين.</p>
+          {!summary.accountingSchemaAvailable ? <p className="mt-2 text-sm text-[#87928c]">ستظهر لقطات التكلفة بعد نشر ترحيلات المحاسبة.</p> :
+            data.costSnapshots.length === 0 ? <p className="mt-2 text-sm text-[#71817a]">لا توجد لقطات تكلفة للطلبات حتى الآن.</p> :
+            <div className="mt-3 space-y-2">{data.costSnapshots.slice(0, 10).map((snapshot) => <div key={snapshot.id} className="border-b border-[#edf0ec] pb-2 text-sm">
+              <div className="flex flex-wrap justify-between gap-2">
+                <strong>طلب {snapshot.order_id.slice(0, 8)} · كمية {snapshot.quantity}</strong>
+                <span dir="ltr" className="font-bold">سعر العميل {money(Number(snapshot.customer_price), snapshot.currency)}</span>
+              </div>
+              <div className="mt-1 grid gap-1 text-xs text-[#71817a] sm:grid-cols-2">
+                <span>المورد: {snapshot.supplier_id.slice(0, 8)}</span>
+                <span dir="ltr">توريد {money(Number(snapshot.supplier_supply_price), snapshot.currency)}</span>
+                <span dir="ltr">شحن {money(Number(snapshot.shipping_cost), snapshot.currency)} · جمارك {money(Number(snapshot.customs_cost), snapshot.currency)}</span>
+                <span dir="ltr">تكاليف أخرى {money(Number(snapshot.other_costs), snapshot.currency)} · هامش وِصال {money(Number(snapshot.wisal_margin), snapshot.currency)}</span>
+              </div>
+            </div>)}</div>}
         </div>
         <div className="mt-4 rounded-xl border border-[#e6e9e4] p-4">
           <h3 className="font-black">مستحقات الشركاء المسجلة</h3>
