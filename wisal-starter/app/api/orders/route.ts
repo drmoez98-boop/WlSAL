@@ -109,6 +109,7 @@ export async function GET(request: NextRequest) {
   const auth = await authenticate(request);
   if ("response" in auth) return auth.response;
   try {
+    let supplierId: string | null = null;
     let query = auth.admin.from("orders")
       .select("id,customer_id,total_amount,items_subtotal,delivery_amount,tax_amount,status,payment_status,delivery_address,delivery_city,delivery_district,customer_phone,created_at,order_items(id,product_id,supplier_id,quantity,unit_price,product_name_snapshot,fulfillment_status)")
       .order("created_at", { ascending: false }).limit(100);
@@ -118,6 +119,8 @@ export async function GET(request: NextRequest) {
       const { data: supplier, error: supplierError } = await auth.admin
         .from("suppliers").select("id,status").eq("user_id", auth.user.id).maybeSingle();
       if (supplierError || !supplier || supplier.status !== "approved") return fail("حساب الشريك غير معتمد.", 403);
+      supplierId = supplier.id;
+      query = query.eq("payment_status", "paid");
       const { data: lines, error: linesError } = await auth.admin
         .from("order_items").select("order_id").eq("supplier_id", supplier.id).limit(500);
       if (linesError) return fail("تعذر تحميل طلبات المنشأة.", 503);
@@ -134,7 +137,7 @@ export async function GET(request: NextRequest) {
     const orders = (data ?? []).map((order) => ({
       ...order,
       order_items: auth.role === "supplier"
-        ? order.order_items.filter((line: { supplier_id: string }) => line.supplier_id)
+        ? order.order_items.filter((line: { supplier_id: string }) => line.supplier_id === supplierId)
         : order.order_items,
     }));
     return NextResponse.json({ orders });
