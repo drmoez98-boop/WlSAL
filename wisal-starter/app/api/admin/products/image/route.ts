@@ -12,7 +12,7 @@ function fail(message: string, status: number) {
 function validImage(bytes: Uint8Array, mime: string): boolean {
   if (mime === "image/jpeg") return bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
   if (mime === "image/png") return bytes.length >= 8 && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47 && bytes[4] === 0x0d && bytes[5] === 0x0a && bytes[6] === 0x1a && bytes[7] === 0x0a;
-  if (mime === "image/webp") return bytes.length >= 12 && String.fromCharCode(...bytes.slice(0, 4)) === "RIFF" && String.fromCharCode(...bytes.slice(8, 12)) === "WEBP";
+  if (mime === "image/webp") return bytes.length >= 12 && bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46 && bytes[8] === 0x57 && bytes[9] === 0x45 && bytes[10] === 0x42 && bytes[11] === 0x50;
   return false;
 }
 
@@ -49,7 +49,7 @@ export async function POST(request: NextRequest) {
     if (!product?.draft_image_path) return fail("لا توجد صورة بانتظار الاعتماد لهذا المنتج.", 404);
 
     const path = product.draft_image_path;
-    const segments = path.split("/");
+    const segments: string[] = path.split("/");
     if (segments.length !== 3 || segments.some((segment) => !segment || segment === "." || segment === "..") ||
       segments[0] !== product.supplier_id || segments[1] !== product.id) {
       return fail("مسار الصورة المسجل غير صالح.", 409);
