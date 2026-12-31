@@ -1,0 +1,36 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const migrationUrl = new URL(
+  "../supabase/migrations/20261231140000_secure_product_image_storage.sql",
+  import.meta.url
+);
+
+test("product draft images are private and restricted to approved supplier uploads", async () => {
+  const sql = await readFile(migrationUrl, "utf8");
+
+  assert.match(sql, /'product-drafts'[\s\S]*?false[\s\S]*?5242880/i);
+  assert.match(sql, /'image\/jpeg'[\s\S]*?'image\/png'[\s\S]*?'image\/webp'/i);
+  assert.match(sql, /for insert[\s\S]*?to authenticated[\s\S]*?bucket_id = 'product-drafts'/i);
+  assert.match(sql, /s\.id::text = \(storage\.foldername\(name\)\)\[1\]/i);
+  assert.match(sql, /s\.user_id = \(select auth\.uid\(\)\)[\s\S]*?s\.status = 'approved'/i);
+  assert.match(sql, /s\.business_type in \('marketplace_supplier', 'restaurant', 'grocery'\)/i);
+});
+
+test("draft images are private to their supplier and WISAL admins", async () => {
+  const sql = await readFile(migrationUrl, "utf8");
+
+  assert.match(sql, /'WISAL suppliers read own draft product images'[\s\S]*?for select[\s\S]*?bucket_id = 'product-drafts'/i);
+  assert.match(sql, /p\.id = \(select auth\.uid\(\)\)[\s\S]*?p\.role = 'admin'/i);
+  assert.match(sql, /'WISAL suppliers delete own draft product images'[\s\S]*?for delete/i);
+});
+
+test("published images are publicly readable but not browser-writable", async () => {
+  const sql = await readFile(migrationUrl, "utf8");
+
+  assert.match(sql, /'product-images'[\s\S]*?true[\s\S]*?5242880/i);
+  assert.match(sql, /'WISAL customers read published product images'[\s\S]*?for select[\s\S]*?to anon, authenticated[\s\S]*?bucket_id = 'product-images'/i);
+  assert.match(sql, /Intentionally no browser INSERT, UPDATE, or DELETE policy for product-images/i);
+  assert.doesNotMatch(sql, /create policy[\s\S]{0,300}on storage\.objects[\s\S]{0,100}for (?:insert|update|delete)[\s\S]{0,100}bucket_id = 'product-images'/i);
+});
