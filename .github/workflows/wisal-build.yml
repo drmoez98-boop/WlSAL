@@ -26,14 +26,14 @@ jobs:
     env:
       NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
       NEXT_PUBLIC_SUPABASE_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJub3QiLCJyZWYiOiJub3QiLCJyb2xlIjoiYW5vbiIsImlhdCI6MTYwMDAwMDAwMCwiZXhwIjoyMDAwMDAwMDAwfQ.signature
-      WISAL_SOURCE_REF: ${{ github.event.pull_request.head.ref || github.ref_name }}
+      WISAL_SOURCE_REF: ${{ github.event.pull_request.head.sha || github.sha }}
     steps:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 24
 
-      - name: Download the exact PR or push source archive
+      - name: Download the immutable PR-head or push commit archive
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
