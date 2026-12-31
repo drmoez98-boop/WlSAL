@@ -55,6 +55,6 @@ test("browser payment redirect never confirms or changes payment state; expiry e
   assert.doesNotMatch(redirect, /wisal_apply_tap_charge_event|\.update\(/);
   assert.match(expiry, /authorization !==/);
   assert.match(expiry, /Bearer/);
-  assert.match(expiry, /process\\.env\\.CRON_SECRET/);
+  assert.match(expiry, /process\.env\.CRON_SECRET/);
   assert.match(expiry, /wisal_expire_unpaid_orders/);
 });
