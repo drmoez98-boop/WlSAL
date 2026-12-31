@@ -3,6 +3,9 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const migration = await readFile(new URL("../supabase/migrations/20261231220000_wisal_customer_order_notifications.sql", import.meta.url), "utf8");
+const orderMigration = await readFile(new URL("../supabase/migrations/20261231210000_wisal_atomic_order_creation_and_stock_reservation.sql", import.meta.url), "utf8");
+const ordersApi = await readFile(new URL("../app/api/orders/route.ts", import.meta.url), "utf8");
+const statusApi = await readFile(new URL("../app/api/orders/status/route.ts", import.meta.url), "utf8");
 
 test("notification outbox is private and customer reads are column-limited", () => {
   assert.match(migration, /enable row level security/i);
@@ -13,7 +16,7 @@ test("notification outbox is private and customer reads are column-limited", () 
 
 test("only fixed verified order states create customer updates", () => {
   for (const state of ["confirmed", "shipped", "delivered", "cancelled"]) {
-    assert.match(migration, new RegExp("when '" + state + "'"));
+    assert.ok(migration.includes("when '" + state + "'"));
   }
   assert.match(migration, /Pending\/unpaid, unknown, or intermediate states are not customer confirmations/);
   assert.match(migration, /v_order\.payment_status <> 'paid'/);
@@ -22,7 +25,7 @@ test("only fixed verified order states create customer updates", () => {
 test("notifications are idempotent and do not send externally", () => {
   assert.match(migration, /idempotency_key text not null unique/i);
   assert.match(migration, /on conflict \(idempotency_key\) do nothing/i);
-  assert.match(migration, /It sends no email, SMS, or WhatsApp messages/i);
+  assert.match(migration, /This migration creates an outbox only; it sends no email, SMS, or WhatsApp messages/i);
   assert.doesNotMatch(migration, /net\.http_post|http_post\s*\(/i);
 });
 
@@ -30,16 +33,12 @@ test("supplier identity and internal commercial fields are absent from customer 
   assert.doesNotMatch(migration, /supplier_name|supplier_id|supplier_supply_price|wisal_margin|procurement/i);
 });
 
-const orderMigration = await readFile(new URL("../supabase/migrations/20261231210000_wisal_atomic_order_creation_and_stock_reservation.sql", import.meta.url), "utf8");
-const ordersApi = await readFile(new URL("../app/api/orders/route.ts", import.meta.url), "utf8");
-const statusApi = await readFile(new URL("../app/api/orders/status/route.ts", import.meta.url), "utf8");
-
 test("order creation is server-only, idempotent, and locks stock rows", () => {
   assert.match(orderMigration, /for update of p/i);
   assert.match(orderMigration, /orders_checkout_request_key_uidx/i);
-  assert.match(orderMigration, /grant execute on function public\.wisal_create_order_atomic[\\s\\S]*to service_role/i);
+  assert.ok(orderMigration.includes("grant execute on function public.wisal_create_order_atomic") && orderMigration.includes("to service_role"));
   assert.match(orderMigration, /from public,\s*anon,\s*authenticated/i);
-  assert.match(ordersApi, /auth\.role !== \"customer\"/);
+  assert.ok(ordersApi.includes('auth.role !== "customer"'));
 });
 
 test("expiry is bounded and paid orders are excluded from stock release", () => {
@@ -50,8 +49,8 @@ test("expiry is bounded and paid orders are excluded from stock release", () => 
 });
 
 test("supplier and admin status transitions enforce payment and fulfilment gates", () => {
-  assert.match(statusApi, /order\.payment_status !== \"paid\"/);
+  assert.ok(statusApi.includes('order.payment_status !== "paid"'));
   assert.match(statusApi, /lines\.every/);
   assert.match(statusApi, /handed_to_courier/);
-  assert.match(statusApi, /payment_status\", current\.payment_status/);
+  assert.ok(statusApi.includes('.eq("payment_status", current.payment_status)'));
 });
