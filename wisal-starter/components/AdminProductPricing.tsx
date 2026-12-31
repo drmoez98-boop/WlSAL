@@ -15,6 +15,8 @@ type Product = {
   storefront_name: string | null;
   storefront_description: string | null;
   storefront_image_url: string | null;
+  draft_image_path: string | null;
+  draft_image_preview_url?: string | null;
   stock: number | null;
   is_active: boolean | null;
 };
@@ -34,11 +36,13 @@ export default function AdminProductPricing({
   busy,
   onSave,
   onToggle,
+  onPublishImage,
 }: {
   product: Product;
   busy: boolean;
   onSave: (values: PricingValues) => Promise<void>;
   onToggle: () => void;
+  onPublishImage: () => void;
 }) {
   const [shipping, setShipping] = useState(String(product.shipping_cost ?? 0));
   const [customs, setCustoms] = useState(String(product.customs_cost ?? 0));
@@ -98,6 +102,17 @@ export default function AdminProductPricing({
         <label className="text-sm font-bold sm:col-span-2">صورة واجهة العميل
           <input type="url" value={storeImage} onChange={(event) => setStoreImage(event.target.value)} placeholder="https://" className="mt-1 w-full rounded-lg border border-[#dce4de] px-3 py-2 font-normal" />
         </label>
+        {product.draft_image_path && (
+          <div className="rounded-lg border border-[#f0dfb8] bg-[#fff9ed] p-3 sm:col-span-2">
+            <p className="text-sm font-bold text-[#8a641c]">توجد صورة مرفوعة من الشريك تنتظر مراجعة الإدارة.</p>
+            {product.draft_image_preview_url ? (
+              <img src={product.draft_image_preview_url} alt="معاينة صورة المنتج قيد المراجعة" className="mt-3 max-h-56 w-full rounded-lg border border-[#e6e9e4] object-contain" />
+            ) : (
+              <p className="mt-2 text-xs text-[#9a5b25]">تعذرت معاينة الصورة الآن؛ أعد تحميل لوحة الإدارة قبل اعتمادها.</p>
+            )}
+            <button type="button" disabled={busy || !product.draft_image_preview_url} onClick={onPublishImage} className="mt-3 rounded-lg bg-[#28745d] px-4 py-2 text-sm font-bold text-white disabled:opacity-60">اعتماد الصورة ونشرها</button>
+          </div>
+        )}
         <div className="flex flex-wrap gap-2 sm:col-span-2">
           <button type="submit" disabled={busy || !valid} className="rounded-lg bg-[#28745d] px-4 py-2 text-sm font-bold text-white disabled:opacity-60">{busy ? "جارٍ الحفظ..." : "حفظ التسعير"}</button>
           <button type="button" disabled={busy || product.customer_price === null} onClick={onToggle} className="rounded-lg border border-[#dce4de] px-4 py-2 text-sm font-bold disabled:opacity-50">{product.is_active ? "إيقاف النشر" : "نشر للعميل"}</button>

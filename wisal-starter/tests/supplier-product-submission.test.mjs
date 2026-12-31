@@ -13,7 +13,7 @@ test("supplier product API authenticates and verifies supplier ownership and app
   const insertIndex = source.indexOf('.from("products")');
   assert.ok(authIndex >= 0 && adminIndex > authIndex, "verify bearer token before creating privileged client");
   assert.ok(supplierIndex > adminIndex && insertIndex > supplierIndex, "verify supplier ownership before product insert");
-  assert.match(source, /profile\.role !== "supplier"/);
+  assert.match(source, /!\["customer", "supplier"\]\.includes\(profile\.role\)/);
   assert.match(source, /supplier\.status !== "approved"/);
   assert.match(source, /allowedBusinessTypes = \["marketplace_supplier", "restaurant", "grocery"\]/);
 });
