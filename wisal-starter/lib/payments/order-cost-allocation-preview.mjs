@@ -8,8 +8,9 @@ const COMPONENTS = [
 
 function toMinor(value) {
   if (value === null || value === undefined || value === "") return null;
-  const raw = typeof value === "number" ? value.toFixed(2) : String(value).trim();
-  const match = /^(\d+)(?:\.(\d{1,2}))?$/.exec(raw);
+  // Reject non-finite, negative, and over-precision values rather than rounding them.
+  const raw = typeof value === "number" ? String(value) : String(value).trim();
+  const match = /^(\\d+)(?:\\.(\\d{1,2}))?$/.exec(raw);
   if (!match) return null;
   const whole = Number(match[1]);
   const fraction = Number((match[2] ?? "").padEnd(2, "0"));
@@ -17,9 +18,27 @@ function toMinor(value) {
   return Number.isSafeInteger(minor) ? minor : null;
 }
 
+function safeAdd(left, right) {
+  const result = left + right;
+  return Number.isSafeInteger(result) ? result : null;
+}
+
 function safeMultiply(value, quantity) {
   const result = value * quantity;
   return Number.isSafeInteger(result) ? result : null;
+}
+
+function invalidItem(row, quantity, currency) {
+  return {
+    orderId: row.order_id,
+    orderItemId: row.order_item_id,
+    quantity: Number.isSafeInteger(quantity) ? quantity : null,
+    currency: currency || null,
+    status: "invalid",
+    differenceMinorPerUnit: null,
+    componentsMinor: null,
+    totalsMinor: null,
+  };
 }
 
 /**
@@ -42,53 +61,57 @@ export function buildOrderCostAllocationPreview(rows) {
       customerUnitMinor !== null;
     if (!valid) {
       invalid += 1;
-      return {
-        orderId: row.order_id,
-        orderItemId: row.order_item_id,
-        quantity: Number.isSafeInteger(quantity) ? quantity : null,
-        currency: currency || null,
-        status: "invalid",
-        differenceMinorPerUnit: null,
-        componentsMinor: null,
-        totalsMinor: null,
-      };
+      return invalidItem(row, quantity, currency);
     }
 
-    const componentsMinor = Object.fromEntries(COMPONENTS.map(([field, output], index) => [output, parsed[index]]));
-    const componentSum = parsed.reduce((sum, value) => sum + value, 0);
-    const difference = customerUnitMinor - componentSum;
-    const multiplied = Object.fromEntries(Object.entries(componentsMinor).map(([key, value]) => [key, safeMultiply(value, quantity)]));
+    let componentSum = 0;
+    for (const value of parsed) {
+      componentSum = safeAdd(componentSum, value);
+      if (componentSum === null) break;
+    }
+    const difference = componentSum === null ? null : customerUnitMinor - componentSum;
+    if (componentSum === null || !Number.isSafeInteger(difference)) {
+      invalid += 1;
+      return invalidItem(row, quantity, currency);
+    }
+
+    const componentsMinor = Object.fromEntries(
+      COMPONENTS.map(([field, output], index) => [output, parsed[index]])
+    );
+    const multiplied = Object.fromEntries(
+      Object.entries(componentsMinor).map(([key, value]) => [key, safeMultiply(value, quantity)])
+    );
     const customerTotal = safeMultiply(customerUnitMinor, quantity);
-    const allSafe = customerTotal !== null && Object.values(multiplied).every((value) => value !== null);
+    const componentTotal = safeMultiply(componentSum, quantity);
+    const differenceTotal = safeMultiply(difference, quantity);
+    const allSafe = customerTotal !== null && componentTotal !== null &&
+      differenceTotal !== null && Object.values(multiplied).every((value) => value !== null);
     if (!allSafe) {
       invalid += 1;
-      return {
-        orderId: row.order_id,
-        orderItemId: row.order_item_id,
-        quantity,
-        currency,
-        status: "invalid",
-        differenceMinorPerUnit: null,
-        componentsMinor: null,
-        totalsMinor: null,
-      };
+      return invalidItem(row, quantity, currency);
     }
 
-    const status = difference === 0 ? "matched" : "mismatch";
-    if (status === "matched") matched += 1;
-    else mismatched += 1;
-
-    const bucket = totals.get(currency) ?? {
+    const prior = totals.get(currency) ?? {
       currency, items: 0, customerMinor: 0, supplierSupplyMinor: 0,
       shippingMinor: 0, customsMinor: 0, otherCostsMinor: 0, wisalMarginMinor: 0,
       componentSumMinor: 0, differenceMinor: 0,
     };
-    bucket.items += 1;
-    bucket.customerMinor += customerTotal;
-    for (const key of Object.keys(multiplied)) bucket[key] += multiplied[key];
-    bucket.componentSumMinor += safeMultiply(componentSum, quantity);
-    bucket.differenceMinor += safeMultiply(difference, quantity);
-    totals.set(currency, bucket);
+    const next = { ...prior, items: safeAdd(prior.items, 1) };
+    next.customerMinor = safeAdd(prior.customerMinor, customerTotal);
+    next.componentSumMinor = safeAdd(prior.componentSumMinor, componentTotal);
+    next.differenceMinor = safeAdd(prior.differenceMinor, differenceTotal);
+    for (const key of Object.keys(multiplied)) {
+      next[key] = safeAdd(prior[key], multiplied[key]);
+    }
+    if (Object.values(next).some((value) => typeof value === "number" && !Number.isSafeInteger(value))) {
+      invalid += 1;
+      return invalidItem(row, quantity, currency);
+    }
+    totals.set(currency, next);
+
+    const status = difference === 0 ? "matched" : "mismatch";
+    if (status === "matched") matched += 1;
+    else mismatched += 1;
 
     return {
       orderId: row.order_id,
@@ -98,7 +121,7 @@ export function buildOrderCostAllocationPreview(rows) {
       status,
       differenceMinorPerUnit: difference,
       componentsMinor,
-      totalsMinor: { ...multiplied, customerMinor: customerTotal },
+      totalsMinor: { ...multiplied, componentSumMinor: componentTotal, customerMinor: customerTotal },
     };
   });
 
