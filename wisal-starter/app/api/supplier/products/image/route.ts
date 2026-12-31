@@ -62,7 +62,7 @@ export async function POST(request: NextRequest) {
 
     const authClient = createClient(url, anonKey, {
       auth: { autoRefreshToken: false, persistSession: false },
-      global: { headers: { Authorization: \`Bearer \${token}\` } },
+      global: { headers: { Authorization: "Bearer " + token } },
     });
     const { data: authData, error: authError } = await authClient.auth.getUser(token);
     if (authError || !authData.user) return fail("جلسة الدخول غير صالحة.", 401);
@@ -88,7 +88,7 @@ export async function POST(request: NextRequest) {
     if (productError) return fail("تعذر التحقق من المنتج.", 503);
     if (!product || product.is_active) return fail("لا يمكن إرفاق صورة بهذا المنتج.", 404);
 
-    const objectPath = \`\${supplier.id}/\${product.id}/\${crypto.randomUUID()}.\${kind.extension}\`;
+    const objectPath = supplier.id + "/" + product.id + "/" + crypto.randomUUID() + "." + kind.extension;
     const { error: uploadError } = await admin.storage.from("product-drafts").upload(objectPath, bytes, {
       contentType: kind.mime,
       cacheControl: "3600",
