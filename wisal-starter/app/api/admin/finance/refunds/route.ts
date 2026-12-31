@@ -58,6 +58,7 @@ export async function POST(request: NextRequest) {
   }
   try { getTapSandboxConfig(); }
   catch { return fail("إعدادات Tap sandbox غير مكتملة.", 503); }
+  if (!process.env.TAP_MERCHANT_ID) return fail("معرّف تاجر Tap التجريبي غير مضبوط.", 503);
   const auth = await getAdmin(request);
   if ("response" in auth) return auth.response;
   if (!/^application\/json(?:\s*;|$)/i.test(request.headers.get("content-type") ?? "")) {
@@ -106,7 +107,8 @@ export async function POST(request: NextRequest) {
       });
     }
     const reference = providerRefund.reference as Record<string, unknown> | null;
-    if (providerRefund.liveMode || providerRefund.chargeId !== reserved.provider_charge_id ||
+    if (providerRefund.liveMode || providerRefund.merchantId !== process.env.TAP_MERCHANT_ID ||
+        providerRefund.chargeId !== reserved.provider_charge_id ||
         providerRefund.currency !== "SAR" ||
         Math.round(Number(providerRefund.amount) * 100) !== Number(reserved.amount_minor) ||
         (reference?.idempotent !== undefined && reference.idempotent !== idempotencyKey)) {
