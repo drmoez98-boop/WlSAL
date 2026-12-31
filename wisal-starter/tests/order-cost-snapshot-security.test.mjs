@@ -35,8 +35,10 @@ test("customer and supplier order API does not select private cost snapshot data
   assert.match(orderApi, /product_name_snapshot,fulfillment_status/);
 });
 
-test("browser-facing finance API does not expose raw order cost snapshot columns", () => {
+test("only the admin finance API can read private order cost snapshots", () => {
   assert.match(financeApi, /createSupabaseAdminClient\(\)/);
   assert.match(financeApi, /profile\?\.role !== "admin"/);
-  assert.doesNotMatch(financeApi, /supplier_supply_price_snapshot|wisal_margin_snapshot/);
+  assert.match(financeApi, /\.from\("wisal_order_item_cost_snapshots"\)/);
+  assert.match(financeApi, /supplier_supply_price,shipping_cost,customs_cost,other_costs,wisal_margin/);
+  assert.doesNotMatch(orderApi, /wisal_order_item_cost_snapshots|supplier_supply_price|wisal_margin/);
 });
