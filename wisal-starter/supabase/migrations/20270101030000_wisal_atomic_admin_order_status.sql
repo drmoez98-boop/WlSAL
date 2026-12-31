@@ -55,6 +55,12 @@ begin
   end if;
 
   if p_next_status in ('shipped','delivered') then
+    -- Serialize supplier fulfillment updates against the admin readiness check.
+    perform id
+    from public.order_items
+    where order_id = p_order_id
+    order by id
+    for update;
     if not exists (select 1 from public.order_items where order_id = p_order_id) then
       raise exception 'Order has no fulfillment lines' using errcode = 'P0001';
     end if;
