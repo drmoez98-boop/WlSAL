@@ -15,8 +15,29 @@ export async function POST(request: NextRequest) {
     if (!/^application\/json(?:\s*;|$)/i.test(request.headers.get("content-type") ?? "")) {
       return fail("Unsupported webhook content type.", 415);
     }
-    const raw = await request.text();
-    if (!raw || Buffer.byteLength(raw, "utf8") > 64 * 1024) return fail("Invalid webhook body size.", 413);
+    const declaredLength = request.headers.get("content-length");
+    if (declaredLength && /^\\d+$/.test(declaredLength) && Number(declaredLength) > 64 * 1024) {
+      return fail("Invalid webhook body size.", 413);
+    }
+    const reader = request.body?.getReader();
+    if (!reader) return fail("Invalid webhook body size.", 413);
+    const chunks: Uint8Array[] = [];
+    let total = 0;
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > 64 * 1024) {
+        await reader.cancel("Webhook body exceeds size limit");
+        return fail("Invalid webhook body size.", 413);
+      }
+      chunks.push(value);
+    }
+    if (total === 0) return fail("Invalid webhook body size.", 413);
+    const bytes = new Uint8Array(total);
+    let offset = 0;
+    for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+    const raw = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
     let payload: Record<string, unknown>;
     try {
       const parsed = JSON.parse(raw);
