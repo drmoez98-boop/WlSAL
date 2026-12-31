@@ -26,10 +26,10 @@ Never set a live key or live mode through this sandbox implementation. The examp
 
 ## Current blockers
 
-- No Tap sandbox credentials or merchant ID have been provided; no live or sandbox API transaction has been sent. Provider integration is code-reviewed and contract-tested only, not end-to-end accepted against Tap.
+- No Tap sandbox credentials or merchant ID have been provided; no live or sandbox API transaction has been sent. Charge/refund provider integrations are code-reviewed and contract-tested only, not end-to-end accepted against Tap.
 - Server-side order creation and atomic stock reservation are implemented behind the separate global and order-intake launch gates. The corresponding concurrency/idempotency migration exists in the repository; production migration status must be checked before relying on the wrapper in production.
 - Delivery-provider quotes and applicable tax calculation are not yet integrated; checkout intentionally refuses orders whose total is not exactly the recorded item total. The current order RPC therefore creates an unpaid order using item subtotal only, not a complete delivery/tax quote.
-- The current `payment_ledger_entries` table is an event-ledger foundation, not a balanced double-entry general ledger. Capture currently records a single customer-collection credit; supplier payable allocation, WISAL margin allocation, delivery/tax/provider-fee journals, admin refund execution, chargeback workflow, reconciliation, and payout reporting remain outstanding.
+- A private balanced double-entry journal now records verified Tap sandbox captures (Tap clearing debit / customer collections awaiting allocation credit) and confirmed refunds (the reversing entry). Admin-only sandbox refund requests reserve the remaining captured balance, enforce idempotency, and wait for Tap's verified `REFUNDED` state before changing payment/order status. Supplier payable allocation, WISAL revenue allocation, delivery/tax/provider-fee journals, chargeback workflow, settlement reconciliation, and payout reporting remain outstanding.
 - Marketplace split support must remain unused until Tap approves WISAL Marketplace and each supplier completes KYC and receives a real destination ID.
 - Vercel preview deployment is currently blocked by the account's daily deployment limit. The most recent GitHub Actions main run passed, but that is not evidence that the Vercel production domain deployed the same commit.
 
@@ -46,3 +46,18 @@ No live payment, collection, refund, supplier payout, or customer order processi
 - [ ] Confirm the production database migration chain before treating the latest same-key idempotency wrapper as deployed. Repository migrations and production-applied migrations are separate facts.
 - [ ] No provider sandbox transaction has yet been completed because Tap sandbox credentials and merchant ID are not configured.
 - [ ] A full accounting journal model is still required; do not describe the current payment event entries as double-entry accounting.
+
+
+## Verified finance update — 2027-01-01
+
+- [x] PR #130 added the private chart of accounts, immutable journal headers/lines, and service-role-only balanced journal posting. Its migration version was corrected in PR #133 to avoid colliding with the existing Tap checkout URL migration.
+- [x] PR #131 connected verified Tap captures to an idempotent balanced journal. Captured funds remain in a customer-collections liability account until the commercial allocation model is approved.
+- [x] PR #132 added private refund reservations, row-locking against concurrent over-refunds, admin-only sandbox initiation, Tap refund retrieval, signed refund webhooks, and a reversing journal only after Tap reports `REFUNDED`. Pending/accepted/unknown provider states remain reserved and are not reported as completed refunds.
+- [x] The ordered repository migration versions are unique; a regression test now checks for duplicate numeric migration prefixes.
+- [x] PR #132 CI passed: ESLint, 113 automated tests, delivery tests, Next.js build, and disposable PostgreSQL concurrency integration.
+- [ ] The new journal and refund migrations are repository code only. They have NOT been applied to the production Supabase database. The last production-applied migration observed during this audit remains `20261231134300`; do not treat repository migrations as deployed schema.
+- [ ] No Tap sandbox API call has been completed because sandbox merchant credentials are not configured. Do not send credentials in chat; configure them only in the approved server-side secret store.
+- [ ] Supplier/WISAL/delivery/tax/provider-fee allocation and settlement reconciliation are not yet implemented. The current journal intentionally holds captured funds in suspense rather than inventing split amounts.
+- [ ] Delivery-provider quotes and Saudi tax/invoice rules remain unconfigured; checkout continues to fail closed when delivery/tax is not represented in the verified order total.
+- [ ] Supabase Auth leaked-password protection remains disabled. Four RLS/no-policy advisories relate to service-role-only tables; SQL privilege checks confirmed anon/authenticated have no SELECT/INSERT/UPDATE/DELETE grants on those tables. The remaining warning requires the project owner's Auth configuration and plan eligibility.
+- [ ] Vercel deployment remains blocked by the account's daily deployment limit; GitHub CI success does not prove the production domain deployed these commits.
