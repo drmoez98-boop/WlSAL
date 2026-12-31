@@ -237,7 +237,7 @@ export default function AdminDashboard() {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: \`Bearer \${accessToken}\`,
+          Authorization: "Bearer " + accessToken,
         },
         body: JSON.stringify({ productId: product.id }),
       });
