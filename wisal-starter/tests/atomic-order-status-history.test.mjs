@@ -22,8 +22,8 @@ test("admin status function locks order and fulfillment rows and records history
   assert.match(source, /for update/);
   assert.match(source, /from public\.order_items[\s\S]*?for update/);
   assert.match(source, /Order status transition is not allowed/);
-  assert.match(source, /payment_status <> 'paid'/);
-  assert.match(source, /insert into public\.order_status_history/);
+  assert.match(source, /payment_status is distinct from 'paid'/);
+  assert.match(source, /insert into public\.order_status_history/);\n  assert.match(source, /wisal_order_status_history_immutable/);\n  assert.match(source, /wisal_order_item_fulfillment_history_immutable/);
   assert.match(source, /revoke all on function[\s\S]*from public, anon, authenticated/);
   assert.match(source, /grant execute on function[\s\S]*to service_role/);
 });
