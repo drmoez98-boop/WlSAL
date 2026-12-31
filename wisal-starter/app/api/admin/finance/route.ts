@@ -79,19 +79,16 @@ export async function GET(request: NextRequest) {
       return fail("تعذر تحميل السجل المالي. لم تُنفذ أي عملية مالية.", 503);
     }
 
+    const isMissingTable = (error: { code?: string; message?: string } | null) =>
+      Boolean(error && (
+        error.code === "42P01" ||
+        error.code === "PGRST205" ||
+        /does not exist|could not find the table|schema cache/i.test(error.message ?? "")
+      ));
+    const journalSchemaMissing = [refunds, journals, journalLines, accounts].some((result) => isMissingTable(result.error));
+    const costSnapshotSchemaMissing = isMissingTable(costSnapshots.error);
     const optionalResults = [refunds, journals, journalLines, accounts, costSnapshots];
-    const missingOptionalSchema = optionalResults.some((result) =>
-      result.error && (
-        result.error.code === "42P01" ||
-        result.error.code === "PGRST205" ||
-        /does not exist|could not find the table|schema cache/i.test(result.error.message ?? "")
-      )
-    );
-    const optionalFailure = optionalResults.find((result) => result.error && !(
-      result.error.code === "42P01" ||
-      result.error.code === "PGRST205" ||
-      /does not exist|could not find the table|schema cache/i.test(result.error.message ?? "")
-    ));
+    const optionalFailure = optionalResults.find((result) => result.error && !isMissingTable(result.error));
     if (optionalFailure) {
       console.error("WISAL admin finance: accounting extension read failed", optionalFailure.error);
       return fail("تعذر تحميل دفتر القيود أو الاستردادات.", 503);
@@ -102,11 +99,13 @@ export async function GET(request: NextRequest) {
     const supplierRows = supplierEntries.data ?? [];
     const eventRows = events.data ?? [];
     const orderRows = orders.data ?? [];
-    const refundRows = missingOptionalSchema ? [] : (refunds.data ?? []);
-    const journalRows = missingOptionalSchema ? [] : (journals.data ?? []);
-    const journalLineRows = missingOptionalSchema ? [] : (journalLines.data ?? []);
-    const accountRows = missingOptionalSchema ? [] : (accounts.data ?? []);
-    const costSnapshotRows = missingOptionalSchema ? [] : (costSnapshots.data ?? []);
+    const refundRows = journalSchemaMissing ? [] : (refunds.data ?? []);
+    const journalRows = journalSchemaMissing ? [] : (journals.data ?? []);
+    const journalLineRows = journalSchemaMissing ? [] : (journalLines.data ?? []);
+    const accountRows = journalSchemaMissing ? [] : (accounts.data ?? []);
+    const costSnapshotRows = costSnapshotSchemaMissing ? [] : (costSnapshots.data ?? []);
+    const accountingSchemaAvailable = !journalSchemaMissing;
+    const costSnapshotsAvailable = !costSnapshotSchemaMissing;
 
     const countBy = (rows: Array<Record<string, unknown>>, key: string) =>
       rows.reduce<Record<string, number>>((acc, row) => {
@@ -142,7 +141,8 @@ export async function GET(request: NextRequest) {
         journalEntriesLoaded: journalRows.length,
         journalLinesLoaded: journalLineRows.length,
         costSnapshotsLoaded: costSnapshotRows.length,
-        accountingSchemaAvailable: !missingOptionalSchema,
+        accountingSchemaAvailable,
+        costSnapshotsAvailable,
         refundStatuses: countBy(refundRows as Array<Record<string, unknown>>, "status"),
         orderPaymentStatuses: countBy(orderRows as Array<Record<string, unknown>>, "payment_status"),
         paymentStatuses: countBy(intentRows as Array<Record<string, unknown>>, "status"),
@@ -159,8 +159,8 @@ export async function GET(request: NextRequest) {
       journalLines: journalLineRows,
       ledgerAccounts: accountRows,
       costSnapshots: costSnapshotRows,
-      message: missingOptionalSchema
-        ? "عرض داخلي للقراءة فقط؛ جداول دفتر القيود والاستردادات الجديدة غير منشورة على قاعدة البيانات بعد."
+      message: !accountingSchemaAvailable || !costSnapshotsAvailable
+        ? "عرض داخلي للقراءة فقط؛ بعض جداول المحاسبة أو لقطات التكلفة لم تُنشر على قاعدة البيانات بعد."
         : "عرض داخلي للقراءة فقط؛ لا ينفذ تحصيلًا أو استردادًا أو تحويلًا للموردين.",
     }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
