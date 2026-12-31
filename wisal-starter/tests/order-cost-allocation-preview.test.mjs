@@ -50,3 +50,37 @@ test("allocation preview keeps currency totals separate", () => {
   ]);
   assert.deepEqual(result.summary.currencies.map((item) => item.currency), ["SAR", "USD"]);
 });
+
+test("allocation preview rejects per-row arithmetic overflow", () => {
+  const result = buildOrderCostAllocationPreview([
+    row({
+      supplier_supply_price: "90071992547409.90",
+      shipping_cost: "0.00",
+      customs_cost: "0.00",
+      other_costs: "0.00",
+      wisal_margin: "0.00",
+      customer_price: "90071992547409.90",
+    }),
+  ]);
+  assert.equal(result.summary.invalid, 1);
+  assert.equal(result.summary.currencies.length, 0);
+});
+
+test("allocation preview rejects currency bucket overflow without corrupting prior totals", () => {
+  const large = row({
+    supplier_supply_price: "90071992547409.90",
+    shipping_cost: "0.00",
+    customs_cost: "0.00",
+    other_costs: "0.00",
+    wisal_margin: "0.00",
+    customer_price: "90071992547409.90",
+  });
+  const result = buildOrderCostAllocationPreview([
+    large,
+    { ...large, order_id: "order-2", order_item_id: "item-2" },
+  ]);
+  assert.equal(result.summary.invalid, 1);
+  assert.equal(result.summary.matched, 1);
+  assert.equal(result.summary.currencies.length, 1);
+  assert.equal(result.summary.currencies[0].items, 1);
+});
