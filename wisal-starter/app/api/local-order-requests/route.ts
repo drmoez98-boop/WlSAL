@@ -6,18 +6,17 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 type RequestBody = {
-  requestType?: "restaurant" | "grocery" | "other";
-  description?: string;
-  quantity?: string;
-  preferredMerchant?: string;
-  city?: string;
-  district?: string;
-  address?: string;
-  phone?: string;
+  requestType?: unknown;
+  description?: unknown;
+  quantity?: unknown;
+  preferredMerchant?: unknown;
+  city?: unknown;
+  district?: unknown;
+  address?: unknown;
+  phone?: unknown;
 };
 
 const MAX_REQUEST_BODY_BYTES = 16_384;
-
 const errorResponse = (message: string, status: number) =>
   NextResponse.json({ error: message }, { status });
 
@@ -50,7 +49,6 @@ export async function POST(request: NextRequest) {
     try {
       const reader = request.body?.getReader();
       if (!reader) return errorResponse("بيانات الطلب غير صالحة.", 400);
-
       const chunks: Uint8Array[] = [];
       let totalBytes = 0;
       while (true) {
@@ -63,7 +61,6 @@ export async function POST(request: NextRequest) {
         }
         chunks.push(value);
       }
-
       const bodyBytes = new Uint8Array(totalBytes);
       let offset = 0;
       for (const chunk of chunks) {
@@ -79,17 +76,32 @@ export async function POST(request: NextRequest) {
     }
 
     const body = rawBody as RequestBody;
+    const optionalMerchantValid = body.preferredMerchant === undefined ||
+      body.preferredMerchant === null || typeof body.preferredMerchant === "string";
+    if (
+      typeof body.requestType !== "string" ||
+      typeof body.description !== "string" ||
+      typeof body.quantity !== "string" ||
+      !optionalMerchantValid ||
+      typeof body.city !== "string" ||
+      typeof body.district !== "string" ||
+      typeof body.address !== "string" ||
+      typeof body.phone !== "string"
+    ) {
+      return errorResponse("بعض حقول الطلب لا تحمل نوع البيانات الصحيح.", 400);
+    }
+
     const requestType = body.requestType;
-    const description = typeof body.description === "string" ? body.description.trim() : "";
-    const quantity = typeof body.quantity === "string" ? body.quantity.trim() : "";
+    const description = body.description.trim();
+    const quantity = body.quantity.trim();
     const preferredMerchant = typeof body.preferredMerchant === "string" ? body.preferredMerchant.trim() : "";
-    const city = typeof body.city === "string" ? body.city.trim() : "";
-    const district = typeof body.district === "string" ? body.district.trim() : "";
-    const address = typeof body.address === "string" ? body.address.trim() : "";
-    const phone = typeof body.phone === "string" ? body.phone.trim() : "";
+    const city = body.city.trim();
+    const district = body.district.trim();
+    const address = body.address.trim();
+    const phone = body.phone.trim();
 
     if (
-      !["restaurant", "grocery", "other"].includes(requestType ?? "") ||
+      !["restaurant", "grocery", "other"].includes(requestType) ||
       description.length < 3 || description.length > 1200 ||
       quantity.length < 1 || quantity.length > 120 ||
       preferredMerchant.length > 160 ||

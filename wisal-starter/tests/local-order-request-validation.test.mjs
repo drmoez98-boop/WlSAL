@@ -1,0 +1,38 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const routeUrl = new URL("../app/api/local-order-requests/route.ts", import.meta.url);
+
+test("local request API requires a valid bearer token before privileged database access", async () => {
+  const source = await readFile(routeUrl, "utf8");
+  const authIndex = source.indexOf("authClient.auth.getUser(token)");
+  const adminIndex = source.indexOf("createSupabaseAdminClient()");
+  const insertIndex = source.indexOf('.from("local_order_requests").insert');
+  assert.ok(authIndex >= 0 && adminIndex > authIndex && insertIndex > adminIndex);
+  assert.match(source, /profile\.role !== "customer"/);
+});
+
+test("local request API rejects malformed optional merchant values and non-string fields", async () => {
+  const source = await readFile(routeUrl, "utf8");
+  assert.match(source, /body\.preferredMerchant === undefined/);
+  assert.match(source, /body\.preferredMerchant === null \|\| typeof body\.preferredMerchant === "string"/);
+  for (const field of ["requestType", "description", "quantity", "city", "district", "address", "phone"]) {
+    assert.match(source, new RegExp(`typeof body\\.${field} !== "string"`));
+  }
+});
+
+test("local request API enforces bounded request fields and phone format", async () => {
+  const source = await readFile(routeUrl, "utf8");
+  assert.match(source, /MAX_REQUEST_BODY_BYTES = 16_384/);
+  assert.match(source, /description\.length < 3 \|\| description\.length > 1200/);
+  assert.match(source, /preferredMerchant\.length > 160/);
+  assert.match(source, /!\/\^\\\+\?\[0-9\]\{8,15\}\$\//);
+});
+
+test("local request intake is explicitly a review request, not a paid order", async () => {
+  const source = await readFile(routeUrl, "utf8");
+  assert.match(source, /استلم وِصال طلبك للمراجعة/);
+  assert.match(source, /قبل تأكيد أي مبلغ/);
+  assert.match(source, /\.select\("id,status,created_at"\)/);
+});
