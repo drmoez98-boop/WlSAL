@@ -34,6 +34,7 @@ type Product = {
   storefront_name: string | null;
   storefront_description: string | null;
   storefront_image_url: string | null;
+  draft_image_path: string | null;
   stock: number | null;
   is_active: boolean | null;
   created_at: string | null;
@@ -221,6 +222,41 @@ export default function AdminDashboard() {
     setMessage(next ? "تم نشر المنتج." : "تم إيقاف نشر المنتج.");
   }
 
+  async function publishProductImage(product: Product) {
+    if (!supabase || !product.draft_image_path) return;
+    setBusyId(product.id);
+    const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+    const accessToken = sessionData.session?.access_token;
+    if (sessionError || !accessToken) {
+      setBusyId("");
+      setMessage("انتهت جلسة الإدارة. سجّل الدخول مرة أخرى.");
+      return;
+    }
+    try {
+      const response = await fetch("/api/admin/products/image", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: \`Bearer \${accessToken}\`,
+        },
+        body: JSON.stringify({ productId: product.id }),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        setMessage(typeof result.error === "string" ? result.error : "تعذر اعتماد الصورة.");
+        return;
+      }
+      setProducts((current) => current.map((item) => item.id === product.id
+        ? { ...item, storefront_image_url: result.imageUrl, draft_image_path: null }
+        : item));
+      setMessage("تم اعتماد الصورة ونشرها. المنتج نفسه ما زال خاضعًا لمراجعة النشر.");
+    } catch {
+      setMessage("تعذر الاتصال بخدمة اعتماد الصور.");
+    } finally {
+      setBusyId("");
+    }
+  }
+
   async function saveProductPricing(product: Product, values: {
     shipping_cost: number;
     customs_cost: number;
@@ -339,6 +375,7 @@ export default function AdminDashboard() {
               busy={busyId === product.id}
               onSave={(values) => saveProductPricing(product, values)}
               onToggle={() => toggleProduct(product)}
+              onPublishImage={() => publishProductImage(product)}
             />)}</div>}
         </section>
 
