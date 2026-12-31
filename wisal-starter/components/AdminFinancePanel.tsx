@@ -72,7 +72,7 @@ export default function AdminFinancePanel() {
       return;
     }
     const { data: session, error: sessionError } = await supabase.auth.getSession();
-    const token = session.data.session?.access_token;
+    const token = session.session?.access_token;
     if (sessionError || !token) {
       setMessage("انتهت جلسة الإدارة. سجّل الدخول مرة أخرى.");
       setLoading(false);
