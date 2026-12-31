@@ -192,6 +192,8 @@ as $guard$
 declare
   v_intent public.payment_intents%rowtype;
   v_duplicate boolean;
+  v_result jsonb;
+  v_order_status text;
 begin
   if p_payment_intent_id is null or p_order_id is null
     or p_currency is distinct from 'SAR'
@@ -257,11 +259,26 @@ begin
     );
   end if;
 
-  return public.wisal_apply_tap_charge_event_v1(
+  v_result := public.wisal_apply_tap_charge_event_v1(
     p_payment_intent_id,p_provider_event_id,p_provider_charge_id,
     p_idempotency_key,p_order_id,p_amount_minor,p_currency,
     p_provider_status,p_payload_sha256
   );
+
+  if v_result ->> 'status' = 'captured_needs_review' then
+    select status into v_order_status
+    from public.orders
+    where id = p_order_id;
+
+    if v_order_status = 'cancelled' then
+      update public.payment_intents
+      set status = 'disputed', updated_at = now()
+      where id = p_payment_intent_id and status = 'captured';
+      return v_result || jsonb_build_object('payment_intent_status','disputed');
+    end if;
+  end if;
+
+  return v_result;
 end;
 $guard$;
 
