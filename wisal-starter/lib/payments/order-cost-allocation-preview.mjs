@@ -103,7 +103,7 @@ export function buildOrderCostAllocationPreview(rows) {
     for (const key of Object.keys(multiplied)) {
       next[key] = safeAdd(prior[key], multiplied[key]);
     }
-    if (Object.values(next).some((value) => typeof value === "number" && !Number.isSafeInteger(value))) {
+    if (Object.keys(next).some((key) => typeof prior[key] === "number" && next[key] === null)) {
       invalid += 1;
       return invalidItem(row, quantity, currency);
     }
