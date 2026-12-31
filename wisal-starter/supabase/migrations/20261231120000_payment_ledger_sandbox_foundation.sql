@@ -115,7 +115,7 @@ create or replace function public.wisal_prevent_paid_order_snapshot_change()
 returns trigger language plpgsql set search_path='' as $$
 begin
  if (new.customer_id is distinct from old.customer_id or new.total_amount is distinct from old.total_amount)
-   and exists (select 1 from public.payment_intents as p where p.order_id = old.id) then
+   and exists (select 1 from public.payment_intents as p where p.order_id = old.id and p.status not in ('failed','expired')) then
    raise exception 'Order customer and total are locked after payment initiation';
  end if;
  return new;
