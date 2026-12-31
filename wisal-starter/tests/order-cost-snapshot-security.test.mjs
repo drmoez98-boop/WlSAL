@@ -8,6 +8,9 @@ const financeApi = await readFile(new URL("../app/api/admin/finance/route.ts", i
 
 test("order creation snapshots all internal product cost components atomically", () => {
   assert.match(migration, /create table if not exists public\.wisal_order_item_cost_snapshots/);
+  assert.match(migration, /order_id uuid not null references public\.orders\(id\)/);
+  assert.match(migration, /supplier_id uuid not null references public\.suppliers\(id\)/);
+  assert.match(migration, /quantity integer not null check \(quantity > 0\)/);
   assert.match(migration, /supplier_supply_price numeric\(12,2\) not null/);
   assert.match(migration, /shipping_cost numeric\(12,2\) not null/);
   assert.match(migration, /customs_cost numeric\(12,2\) not null/);
@@ -32,7 +35,7 @@ test("customer and supplier order API does not select private cost snapshot data
   assert.match(orderApi, /product_name_snapshot,fulfillment_status/);
 });
 
-test("admin finance endpoint can read cost snapshots only in the private server-side finance route", () => {
+test("browser-facing finance API does not expose raw order cost snapshot columns", () => {
   assert.match(financeApi, /createSupabaseAdminClient\(\)/);
   assert.match(financeApi, /profile\?\.role !== "admin"/);
   assert.doesNotMatch(financeApi, /supplier_supply_price_snapshot|wisal_margin_snapshot/);
