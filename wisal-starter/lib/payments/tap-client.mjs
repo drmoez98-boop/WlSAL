@@ -1,4 +1,5 @@
 import { getTapSandboxConfig } from "./tap-webhook.mjs";
+import { assertMarketplaceSplit } from "./payment-core.mjs";
 
 const API_BASE = "https://api.tap.company/v2";
 const SOURCES = new Set(["src_all", "src_card", "src_sa.mada"]);
@@ -71,6 +72,7 @@ async function tapRequest(path, options = {}) {
 
 export async function createTapSandboxCharge({
   orderId, amount, customer, idempotencyKey, sourceId = "src_all",
+  destinations, marketplaceRetainedMinor = 0,
   env = process.env, fetchImpl = fetch,
 }) {
   const order = safeId(orderId, "orderId");
@@ -97,6 +99,23 @@ export async function createTapSandboxCharge({
     redirect: { url: base + "/api/payments/tap/redirect" },
     ...(merchantId ? { merchant: { id: merchantId } } : {}),
   };
+  const amountMinor = Math.round(payload.amount * 100);
+  if (destinations !== undefined) {
+    const approvedDestinations = assertMarketplaceSplit({
+      capturedAmountMinor: amountMinor,
+      destinations,
+      marketplaceRetainedMinor,
+    });
+    payload.destinations = {
+      destination: approvedDestinations.map((entry) => ({
+        id: entry.destinationId,
+        amount: entry.amountMinor / 100,
+        currency: "SAR",
+      })),
+    };
+  } else if (marketplaceRetainedMinor !== 0) {
+    throw new TypeError("Marketplace retained amount requires approved destinations");
+  }
   const result = await tapRequest("/charges/", { method: "POST", body: payload, env, fetchImpl });
   if (typeof result.id !== "string" || !result.id.startsWith("chg_")) throw new Error("Tap response did not contain a valid charge ID");
   if (result.currency !== "SAR" || sarAmount(result.amount) !== payload.amount) throw new Error("Tap charge response amount or currency mismatch");
