@@ -116,42 +116,15 @@ export async function PATCH(request: NextRequest) {
   }
 
   if (actor.role !== "admin") return fail("غير مصرح لك بتغيير حالة الطلب.", 403);
-  const { data: current, error: currentError } = await actor.admin.from("orders")
-    .select("status,payment_status").eq("id", orderId).maybeSingle();
-  if (currentError || !current) return fail("الطلب غير موجود.", 404);
-  if (!orderTransitions[current.status]?.includes(nextStatus)) return fail("انتقال حالة الطلب غير مسموح.", 409);
-  if (nextStatus !== "cancelled" && current.payment_status !== "paid") {
-    return fail("لا يمكن تأكيد الطلب أو إرساله قبل إثبات الدفع.", 409);
-  }
-  if (nextStatus === "cancelled" && current.payment_status === "paid") {
-    return fail("إلغاء الطلب المدفوع يتطلب مسار مراجعة واسترداد معتمدًا غير مفعّل بعد.", 409);
-  }
-  if (nextStatus === "shipped" || nextStatus === "delivered") {
-    const { data: lines, error: linesError } = await actor.admin
-      .from("order_items").select("fulfillment_status").eq("order_id", orderId);
-    if (linesError || !lines?.length) return fail("تعذر التحقق من جاهزية بنود الطلب.", 503);
-    const required = nextStatus === "shipped"
-      ? lines.every((line) => ["handed_to_courier", "completed"].includes(line.fulfillment_status))
-      : lines.every((line) => line.fulfillment_status === "completed");
-    if (!required) {
-      return fail(
-        nextStatus === "shipped"
-          ? "لا يمكن شحن الطلب قبل تسليم جميع بنوده إلى شركة التوصيل."
-          : "لا يمكن إغلاق الطلب قبل اكتمال تسليم جميع البنود.",
-        409,
-      );
-    }
-  }
-
-  const { data, error } = await actor.admin.from("orders")
-    .update({ status: nextStatus, updated_at: new Date().toISOString() })
-    .eq("id", orderId).eq("status", current.status).eq("payment_status", current.payment_status)
-    .select("id,status,payment_status").maybeSingle();
-  if (error || !data) return fail("تغيرت حالة الطلب بالتزامن. حدّث القائمة.", 409);
-  const { error: historyError } = await actor.admin.from("order_status_history").insert({
-    order_id: orderId, actor_user_id: actor.user.id, actor_role: "admin",
-    from_status: current.status, to_status: nextStatus, note,
+  const { data, error } = await actor.admin.rpc("wisal_admin_update_order_status_atomic", {
+    p_order_id: orderId,
+    p_actor_user_id: actor.user.id,
+    p_next_status: nextStatus,
+    p_note: note,
   });
-  if (historyError) console.error("WISAL order history insert failed", historyError);
+  if (error || !data) {
+    console.error("WISAL atomic order status update failed", error);
+    return fail("تعذر تحديث حالة الطلب ذريًا. لم يتم اعتماد التحديث؛ حدّث القائمة وحاول مجددًا.", 409);
+  }
   return NextResponse.json({ order: data });
 }
