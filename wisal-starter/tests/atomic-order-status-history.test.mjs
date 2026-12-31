@@ -15,7 +15,7 @@ test("admin and supplier order status routes use server-only atomic audit functi
   assert.doesNotMatch(source, /\.from\("order_items"\)\s*\.update/);
 });
 
-test("admin status function locks order and fulfillment rows and records history transactionally", async () => {
+test("admin status function locks order and fulfillment rows and records immutable history transactionally", async () => {
   const source = await readFile(migrationUrl, "utf8");
   assert.match(source, /security definer/);
   assert.match(source, /where id = p_actor_user_id and role = 'admin'/);
@@ -23,7 +23,9 @@ test("admin status function locks order and fulfillment rows and records history
   assert.match(source, /from public\.order_items[\s\S]*?for update/);
   assert.match(source, /Order status transition is not allowed/);
   assert.match(source, /payment_status is distinct from 'paid'/);
-  assert.match(source, /insert into public\.order_status_history/);\n  assert.match(source, /wisal_order_status_history_immutable/);\n  assert.match(source, /wisal_order_item_fulfillment_history_immutable/);
+  assert.match(source, /insert into public\.order_status_history/);
+  assert.match(source, /wisal_order_status_history_immutable/);
+  assert.match(source, /wisal_order_item_fulfillment_history_immutable/);
   assert.match(source, /revoke all on function[\s\S]*from public, anon, authenticated/);
   assert.match(source, /grant execute on function[\s\S]*to service_role/);
 });
@@ -33,7 +35,7 @@ test("supplier fulfillment function checks ownership and payment and atomically 
   assert.match(source, /wisal_supplier_update_fulfillment_atomic/);
   assert.match(source, /where id = p_supplier_user_id and role = 'supplier'/);
   assert.match(source, /status = 'approved'/);
-  assert.match(source, /v_payment_status <> 'paid'/);
+  assert.match(source, /v_payment_status is distinct from 'paid'/);
   assert.match(source, /supplier_id = v_supplier_id/);
   assert.match(source, /order_item_fulfillment_history/);
   assert.match(source, /Supplier fulfillment transition is not allowed/);
