@@ -1,9 +1,7 @@
 -- Reduce the exposed SECURITY DEFINER surface without weakening RLS.
 -- The existing admin RPCs already have matching admin-only RLS policies.
--- The four admin write/read RPCs remain SECURITY DEFINER because their
--- authenticated callers intentionally do not hold table-level privileges for
--- internal supplier-cost columns. Each RPC retains an auth.uid() admin guard
--- and explicit EXECUTE is already denied to PUBLIC and anon.
+-- Legacy admin RPC definitions retain their explicit admin guards, but the
+-- browser dashboard now uses a server-only API for these privileged operations.
 -- Admin UI calls now go through a server-only route that validates the
 -- bearer session and profiles.role before using the server-only service client.
 -- These SECURITY DEFINER RPCs are no longer callable through the exposed Data API.
@@ -15,8 +13,8 @@ REVOKE ALL ON FUNCTION public.wisal_admin_set_product_active(uuid, boolean) FROM
 ALTER FUNCTION public.wisal_is_admin() SECURITY INVOKER;
 ALTER FUNCTION public.wisal_is_supplier_for(uuid) SECURITY INVOKER;
 
--- Keep a single notification trigger. The surviving function now handles all
--- customer-visible terminal/progress states, including confirmation/cancel.
+-- Keep a single notification trigger. Customer updates are deliberately
+-- limited to shipped/delivered states under WISAL's contact policy.
 CREATE OR REPLACE FUNCTION public.wisal_enqueue_customer_order_update()
 RETURNS trigger
 LANGUAGE plpgsql
