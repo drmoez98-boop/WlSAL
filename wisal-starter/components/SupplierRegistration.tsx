@@ -50,7 +50,7 @@ export default function SupplierRegistration({ initialBusinessType = "marketplac
       }
     });
     return () => { active = false; };
-  }, []);
+  }, [router]);
 
   useEffect(() => {
     if (!supabase) return;
