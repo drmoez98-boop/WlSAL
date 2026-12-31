@@ -108,3 +108,118 @@ revoke all on function public.wisal_admin_update_order_status_atomic(uuid,uuid,t
   from public, anon, authenticated;
 grant execute on function public.wisal_admin_update_order_status_atomic(uuid,uuid,text,text)
   to service_role;
+
+
+-- Supplier fulfillment transitions also receive an immutable, private audit trail.
+create table if not exists public.order_item_fulfillment_history (
+  id uuid primary key default gen_random_uuid(),
+  order_id uuid not null references public.orders(id) on delete restrict,
+  order_item_id uuid not null references public.order_items(id) on delete restrict,
+  supplier_id uuid not null references public.suppliers(id) on delete restrict,
+  actor_user_id uuid not null references auth.users(id) on delete restrict,
+  from_status text not null check (from_status in ('pending','accepted','preparing','ready','handed_to_courier','completed','cancelled')),
+  to_status text not null check (to_status in ('pending','accepted','preparing','ready','handed_to_courier','completed','cancelled')),
+  created_at timestamptz not null default now()
+);
+
+create index if not exists order_item_fulfillment_history_item_created_idx
+  on public.order_item_fulfillment_history(order_item_id, created_at desc);
+
+alter table public.order_item_fulfillment_history enable row level security;
+revoke all on public.order_item_fulfillment_history from public, anon, authenticated;
+grant all on public.order_item_fulfillment_history to service_role;
+
+create or replace function public.wisal_supplier_update_fulfillment_atomic(
+  p_order_item_id uuid,
+  p_supplier_user_id uuid,
+  p_next_status text
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_order_id uuid;
+  v_payment_status text;
+  v_supplier_id uuid;
+  v_line public.order_items%rowtype;
+begin
+  if p_order_item_id is null or p_supplier_user_id is null
+     or p_next_status not in ('accepted','preparing','ready','handed_to_courier','completed') then
+    raise exception 'Invalid supplier fulfillment request' using errcode = '22023';
+  end if;
+
+  if not exists (
+    select 1 from public.profiles
+    where id = p_supplier_user_id and role = 'supplier'
+  ) then
+    raise exception 'Supplier account required' using errcode = '42501';
+  end if;
+
+  select id into v_supplier_id
+  from public.suppliers
+  where user_id = p_supplier_user_id and status = 'approved';
+  if not found then
+    raise exception 'Approved supplier account required' using errcode = '42501';
+  end if;
+
+  select order_id into v_order_id
+  from public.order_items
+  where id = p_order_item_id;
+  if not found then
+    raise exception 'Order line not found' using errcode = 'P0002';
+  end if;
+
+  -- Lock order before line, matching the admin transition lock order.
+  select payment_status into v_payment_status
+  from public.orders
+  where id = v_order_id
+  for share;
+  if not found then
+    raise exception 'Order not found' using errcode = 'P0002';
+  end if;
+  if v_payment_status <> 'paid' then
+    raise exception 'Supplier fulfillment cannot start before payment' using errcode = 'P0001';
+  end if;
+
+  select * into v_line
+  from public.order_items
+  where id = p_order_item_id
+    and order_id = v_order_id
+    and supplier_id = v_supplier_id
+  for update;
+  if not found then
+    raise exception 'Order line is not owned by this supplier' using errcode = '42501';
+  end if;
+
+  if not (
+    (v_line.fulfillment_status = 'pending' and p_next_status = 'accepted')
+    or (v_line.fulfillment_status = 'accepted' and p_next_status = 'preparing')
+    or (v_line.fulfillment_status = 'preparing' and p_next_status = 'ready')
+    or (v_line.fulfillment_status = 'ready' and p_next_status = 'handed_to_courier')
+    or (v_line.fulfillment_status = 'handed_to_courier' and p_next_status = 'completed')
+  ) then
+    raise exception 'Supplier fulfillment transition is not allowed' using errcode = 'P0001';
+  end if;
+
+  insert into public.order_item_fulfillment_history(
+    order_id, order_item_id, supplier_id, actor_user_id, from_status, to_status
+  ) values (
+    v_order_id, p_order_item_id, v_supplier_id, p_supplier_user_id,
+    v_line.fulfillment_status, p_next_status
+  );
+
+  update public.order_items
+  set fulfillment_status = p_next_status
+  where id = p_order_item_id
+  returning * into v_line;
+
+  return jsonb_build_object('id', v_line.id, 'fulfillment_status', v_line.fulfillment_status);
+end;
+$$;
+
+revoke all on function public.wisal_supplier_update_fulfillment_atomic(uuid,uuid,text)
+  from public, anon, authenticated;
+grant execute on function public.wisal_supplier_update_fulfillment_atomic(uuid,uuid,text)
+  to service_role;
