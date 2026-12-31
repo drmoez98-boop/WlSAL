@@ -61,7 +61,7 @@ declare
 begin
   if p_customer_id is null or p_request_key is null
      or length(p_request_key) < 16 or length(p_request_key) > 128
-     or jsonb_typeof(p_items) <> 'array'
+     or p_items is null or jsonb_typeof(p_items) is distinct from 'array'
      or jsonb_array_length(p_items) < 1 or jsonb_array_length(p_items) > 40
      or length(trim(coalesce(p_delivery_address,''))) < 5
      or length(trim(coalesce(p_delivery_city,''))) < 2
@@ -208,3 +208,34 @@ create index if not exists order_items_supplier_status_idx
   on public.order_items(supplier_id,fulfillment_status,created_at desc);
 create index if not exists orders_customer_created_idx
   on public.orders(customer_id,created_at desc);
+
+-- Restore reserved stock exactly once when an administrator cancels an unpaid order.
+create or replace function public.wisal_release_order_stock_on_cancel()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if old.status is distinct from new.status and new.status = 'cancelled' then
+    update public.products p
+      set stock = coalesce(p.stock,0) + lines.quantity
+      from (
+        select oi.product_id, sum(oi.quantity)::integer as quantity
+        from public.order_items oi
+        where oi.order_id = new.id
+        group by oi.product_id
+      ) lines
+      where p.id = lines.product_id;
+    update public.order_items
+      set fulfillment_status = 'cancelled'
+      where order_id = new.id and fulfillment_status <> 'completed';
+  end if;
+  return new;
+end;
+$$;
+revoke all on function public.wisal_release_order_stock_on_cancel() from public,anon,authenticated;
+drop trigger if exists wisal_release_order_stock_on_cancel on public.orders;
+create trigger wisal_release_order_stock_on_cancel
+after update of status on public.orders
+for each row execute function public.wisal_release_order_stock_on_cancel();
