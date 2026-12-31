@@ -124,7 +124,7 @@ export async function GET(request: NextRequest) {
       const { data: lines, error: linesError } = await auth.admin
         .from("order_items").select("order_id").eq("supplier_id", supplier.id).limit(500);
       if (linesError) return fail("تعذر تحميل طلبات المنشأة.", 503);
-      const orderIds = [...new Set((lines ?? []).map((line) => line.order_id).filter(Boolean))];
+      const orderIds = (lines ?? []).map((line) => line.order_id).filter((id, index, all) => Boolean(id) && all.indexOf(id) === index);
       if (!orderIds.length) return NextResponse.json({ orders: [] });
       query = query.in("id", orderIds);
     } else if (auth.role !== "admin") return fail("غير مصرح لك بعرض الطلبات.", 403);
