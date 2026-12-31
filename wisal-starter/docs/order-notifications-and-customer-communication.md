@@ -50,7 +50,7 @@ The verified existing schema has `orders(customer_id, status, total_amount, crea
 - Allows customers to read only their own orders and order lines.
 - Allows approved suppliers to read only their own order lines, without exposing the customer's profile or contact details.
 - Allows WISAL administrators to review all order records.
-- Administrator access in this branch is checked against the server-managed Supabase JWT `app_metadata.role = 'admin'`, not user-editable user metadata. The current production admin profile does not by itself prove that this JWT claim is provisioned; a controlled server-side provisioning and regression test is a hard prerequisite.
+- Administrator access in this branch is checked against `public.profiles.role = 'admin'`, matching the existing WISAL admin functions. This is safe only while authenticated users remain unable to update the `role` column; the live database check confirms there is no table-level UPDATE grant and no column-level UPDATE grant on `profiles.role`. Keep this restriction covered by regression tests.
 - Keeps order creation, order-line writes, and status changes out of browser access; trusted server-side code remains the writer.
 - Emits customer-safe in-app updates only for approved lifecycle transitions; `pending` orders create no customer notification. A `confirmed` transition must occur only after trusted server-side verification of prepaid payment.
 - Uses a unique order/status idempotency key so retries do not create duplicate feed entries. The order-to-outbox foreign key uses `ON DELETE RESTRICT` so deleting an order cannot silently erase its notification audit trail.
