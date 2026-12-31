@@ -206,6 +206,7 @@ export async function retrieveTapSandboxRefund({ refundId, env = process.env, fe
     amount: result.amount,
     currency: result.currency,
     reference: result.reference ?? null,
+    merchantId: typeof result.merchant?.id === "string" ? result.merchant.id : null,
     liveMode: false,
   });
 }
