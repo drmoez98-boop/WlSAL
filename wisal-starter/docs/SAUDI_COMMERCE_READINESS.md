@@ -135,3 +135,21 @@ The production catalog is not launch-ready yet:
 - No catalog values were edited or published during this audit.
 
 Operational gate: do not activate the marketplace or local-service ordering until an authorized admin reviews supplier/product data, assigns customer prices using the approved cost-plus model, completes customer-safe descriptions/images, and explicitly publishes the eligible listings. Do not expose supplier identity or internal supply costs in the storefront. Restaurant/grocery operations also require real partner onboarding and delivery-company arrangements before activation.
+
+
+## 11. Extended production RLS and column-privacy audit — 2026-12-31
+
+Read-only Supabase checks confirmed:
+- The public storefront view `wisal_storefront_products` exposes only: id, category_id, name, description, price, stock, image_url, created_at.
+- Direct table-level SELECT on `products` is not granted to anon or authenticated; storefront reads use the view.
+- `supplier_supply_price` is not selectable by anon or authenticated. The customer-facing `customer_price` column privilege exists, but base-table SELECT is not granted; RLS and the storefront view remain the access path.
+- Direct SELECT on `suppliers` is not granted to anon; authenticated access is RLS-scoped. Supplier financial entries are authenticated-readable only through the owner/admin policy. Order notification outbox is not directly selectable by authenticated clients.
+- RLS policies reviewed for profiles, suppliers, products, orders, order items, categories, local order requests, supplier financial entries, and customer notification outbox. Product submission is restricted to approved supplier ownership and creates inactive drafts with no customer price. Public product policy requires active listing and customer price.
+- Private payment tables and order status history have RLS enabled with no client policies and no browser-role SELECT grants; this is intentional isolation, not a reason to add permissive policies.
+
+Outstanding advisor findings:
+- Warning: leaked-password protection disabled; current Supabase organization is on Free tier. No plan change was made.
+- Four informational RLS/no-policy findings remain on private payment/order-history tables; browser-role table SELECT was checked false for these.
+- Twelve unused-index notices remain. No indexes were dropped: current order volume is zero, so usage counters are not sufficient evidence for safe removal.
+
+These checks are metadata/grant/policy audits, not an authenticated end-to-end test with real customer/supplier/admin sessions. Hosted auth and user-isolation acceptance remain open.
