@@ -29,7 +29,7 @@ function parseNumericInput(value: unknown): number {
 async function readLimitedJson(request: NextRequest): Promise<unknown | null | "too_large"> {
   try {
     const declaredLength = request.headers.get("content-length");
-    if (declaredLength && /^\\d+$/.test(declaredLength) && Number(declaredLength) > MAX_BODY_BYTES) return "too_large";
+    if (declaredLength && /^\d+$/.test(declaredLength) && Number(declaredLength) > MAX_BODY_BYTES) return "too_large";
 
     const reader = request.body?.getReader();
     if (!reader) return null;
