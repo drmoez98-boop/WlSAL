@@ -289,8 +289,10 @@ grant execute on function public.wisal_expire_unpaid_orders(integer) to service_
 -- pg_cron is available on the linked Supabase project. Schedule a bounded
 -- service-side sweep every five minutes; no external secret or public trigger.
 create extension if not exists pg_cron with schema pg_catalog;
+grant usage on schema cron to postgres;
+grant all privileges on all tables in schema cron to postgres;
 
-do $$
+do $
 declare
   v_job_id bigint;
 begin
