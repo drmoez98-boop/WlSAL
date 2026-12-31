@@ -43,6 +43,30 @@ test("creates only a SAR sandbox charge with server-owned callback URLs and idem
   assert.equal(result.liveMode, false);
 });
 
+test("sends only validated marketplace destinations and retains the exact remainder", async () => {
+  let sent;
+  await createTapSandboxCharge({
+    orderId: "order_split", amount: "100.00", idempotencyKey: "split_attempt_1",
+    customer: { first_name: "A", last_name: "B", email: "a@example.com" },
+    destinations: [{ destinationId: "tap_dest_test_1", amountMinor: 7000 }],
+    marketplaceRetainedMinor: 3000,
+    env,
+    fetchImpl: async (_url, options) => {
+      sent = JSON.parse(options.body);
+      return response({ id: "chg_split123", status: "INITIATED", amount: 100, currency: "SAR", transaction: { url: "https://checkout.tap.company/session" } });
+    },
+  });
+  assert.deepEqual(sent.destinations.destination, [{ id: "tap_dest_test_1", amount: 70, currency: "SAR" }]);
+  await assert.rejects(createTapSandboxCharge({
+    orderId: "order_split", amount: "100.00", idempotencyKey: "split_attempt_2",
+    customer: { first_name: "A", last_name: "B", email: "a@example.com" },
+    destinations: [{ destinationId: "tap_dest_test_1", amountMinor: 7000 }],
+    marketplaceRetainedMinor: 2000,
+    env,
+    fetchImpl: async () => { throw new Error("network must not be called for invalid split"); },
+  }), /must exactly equal/);
+});
+
 test("rejects live mode, unsafe callback origins, and unsupported sources before network", async () => {
   let called = false;
   const fetchImpl = async () => { called = true; throw new Error("must not call network"); };
