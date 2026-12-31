@@ -278,3 +278,27 @@ end;
 $$;
 revoke all on function public.wisal_expire_unpaid_orders(integer) from public, anon, authenticated;
 grant execute on function public.wisal_expire_unpaid_orders(integer) to service_role;
+
+
+-- pg_cron is available on the linked Supabase project. Schedule a bounded
+-- service-side sweep every five minutes; no external secret or public trigger.
+create extension if not exists pg_cron with schema pg_catalog;
+
+do $$
+declare
+  v_job_id bigint;
+begin
+  for v_job_id in
+    select jobid from cron.job
+    where jobname = 'wisal-expire-unpaid-reservations'
+  loop
+    perform cron.unschedule(v_job_id);
+  end loop;
+
+  perform cron.schedule(
+    'wisal-expire-unpaid-reservations',
+    '*/5 * * * *',
+    'select public.wisal_expire_unpaid_orders(100);'
+  );
+end;
+$$;
