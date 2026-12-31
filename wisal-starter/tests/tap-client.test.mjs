@@ -23,7 +23,7 @@ test("creates only a SAR sandbox charge with server-owned callback URLs and idem
   const result = await createTapSandboxCharge({
     orderId: "order_123",
     amount: "25.50",
-    idempotencyKey: "wisal_order_123_attempt_1",
+    idempotencyKey: "wisal:order_123:payment:1",
     customer: { first_name: "Test", last_name: "Customer", email: "test@example.com" },
     env,
     fetchImpl: async (url, options) => {
@@ -35,7 +35,7 @@ test("creates only a SAR sandbox charge with server-owned callback URLs and idem
   assert.equal(request.options.headers.authorization, `Bearer ${env.TAP_MERCHANT_SECRET_KEY}`);
   assert.equal(request.body.amount, 25.5);
   assert.equal(request.body.currency, "SAR");
-  assert.equal(request.body.reference.idempotent, "wisal_order_123_attempt_1");
+  assert.equal(request.body.reference.idempotent, "wisal:order_123:payment:1");
   assert.equal(request.body.post.url, "https://wisal.example/api/payments/tap/webhook");
   assert.equal(request.body.redirect.url, "https://wisal.example/api/payments/tap/redirect");
   assert.equal(request.body.save_card, false);
