@@ -38,3 +38,16 @@ Do not use production data for these tests. Apply the complete migration chain t
 Run the same SQL call in two independent `psql` sessions, using the same customer UUID, request key, and valid item JSON for case 5. Start both sessions at nearly the same time. Compare returned UUIDs and inspect the resulting order count and product stock in a third session. Repeat with different request keys and stock set to one for case 4.
 
 The repository's static tests and rollback-only SQL validation are not substitutes for live, multi-session tests. The Preview deployment is available, but hosted signup/login/password-recovery and authenticated UI acceptance still need to be performed.
+
+
+## CI disposable PostgreSQL harness (added; execution pending)
+
+A GitHub Actions service-container job now creates an isolated PostgreSQL 17 database and extracts the exact production atomic checkout function body from migration `20261231210000_wisal_atomic_order_creation_and_stock_reservation.sql`, then applies the exact PR wrapper migration `20261231235900_wisal_concurrent_checkout_idempotency.sql`.
+
+The harness runs two independent `psql` processes concurrently for:
+- same customer + same request key: both calls must return the same order UUID, exactly one order must exist, and stock must decrease once;
+- same customer + different request keys with one unit in stock: exactly one call must succeed, exactly one order must exist, and stock must finish at zero.
+
+A separate CI smoke test runs `pg_dump` (custom format) and `pg_restore` into a second disposable database, then compares order count, stock total, and RPC execute grants. This validates PostgreSQL logical dump/restore mechanics in CI only; it is NOT evidence of a production Supabase backup or production recovery rehearsal.
+
+The first workflow attempt's ordinary build/lint/test jobs passed, but the concurrency job was cancelled during checkout while the branch was being updated. No concurrency or restore pass is claimed until a complete run for the final PR head reports success.
