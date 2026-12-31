@@ -33,9 +33,12 @@ export function createPaymentSnapshot({ orderId, customerId, amount, currency = 
     return Object.freeze({ productId: item.productId, quantity: item.quantity, unitAmountMinor: decimalToMinorUnits(item.unitAmount) });
   });
   const itemsTotal = items.reduce((sum, item) => sum + item.quantity * item.unitAmountMinor, 0);
-  const deliveryMinor = deliveryAmount === "0.00" || deliveryAmount === 0 ? 0 : decimalToMinorUnits(deliveryAmount);
-  const taxMinor = taxAmount === "0.00" || taxAmount === 0 ? 0 : decimalToMinorUnits(taxAmount);
+  if (!Number.isSafeInteger(itemsTotal)) throw new RangeError("Order item total exceeds safe integer range");
+  const nonNegativeMinorUnits = (value) => value === 0 || value === "0" || value === "0.0" || value === "0.00" ? 0 : decimalToMinorUnits(value);
+  const deliveryMinor = nonNegativeMinorUnits(deliveryAmount);
+  const taxMinor = nonNegativeMinorUnits(taxAmount);
   const totalMinor = decimalToMinorUnits(amount);
+  if (!Number.isSafeInteger(itemsTotal + deliveryMinor + taxMinor)) throw new RangeError("Order total exceeds safe integer range");
   if (itemsTotal + deliveryMinor + taxMinor !== totalMinor) throw new RangeError("Payment amount does not match server-calculated items, delivery, and tax");
   return Object.freeze({
     orderId, customerId, currency,
