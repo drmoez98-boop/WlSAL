@@ -57,10 +57,17 @@ export async function POST(request: NextRequest) {
     const reference = payload.reference as Record<string, unknown>;
     const idempotencyKey = typeof reference.idempotent === "string" ? reference.idempotent : "";
     if (!idempotencyKey) return fail("Tap refund is missing the WISAL idempotency reference.", 400);
+    const expectedMerchantId = process.env.TAP_MERCHANT_ID;
+    const merchant = payload.merchant && typeof payload.merchant === "object"
+      ? payload.merchant as Record<string, unknown> : null;
+    if (!expectedMerchantId || merchant?.id !== expectedMerchantId) {
+      return fail("Tap refund merchant identity mismatch.", 409);
+    }
 
     const verified = await retrieveTapSandboxRefund({ refundId: payload.id });
     const verifiedReference = verified.reference as Record<string, unknown> | null;
-    if (verified.liveMode || verified.id !== payload.id || verified.chargeId !== payload.charge_id ||
+    if (verified.liveMode || verified.merchantId !== expectedMerchantId ||
+        verified.id !== payload.id || verified.chargeId !== payload.charge_id ||
         verified.currency !== "SAR" || Number(verified.amount).toFixed(2) !== Number(payload.amount).toFixed(2) ||
         verifiedReference?.idempotent !== idempotencyKey) {
       return fail("Retrieved Tap refund does not match the webhook.", 409);
