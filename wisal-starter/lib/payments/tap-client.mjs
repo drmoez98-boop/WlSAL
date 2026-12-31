@@ -183,6 +183,8 @@ export async function createTapSandboxRefund({
     status: result.status,
     amount: result.amount,
     currency: result.currency,
+    reference: result.reference ?? null,
+    liveMode: false,
   });
 }
 
