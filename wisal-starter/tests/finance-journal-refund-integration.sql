@@ -43,7 +43,45 @@ select public.wisal_apply_tap_charge_event(
 );
 reset role;
 
-do $$
+-- A late CAPTURED callback after order progress, then a stale FAILED callback,
+-- must not reset the order or post a duplicate capture journal.
+update public.orders set status='shipped'
+where id='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
+set role service_role;
+select public.wisal_apply_tap_charge_event(
+  'cccccccc-cccc-4ccc-8ccc-cccccccccccc',
+  'ci-capture-after-shipped-001',
+  'chg_CI123456',
+  'ci-payment-0001',
+  'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+  1000,'SAR','CAPTURED',repeat('b',64)
+);
+select public.wisal_apply_tap_charge_event(
+  'cccccccc-cccc-4ccc-8ccc-cccccccccccc',
+  'ci-stale-failed-001',
+  'chg_CI123456',
+  'ci-payment-0001',
+  'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+  1000,'SAR','FAILED',repeat('c',64)
+);
+reset role;
+
+do $
+begin
+  if (select status from public.payment_intents where id='cccccccc-cccc-4ccc-8ccc-cccccccccccc') <> 'captured' then
+    raise exception 'Stale charge event downgraded captured payment';
+  end if;
+  if (select payment_status from public.orders where id='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb') <> 'paid' then
+    raise exception 'Stale charge event downgraded paid order';
+  end if;
+  if (select count(*) from public.wisal_journal_entries where payment_intent_id='cccccccc-cccc-4ccc-8ccc-cccccccccccc') <> 1 then
+    raise exception 'Late capture event posted a duplicate journal';
+  end if;
+end;
+$;
+
+
+do $
 begin
   if (select status from public.payment_intents where id='cccccccc-cccc-4ccc-8ccc-cccccccccccc') <> 'captured' then
     raise exception 'Verified capture did not update payment intent';
