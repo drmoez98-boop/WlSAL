@@ -57,5 +57,8 @@ jobs:
       - name: Run automated regression tests
         run: cd "$WISAL_ROOT" && npm test
 
+      - name: Run delivery core tests
+        run: cd "$WISAL_ROOT" && npm run delivery:test
+
       - name: Build Next.js application
         run: cd "$WISAL_ROOT" && npm run build
