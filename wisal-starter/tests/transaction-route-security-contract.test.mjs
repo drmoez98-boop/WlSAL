@@ -10,7 +10,7 @@ test("order creation requires a verified customer and bounded, idempotent reques
   assert.match(route, /auth\.auth\.getUser\(token\)/);
   assert.match(route, /auth\.role !== "customer"/);
   assert.match(route, /const CUSTOMER_ORDER_INTAKE_ENABLED = false/);
-  assert.ok(route.indexOf("CUSTOMER_ORDER_INTAKE_ENABLED") < route.indexOf("authenticate(request)"));
+  assert.ok(route.indexOf("CUSTOMER_ORDER_INTAKE_ENABLED") < route.indexOf("const auth = await authenticate(request)"));
   assert.match(route, /readBody\(request\)/);
   assert.match(route, /maxBytes = 16_384/);
   assert.match(route, /requestKey\.length < 16/);
