@@ -17,7 +17,7 @@ test("atomic order status function locks, validates, updates and records history
   const source = await readFile(migrationUrl, "utf8");
   assert.match(source, /security definer/);
   assert.match(source, /where id = p_actor_user_id and role = 'admin'/);
-  assert.match(source, /for update/);
+  assert.match(source, /for update/);\n  assert.match(source, /from public\\.order_items[\\s\\S]*?for update/);
   assert.match(source, /Order status transition is not allowed/);
   assert.match(source, /payment_status <> 'paid'/);
   assert.match(source, /insert into public\.order_status_history/);
