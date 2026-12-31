@@ -47,7 +47,7 @@ test("supplier product API validates optional field types and image URL boundari
 
 test("supplier dashboard submits products through the authenticated server API", async () => {
   const source = await readFile(dashboardUrl, "utf8");
-  assert.match(source, /fetch\("\/api\/supplier\/products"/);
+  assert.match(source, /fetch\(editingProductId \? "\/api\/supplier\/products\/update" : "\/api\/supplier\/products"/);\n  assert.match(source, /method: editingProductId \? "PATCH" : "POST"/);
   assert.match(source, /Authorization: `Bearer \$\{accessToken\}`/);
   assert.doesNotMatch(source, /from\("products"\)\.insert/);
 });
