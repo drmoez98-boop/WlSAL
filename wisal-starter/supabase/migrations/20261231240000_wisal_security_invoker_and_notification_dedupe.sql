@@ -29,10 +29,6 @@ BEGIN
   END IF;
 
   CASE NEW.status
-    WHEN 'confirmed' THEN
-      v_event := 'order_confirmed';
-      v_title := 'تم تأكيد طلبك';
-      v_message := 'تم تأكيد طلبك لدى وِصال وبدأت إجراءات تجهيزه.';
     WHEN 'shipped' THEN
       v_event := 'on_the_way';
       v_title := 'طلبك في الطريق إليك';
@@ -41,10 +37,6 @@ BEGIN
       v_event := 'delivered';
       v_title := 'تم تسليم طلبك';
       v_message := 'تم تسجيل اكتمال تسليم طلبك. شكرًا لاختيارك وِصال.';
-    WHEN 'cancelled' THEN
-      v_event := 'cancelled';
-      v_title := 'تم إلغاء الطلب';
-      v_message := 'تم تحديث حالة طلبك إلى ملغي. يمكنك التواصل مع دعم وِصال عند الحاجة.';
     ELSE
       RETURN NEW;
   END CASE;
