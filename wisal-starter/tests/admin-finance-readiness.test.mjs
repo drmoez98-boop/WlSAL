@@ -23,7 +23,7 @@ test("finance API is read-only and uses bounded private ledger queries", () => {
 });
 
 test("admin finance panel is explicitly read-only and avoids treating recent ledger rows as lifetime revenue", () => {
-  assert.match(panel, /القراءة فقط|قراءة فقط/);
+  assert.match(panel, /readOnly: true/);
   assert.match(panel, /أحدث القيود المحملة فقط/);
   assert.match(panel, /لا تنفذ هذه اللوحة أي تحصيل أو استرداد أو تحويل/);
   assert.match(dashboard, /<AdminFinancePanel \/>/);
