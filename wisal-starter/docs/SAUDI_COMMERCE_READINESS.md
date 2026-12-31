@@ -94,3 +94,18 @@ The following is an engineering status snapshot, not legal approval or permissio
 - The two unindexed order-history foreign keys were indexed.
 - Four RLS-enabled/no-policy informational findings remain on private order history and payment tables. These tables are intentionally service-role-only; do not add broad browser policies to silence the advisor.
 - Unused-index findings are informational on a database with no live order traffic; review after real workload measurements rather than dropping indexes pre-launch.
+
+
+## 8. Additional verified CI results — 2026-12-31
+
+- [x] GitHub Actions run #354: ESLint, automated regression tests, delivery core tests, Next.js production build, PostgreSQL 17 multi-session checkout integration, and disposable logical backup/restore smoke test all passed.
+- [x] GitHub Actions run #355: the same complete set of jobs passed independently.
+- [x] Concurrent same-customer/same-request-key calls returned one order ID, created one order, and reserved stock once.
+- [x] Concurrent different-key calls competing for the final stock unit resulted in exactly one successful order and stock zero.
+- [x] A PostgreSQL logical dump was restored into a second disposable CI database; order count, aggregate stock, and RPC grants matched.
+- [ ] These CI checks are not a production Supabase backup or recovery rehearsal, and do not verify the complete Supabase migration chain in a disposable Supabase project.
+- [ ] The concurrency wrapper migration remains in an unmerged draft PR and has not been applied to production.
+- [ ] Hosted signup/login/password-recovery/logout and authenticated customer/supplier/admin UI flows remain unverified.
+- [ ] Production backup remains outstanding. The current Supabase Free plan does not provide automatic daily backups; manual CLI backup requires secure access to the database connection string and encrypted off-CI storage. No production credentials or dump were handled in this work.
+- [ ] Supabase leaked-password protection remains unavailable on the current Free plan. Do not upgrade without separate owner approval.
+- [ ] Vercel deployment remains blocked by the reported Free-plan daily deployment cap; no further deployment attempt or plan upgrade was made.
