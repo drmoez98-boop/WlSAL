@@ -18,7 +18,7 @@ test("atomic order status function locks, validates, updates and records history
   assert.match(source, /security definer/);
   assert.match(source, /where id = p_actor_user_id and role = 'admin'/);
   assert.match(source, /for update/);\n  assert.match(source, /from public\\.order_items[\\s\\S]*?for update/);
-  assert.match(source, /Order status transition is not allowed/);
+  assert.match(source, /p_next_status is null/);\n  assert.match(source, /payment_status is distinct from 'paid'/);\n  assert.match(source, /Order status transition is not allowed/);
   assert.match(source, /payment_status <> 'paid'/);
   assert.match(source, /insert into public\.order_status_history/);
   assert.match(source, /revoke all on function[\s\S]*from public, anon, authenticated/);
