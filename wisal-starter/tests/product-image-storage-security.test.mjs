@@ -21,9 +21,9 @@ test("product draft images are private and restricted to approved supplier uploa
 test("draft images are private to their supplier and WISAL admins", async () => {
   const sql = await readFile(migrationUrl, "utf8");
 
-  assert.match(sql, /'WISAL suppliers read own draft product images'[\s\S]*?for select[\s\S]*?bucket_id = 'product-drafts'/i);
+  assert.match(sql, /"WISAL suppliers read own draft product images"[\s\S]*?for select[\s\S]*?bucket_id = 'product-drafts'/i);
   assert.match(sql, /p\.id = \(select auth\.uid\(\)\)[\s\S]*?p\.role = 'admin'/i);
-  assert.match(sql, /'WISAL suppliers delete own draft product images'[\s\S]*?for delete/i);
+  assert.match(sql, /"WISAL suppliers delete own draft product images"[\s\S]*?for delete/i);
 });
 
 test("published images are publicly readable but not browser-writable", async () => {
