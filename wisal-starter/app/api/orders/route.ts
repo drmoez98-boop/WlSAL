@@ -134,12 +134,38 @@ export async function GET(request: NextRequest) {
       console.error("WISAL order list failed", error);
       return fail("تعذر تحميل الطلبات.", 503);
     }
-    const orders = (data ?? []).map((order) => ({
-      ...order,
-      order_items: auth.role === "supplier"
+    const orders = (data ?? []).map((order) => {
+      const ownLines = auth.role === "supplier"
         ? order.order_items.filter((line: { supplier_id: string }) => line.supplier_id === supplierId)
-        : order.order_items,
-    }));
+        : order.order_items;
+      if (auth.role === "supplier") {
+        return {
+          id: order.id,
+          status: order.status,
+          payment_status: order.payment_status,
+          created_at: order.created_at,
+          order_items: ownLines.map((line: { id: string; product_id: string; quantity: number; unit_price: number; product_name_snapshot: string | null; fulfillment_status: string }) => ({
+            id: line.id,
+            product_id: line.product_id,
+            quantity: line.quantity,
+            unit_price: line.unit_price,
+            product_name_snapshot: line.product_name_snapshot,
+            fulfillment_status: line.fulfillment_status,
+          })),
+        };
+      }
+      return {
+        ...order,
+        order_items: ownLines.map((line: { id: string; product_id: string; quantity: number; unit_price: number; product_name_snapshot: string | null; fulfillment_status: string }) => ({
+          id: line.id,
+          product_id: line.product_id,
+          quantity: line.quantity,
+          unit_price: line.unit_price,
+          product_name_snapshot: line.product_name_snapshot,
+          fulfillment_status: line.fulfillment_status,
+        })),
+      };
+    });
     return NextResponse.json({ orders });
   } catch (error) {
     console.error("WISAL order list unexpected error", error);
