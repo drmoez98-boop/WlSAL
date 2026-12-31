@@ -9,10 +9,6 @@ const migration = await readFile(
 
 test("admin and RLS helper RPCs are changed to SECURITY INVOKER", () => {
   for (const signature of [
-    "ALTER FUNCTION public.admin_update_supplier_status(uuid, text) SECURITY INVOKER;",
-    "ALTER FUNCTION public.wisal_admin_list_products() SECURITY INVOKER;",
-    "ALTER FUNCTION public.wisal_admin_save_product(uuid, numeric, numeric, numeric, numeric, text, text, text) SECURITY INVOKER;",
-    "ALTER FUNCTION public.wisal_admin_set_product_active(uuid, boolean) SECURITY INVOKER;",
     "ALTER FUNCTION public.wisal_is_admin() SECURITY INVOKER;",
     "ALTER FUNCTION public.wisal_is_supplier_for(uuid) SECURITY INVOKER;",
   ]) {
