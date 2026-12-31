@@ -2,24 +2,27 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { getAuthCallbackPath } from "../lib/auth-callback.mjs";
 
-test("allows the exact admin callback path", () => {
-  assert.equal(getAuthCallbackPath("/admin"), "/admin");
+test("allows only known same-origin application callback paths", () => {
+  for (const path of ["/", "/admin", "/supplier", "/account", "/nearby"]) {
+    assert.equal(getAuthCallbackPath(path), path);
+  }
 });
 
-test("allows no other callback destination", () => {
+test("rejects arbitrary, malformed, and external callback destinations", () => {
   const unsafeOrUnexpected = [
     null,
     undefined,
     "",
-    "/",
     "/admin/",
     "/admin?next=https://evil.example",
+    "/account?redirect=https://evil.example",
+    "/not-a-route",
     "https://evil.example",
     "//evil.example",
     "\\\\evil.example",
     "%2F%2Fevil.example",
   ];
   for (const destination of unsafeOrUnexpected) {
-    assert.equal(getAuthCallbackPath(destination), "/supplier", String(destination));
+    assert.equal(getAuthCallbackPath(destination), "/");
   }
 });
