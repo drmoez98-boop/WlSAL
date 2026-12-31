@@ -1,0 +1,33 @@
+# WISAL order isolation and concurrency acceptance
+
+## Code-review finding and remediation
+
+The original atomic checkout function locks product rows in deterministic order and has a unique index on the checkout request key. A concurrent retry using the same customer and request key could nevertheless lose the unique-index race and receive a generic error rather than the first request's order ID.
+
+Migration `20261231235900_wisal_concurrent_checkout_idempotency.sql` preserves the existing stock-reservation implementation behind a server-only wrapper. If the implementation raises a unique violation, the wrapper looks up the order for the same customer and request key and returns its ID. Other unique violations are re-raised. The wrapper and implementation remain executable only by `service_role`.
+
+## Verification performed in this change
+
+- Static regression tests assert the unique-violation recovery path, customer/key scoping, re-raising unrelated conflicts, and server-only grants.
+- Existing SQL policies and live grants were inspected separately. Authenticated reads of `orders` and `order_items` are RLS-filtered; writes are not granted to browser roles. Payment tables and order history have no browser read/write grants.
+- Live data counts were zero for orders, payment intents, payment events, ledger entries, local order requests, and notification outbox at the time of review.
+
+## Required disposable-project integration tests (not yet run)
+
+Do not use production data for these tests. Apply the complete migration chain to a disposable Supabase/Postgres project, create isolated test identities (customer A/B, supplier A/B, admin), approved suppliers, and active products. Then verify:
+
+1. Customer A cannot read customer B's order or notification; customer B cannot read A's.
+2. Supplier A can see only A's paid order lines and cannot read customer address, phone, totals, supplier B lines, or notification outbox.
+3. Admin can review all test orders; browser roles cannot insert/update orders, items, history, payment records, or outbox.
+4. Two separate database sessions concurrently request the last stock unit with different request keys: exactly one order succeeds and stock remains zero, never negative.
+5. Two separate sessions concurrently submit the same customer and request key: both return the same order ID and stock is decremented once.
+6. Sequential retry with the same request key returns the same order ID without a second stock decrement.
+7. Expiring an unpaid reservation restores stock exactly once; paid orders are never expired or released.
+8. Replaying shipped/delivered transitions does not duplicate customer notifications.
+9. Customer-facing output contains no supplier identity, supplier pricing, margin, sourcing URLs, or internal notes.
+
+## Execution recipe for the concurrency cases
+
+Run the same SQL call in two independent `psql` sessions, using the same customer UUID, request key, and valid item JSON for case 5. Start both sessions at nearly the same time. Compare returned UUIDs and inspect the resulting order count and product stock in a third session. Repeat with different request keys and stock set to one for case 4.
+
+The repository's static tests are not a substitute for these live, multi-session tests. Hosted auth and UI acceptance also remain blocked until a Vercel Preview deployment is available.
