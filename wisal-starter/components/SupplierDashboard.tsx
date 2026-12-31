@@ -218,12 +218,12 @@ export default function SupplierDashboard({
       {supplier.status === "approved" && supplier.business_type !== "cafe" && (
         <form onSubmit={handleAddProduct} className="mt-6 rounded-2xl border border-[#e6e9e4] p-4 md:p-5">
           <h4 className="text-lg font-black">{supplier.business_type === "restaurant" ? "إضافة صنف إلى قائمة الطعام" : supplier.business_type === "grocery" ? "إضافة صنف إلى كتالوج البقالة" : "إضافة منتج جديد"}</h4>
-          <p className="mt-1 text-xs leading-6 text-[#71817a]">سيُحفظ الصنف كمسودة غير منشورة. لا توجد طلبات أو مدفوعات مفعّلة، والنشر بعد مراجعة الإدارة فقط.</p>
+          <p className="mt-1 text-xs leading-6 text-[#71817a]">هذا هو السعر الأساسي الذي يقدمه الشريك؛ السعر النهائي للعميل يُحدد بعد مراجعة الإدارة وإضافة التكاليف والهامش المعتمد. سيُحفظ الصنف كمسودة غير منشورة، ولا توجد طلبات أو مدفوعات مفعّلة.</p>
           <div className="mt-4 grid gap-3 md:grid-cols-2">
             <label className="text-sm font-bold">{supplier.business_type === "marketplace_supplier" ? "اسم المنتج" : "اسم الصنف"}
               <input required value={name} onChange={(e) => setName(e.target.value)} className="mt-1 w-full rounded-xl border border-[#dce4de] px-3 py-3 font-normal outline-none focus:border-[#28745d]" />
             </label>
-            <label className="text-sm font-bold">{supplier.business_type === "marketplace_supplier" ? "سعر توريد المنتج لوِصال" : "السعر المقترح للصنف"}
+            <label className="text-sm font-bold">{supplier.business_type === "marketplace_supplier" ? "سعر التوريد لوِصال" : "السعر الأساسي للصنف قبل تكاليف وِصال"}
               <input required type="number" min="0.01" step="0.01" value={price} onChange={(e) => setPrice(e.target.value)} className="mt-1 w-full rounded-xl border border-[#dce4de] px-3 py-3 font-normal outline-none focus:border-[#28745d]" placeholder="0.00" />
             </label>
             {supplier.business_type === "marketplace_supplier" && <label className="text-sm font-bold">التصنيف
