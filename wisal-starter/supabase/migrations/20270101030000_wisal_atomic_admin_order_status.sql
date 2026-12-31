@@ -17,6 +17,7 @@ declare
   v_updated public.orders%rowtype;
 begin
   if p_order_id is null or p_actor_user_id is null
+     or p_next_status is null
      or p_next_status not in ('confirmed','shipped','delivered','cancelled')
      or length(coalesce(p_note,'')) > 500 then
     raise exception 'Invalid order status update request' using errcode = '22023';
@@ -46,11 +47,11 @@ begin
     raise exception 'Order status transition is not allowed' using errcode = 'P0001';
   end if;
 
-  if p_next_status <> 'cancelled' and v_order.payment_status <> 'paid' then
+  if p_next_status <> 'cancelled' and v_order.payment_status is distinct from 'paid' then
     raise exception 'Order cannot advance before payment is confirmed' using errcode = 'P0001';
   end if;
 
-  if p_next_status = 'cancelled' and v_order.payment_status = 'paid' then
+  if p_next_status = 'cancelled' and v_order.payment_status is not distinct from 'paid' then
     raise exception 'Paid order cancellation requires the approved refund workflow' using errcode = 'P0001';
   end if;
 
