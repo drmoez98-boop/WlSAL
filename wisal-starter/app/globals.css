@@ -72,7 +72,7 @@ button,a{-webkit-tap-highlight-color:transparent}button{font:inherit;cursor:poin
 .home-how{min-height:0;overflow:hidden;border-radius:28px;background:#dceeff;display:flex;flex-direction:column;justify-content:center;padding:7px 3%;gap:5px}
 .home-how-title,.home-how-copy{display:grid;grid-template-columns:1.05fr repeat(3,1fr);align-items:center;gap:10px;text-align:center}
 .home-how-title h2{font-size:clamp(13px,1.65vw,23px);margin:0;color:#17104d;font-weight:950;text-align:right}
-.home-how-title button{font-size:clamp(9px,1.05vw,15px);font-weight:950;color:#28145f;background:#fff;border-radius:18px;padding:7px 4px};border:1px solid #d9c8ef;cursor:pointer;transition:background .15s ease,transform .15s ease
+.home-how-title button{font-size:clamp(9px,1.05vw,15px);font-weight:950;color:#28145f;background:#fff;border-radius:18px;padding:7px 4px;border:1px solid #d9c8ef;cursor:pointer;transition:background .15s ease,transform .15s ease}
 .home-how-copy p{font-size:clamp(8px,.85vw,12px);line-height:1.4;margin:0;color:#33294c;font-weight:700}
 .development-notice{margin:0;border-radius:22px;display:flex;align-items:center;justify-content:center;padding:3px 8px}
 @media(max-width:760px){
