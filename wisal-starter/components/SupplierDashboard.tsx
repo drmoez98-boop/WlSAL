@@ -70,6 +70,8 @@ export default function SupplierDashboard({
   }, [supplier.id]);
 
   useEffect(() => {
+    // Dashboard state is populated after the Supabase requests resolve.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     void loadDashboard();
   }, [loadDashboard]);
 
