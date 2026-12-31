@@ -72,7 +72,7 @@ async function tapRequest(path, options = {}) {
 
 export async function createTapSandboxCharge({
   orderId, amount, customer, idempotencyKey, sourceId = "src_all",
-  destinations, marketplaceRetainedMinor = 0,
+  destinations = undefined, marketplaceRetainedMinor = 0,
   env = process.env, fetchImpl = fetch,
 }) {
   const order = safeId(orderId, "orderId");
