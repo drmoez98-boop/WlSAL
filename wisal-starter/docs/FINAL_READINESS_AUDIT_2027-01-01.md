@@ -37,7 +37,8 @@ This is a repository-side audit snapshot, not a declaration of legal, payment, o
 ## Release acceptance checklist
 
 - [ ] Run lint, automated tests, delivery tests, production build, and disposable-PostgreSQL concurrency/restore tests on the final combined branch, including PR #143.
-- [x] Integrate the body-limit hardening into main after CI review.\n- [ ] Resolve the Vercel account build-rate limit and verify the resulting Preview/Production deployment; GitHub CI is not a substitute.
+- [x] Integrate the body-limit hardening into main after CI review.
+- [ ] Resolve the Vercel account build-rate limit and verify the resulting Preview/Production deployment; GitHub CI is not a substitute.
 - [ ] Complete hosted auth and role-isolation acceptance on Preview without enabling real transactions.
 - [ ] Reconcile timestamp aliases and complete a disposable full-chain migration rehearsal including journal balancing, duplicate idempotency, refund reservation/reversal, order-cost snapshots, and restore test.
 - [ ] Enable leaked-password protection if the project plan supports it; otherwise document the plan limitation and compensating controls.
