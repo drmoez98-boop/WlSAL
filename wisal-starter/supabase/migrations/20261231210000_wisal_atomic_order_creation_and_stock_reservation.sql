@@ -181,33 +181,9 @@ $$;
 revoke all on function public.wisal_create_order_atomic(uuid,text,jsonb,text,text,text,text) from public,anon,authenticated;
 grant execute on function public.wisal_create_order_atomic(uuid,text,jsonb,text,text,text,text) to service_role;
 
--- Customers can read their own order headers and lines only.
-drop policy if exists wisal_customer_read_own_orders on public.orders;
-create policy wisal_customer_read_own_orders on public.orders
-  for select to authenticated using ((select auth.uid()) = customer_id);
-drop policy if exists wisal_customer_read_own_order_items on public.order_items;
-create policy wisal_customer_read_own_order_items on public.order_items
-  for select to authenticated using (
-    exists (select 1 from public.orders o where o.id=order_id and o.customer_id=(select auth.uid()))
-  );
-
--- Suppliers can read only order lines belonging to their own approved supplier record.
-drop policy if exists wisal_supplier_read_own_order_items on public.order_items;
-create policy wisal_supplier_read_own_order_items on public.order_items
-  for select to authenticated using (
-    exists (
-      select 1 from public.suppliers s
-      where s.id=supplier_id and s.user_id=(select auth.uid()) and s.status='approved'
-    )
-  );
-
-grant select on public.orders to authenticated;
-grant select on public.order_items to authenticated;
-
-create index if not exists order_items_supplier_status_idx
-  on public.order_items(supplier_id,fulfillment_status,created_at desc);
-create index if not exists orders_customer_created_idx
-  on public.orders(customer_id,created_at desc);
+-- Existing customer/admin/supplier order read policies and grants are defined by
+-- the preceding payment/RLS migration in PR #114. Do not add duplicate
+-- permissive policies here; the API additionally returns role-specific fields.
 
 -- Restore reserved stock exactly once when an administrator cancels an unpaid order.
 create or replace function public.wisal_release_order_stock_on_cancel()
