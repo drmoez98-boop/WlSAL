@@ -2,6 +2,7 @@
 
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { supabase } from "../lib/supabase";
 import AdminProductPricing from "./AdminProductPricing";
 
@@ -92,6 +93,8 @@ export default function AdminDashboard() {
   }, []);
 
   useEffect(() => {
+    // Session verification updates component state after the auth request resolves.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     void verifySession();
   }, [verifySession]);
 
@@ -110,7 +113,11 @@ export default function AdminDashboard() {
   }, []);
 
   useEffect(() => {
-    if (admin) void loadData();
+    if (admin) {
+      // Data loading updates state after its Supabase requests resolve.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      void loadData();
+    }
   }, [admin, loadData]);
 
   async function handleRecovery(event: FormEvent<HTMLFormElement>) {
@@ -261,7 +268,7 @@ export default function AdminDashboard() {
     return (
       <main className="min-h-screen bg-[#f5f4ef] px-4 py-12 text-[#183b36]">
         <div className="mx-auto max-w-md rounded-3xl bg-white p-6 shadow-sm">
-          <a href="/" className="text-sm font-bold text-[#28745d]">← العودة إلى وِصال</a>
+          <Link href="/" className="text-sm font-bold text-[#28745d]">← العودة إلى وِصال</Link>
           <p className="mt-6 text-sm font-bold text-[#28745d]">WISAL ADMIN</p>
           <h1 className="mt-2 text-2xl font-black">دخول إدارة وِصال</h1>
           <p className="mt-2 text-sm leading-7 text-[#71817a]">هذه الصفحة مخصصة لحساب المدير المعتمد فقط. يجب أن يكون دور الحساب admin في قاعدة البيانات؛ إنشاء حساب مورد أو امتلاك البريد وحده لا يمنح صلاحية الإدارة.</p>
@@ -298,7 +305,7 @@ export default function AdminDashboard() {
       <div className="mx-auto max-w-6xl">
         <header className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-white p-5 shadow-sm">
           <div><p className="text-sm font-bold text-[#28745d]">WISAL ADMIN</p><h1 className="mt-1 text-2xl font-black">لوحة إدارة وِصال</h1><p className="mt-1 text-sm text-[#71817a]">إدارة الموردين والمنتجات ومراجعة النشر.</p></div>
-          <div className="flex gap-2"><a href="/" className="rounded-xl border border-[#dce4de] px-4 py-2 text-sm font-bold">الموقع</a><button onClick={signOut} className="rounded-xl bg-[#183b36] px-4 py-2 text-sm font-bold text-white">تسجيل الخروج</button></div>
+          <div className="flex gap-2"><Link href="/" className="rounded-xl border border-[#dce4de] px-4 py-2 text-sm font-bold">الموقع</Link><button onClick={signOut} className="rounded-xl bg-[#183b36] px-4 py-2 text-sm font-bold text-white">تسجيل الخروج</button></div>
         </header>
 
         <section className="mt-5 grid gap-3 sm:grid-cols-3">
