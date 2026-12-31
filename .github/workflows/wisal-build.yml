@@ -62,3 +62,31 @@ jobs:
 
       - name: Build Next.js application
         run: cd "$WISAL_ROOT" && npm run build
+
+  concurrency-integration:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: wisal_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d wisal_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    steps:
+      - name: Check out immutable PR source
+        uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+      - name: Run disposable PostgreSQL multi-session checkout tests
+        working-directory: wisal-starter
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/wisal_test
+        run: bash scripts/run-concurrency-integration.sh
