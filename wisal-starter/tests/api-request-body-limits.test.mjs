@@ -31,3 +31,23 @@ test("local request intake rejects invalid UTF-8 rather than silently replacing 
   assert.match(source, /new TextDecoder\("utf-8", \{ fatal: true \}\)/);
   assert.match(source, /totalBytes > MAX_REQUEST_BODY_BYTES/);
 });
+
+test("supplier product and admin local-request JSON parsers enforce bounded strict UTF-8", async () => {
+  const supplier = await readFile(new URL("supplier/products/route.ts", root), "utf8");
+  const adminRequests = await readFile(new URL("admin/local-order-requests/route.ts", root), "utf8");
+  for (const source of [supplier, adminRequests]) {
+    assert.match(source, /declaredLength && \/\^\\d\+\$\//);
+    assert.match(source, /request\.body\?\.getReader\(\)/);
+    assert.match(source, /reader\.cancel\(/);
+    assert.match(source, /new TextDecoder\("utf-8", \{ fatal: true \}\)/);
+    assert.doesNotMatch(source, /request\.json\(\)/);
+  }
+});
+
+test("order creation parser rejects malformed UTF-8 and bounds streamed bytes", async () => {
+  const source = await readFile(new URL("orders/route.ts", root), "utf8");
+  assert.match(source, /size > maxBytes/);
+  assert.match(source, /reader\.cancel\(/);
+  assert.match(source, /new TextDecoder\("utf-8", \{ fatal: true \}\)/);
+  assert.doesNotMatch(source, /request\.json\(\)/);
+});
