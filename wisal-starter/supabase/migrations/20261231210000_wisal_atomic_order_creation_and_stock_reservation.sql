@@ -189,7 +189,7 @@ grant execute on function public.wisal_create_order_atomic(uuid,text,jsonb,text,
 create or replace function public.wisal_release_order_stock_on_cancel()
 returns trigger
 language plpgsql
-security definer
+security invoker
 set search_path = ''
 as $$
 declare
