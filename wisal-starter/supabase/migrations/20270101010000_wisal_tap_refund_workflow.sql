@@ -116,6 +116,17 @@ declare
   v_entry_id uuid;
   v_payload jsonb;
 begin
+  if not exists (
+    select 1 from public.payment_refunds
+    where id=p_refund_id
+      and payment_intent_id=p_payment_intent_id
+      and provider_refund_id=p_provider_refund_id
+      and amount_minor=p_amount_minor
+      and status='refunded'
+  ) then
+    raise exception 'Only a verified completed refund may post a reversal journal';
+  end if;
+
   v_payload := jsonb_build_array(
     jsonb_build_object('account_code','1150','debit_minor',p_amount_minor,'credit_minor',0,'line_memo','Refund of customer collection'),
     jsonb_build_object('account_code','1000','debit_minor',0,'credit_minor',p_amount_minor,'line_memo','Tap sandbox refund')
@@ -172,6 +183,7 @@ as $$
 declare
   v_refund public.payment_refunds%rowtype;
   v_intent public.payment_intents%rowtype;
+  v_payment_intent_id uuid;
   v_refunded bigint;
   v_journal_id uuid;
   v_next_status text;
@@ -183,10 +195,25 @@ begin
     raise exception 'Invalid verified Tap refund event';
   end if;
 
-  select * into v_refund from public.payment_refunds where id=p_refund_id for update;
+  -- Lock payment intent before refund row, matching the reservation RPC lock order.
+  -- This avoids a retry/webhook deadlock when both touch the same refund.
+  select payment_intent_id into v_payment_intent_id
+  from public.payment_refunds
+  where id=p_refund_id;
   if not found then raise exception 'Refund request not found'; end if;
-  select * into v_intent from public.payment_intents where id=v_refund.payment_intent_id for update;
-  if not found or v_refund.provider_charge_id <> p_provider_charge_id
+
+  select * into v_intent
+  from public.payment_intents
+  where id=v_payment_intent_id
+  for update;
+  if not found then raise exception 'Payment intent not found for refund'; end if;
+
+  select * into v_refund
+  from public.payment_refunds
+  where id=p_refund_id
+  for update;
+  if not found or v_refund.payment_intent_id <> v_intent.id
+    or v_refund.provider_charge_id <> p_provider_charge_id
     or v_refund.amount_minor <> p_amount_minor
     or v_refund.currency <> p_currency
     or v_refund.idempotency_key <> p_idempotency_key
