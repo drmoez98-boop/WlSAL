@@ -62,3 +62,7 @@ STOCK="$(psql "$DATABASE_URL" -X -q -A -t -c "select stock from public.products 
 [[ "$COUNT" == "1" && "$STOCK" == "0" ]] || { echo "Last-stock invariant failed: orders=$COUNT stock=$STOCK"; exit 1; }
 echo "PASS: exactly one last-stock request succeeded; one order; stock=0."
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$ROOT/tests/atomic-order-status-integration.sql"
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$MIGRATIONS/20261231240001_wisal_double_entry_journal_foundation.sql"
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$MIGRATIONS/20270101000000_wisal_tap_capture_double_entry_posting.sql"
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$MIGRATIONS/20270101010000_wisal_tap_refund_workflow.sql"
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$ROOT/tests/finance-journal-refund-integration.sql"
