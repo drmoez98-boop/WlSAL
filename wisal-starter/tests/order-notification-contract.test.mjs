@@ -19,6 +19,7 @@ test("only fixed verified order states create customer updates", () => {
     assert.ok(migration.includes("when '" + state + "'"));
   }
   assert.match(migration, /Pending\/unpaid, unknown, or intermediate states are not customer confirmations/);
+  assert.doesNotMatch(migration, /order_confirmed|preparing|cancelled/);
 });
 
 test("notifications are idempotent and do not send externally", () => {
