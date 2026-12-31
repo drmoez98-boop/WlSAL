@@ -74,7 +74,7 @@ begin
     return jsonb_build_object(
       'refund_id',v_refund.id,'provider_refund_id',v_refund.provider_refund_id,
       'provider_charge_id',v_refund.provider_charge_id,'amount_minor',v_refund.amount_minor,
-      'idempotency_key',v_refund.idempotency_key,'status',v_refund.status,'duplicate',true
+      'idempotency_key',v_refund.idempotency_key,'status',v_refund.status,'created_at',v_refund.created_at,'duplicate',true
     );
   end if;
 
@@ -96,7 +96,7 @@ begin
   return jsonb_build_object(
     'refund_id',v_refund.id,'provider_refund_id',v_refund.provider_refund_id,
     'provider_charge_id',v_refund.provider_charge_id,'amount_minor',v_refund.amount_minor,
-    'idempotency_key',v_refund.idempotency_key,'status',v_refund.status,'duplicate',false
+    'idempotency_key',v_refund.idempotency_key,'status',v_refund.status,'created_at',v_refund.created_at,'duplicate',false
   );
 end;
 $$;
