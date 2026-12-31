@@ -176,3 +176,14 @@ The HTTP fallback endpoint remains protected by `CRON_SECRET`. No cron configura
 - [ ] Vercel's latest reported response remains the Free-plan daily deployment cap. The successful GitHub build is not a Vercel deployment or proof that the live site has updated.
 
 Order intake remains fail-closed by default. Do not set `WISAL_ORDER_INTAKE_ENABLED=true` until a separate official launch approval and operational readiness review. No live payment, refunds, supplier payouts, or courier dispatch are enabled.
+
+## 14. Latest operational read-only checks — 2026-12-31
+
+- [x] Supabase project reports `ACTIVE_HEALTHY` on PostgreSQL 17.12.
+- [x] The unpaid-reservation expiry cron remains active on `*/5 * * * *`; the five latest recorded executions (14:45, 14:50, 14:55, 15:00, and 15:05 UTC) all succeeded.
+- [x] The production checkout RPC remains executable only by `service_role`; `anon` and `authenticated` have no EXECUTE privilege.
+- [x] The PR #120 wrapper migration is not applied: only `wisal_create_order_atomic` exists; the renamed implementation function is absent.
+- [x] Current catalog snapshot: 3 products total, 0 active; 2 approved suppliers, 0 approved restaurants, 0 approved grocery partners.
+- [x] Production order and payment-intent tables remain empty (previous read-only audit); no real checkout or payment activity has been enabled.
+- [ ] Leaked-password protection remains disabled in Supabase Auth settings and needs an owner-side dashboard change if the plan/settings permit it. Do not weaken password policy as a workaround.
+- [ ] The customer account PR #118 remains unmerged. Its automated CI passed on its current head, but the branch is two commits behind `main`, and live signup, confirmation, login, and recovery are still not accepted. Rebase/synchronize and repeat CI before considering merge; do not represent the flow as live-verified.
