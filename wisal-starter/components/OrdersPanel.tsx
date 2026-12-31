@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
+import OrderUpdatesFeed from "./OrderUpdatesFeed";
 
 type Line = { id: string; product_id: string; supplier_id: string; quantity: number; unit_price: number; product_name_snapshot: string | null; fulfillment_status: string };
 type Order = { id: string; total_amount: number; items_subtotal: number; delivery_amount: number; tax_amount: number; status: string; payment_status: string; delivery_address: string; delivery_city: string; delivery_district: string; customer_phone: string; created_at: string; order_items: Line[] };
@@ -45,7 +46,9 @@ export default function OrdersPanel({ mode }: { mode: "customer" | "supplier" | 
     setBusy("");
   }
 
-  return <section className="mt-6 rounded-2xl border border-[#e6e9e4] bg-white p-4 shadow-sm md:p-5">
+  return <>
+    {mode === "customer" && <OrderUpdatesFeed />}
+    <section className="mt-6 rounded-2xl border border-[#e6e9e4] bg-white p-4 shadow-sm md:p-5">
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div><h2 className="text-xl font-black">{mode==="customer"?"طلباتي":mode==="supplier"?"طلبات منشأتي":"إدارة الطلبات"}</h2><p className="mt-1 text-sm text-[#71817a]">{mode==="customer"?"متابعة حالة طلباتك والمدفوعات.":mode==="supplier"?"الطلبات المدفوعة التي تحتوي على أصناف منشأتك فقط.":"مراجعة الطلبات وحالاتها ومتابعة التنفيذ."}</p></div>
       <button onClick={()=>{setLoading(true);void load();}} className="rounded-xl border border-[#dce4de] px-3 py-2 text-sm font-bold">تحديث</button>
@@ -58,5 +61,6 @@ export default function OrdersPanel({ mode }: { mode: "customer" | "supplier" | 
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#edf0ec] pt-3">{mode!=="supplier" && <p className="font-black">الإجمالي: {Number(order.total_amount).toFixed(2)} ر.س</p>}{mode==="supplier" && <p className="text-xs text-[#71817a]">بنود منشأتك فقط</p>}{mode==="admin" && <div className="flex flex-wrap gap-1">{(order.status==="pending"?["confirmed","cancelled"]:order.status==="confirmed"?["shipped","cancelled"]:order.status==="shipped"?["delivered"]:[]).map(next=><button key={next} disabled={busy===order.id || (next==="cancelled"?order.payment_status==="paid":order.payment_status!=="paid")} onClick={()=>void update(order.id,next)} className="rounded-lg border border-[#dce4de] px-3 py-1.5 text-xs font-bold disabled:opacity-40">{orderLabels[next]}</button>)}</div>}</div>
       </article>)}</div>}
     {message&&<p role="status" className="mt-3 rounded-xl bg-[#fff3d9] p-3 text-sm">{message}</p>}
-  </section>;
+    </section>
+  </>;
 }
