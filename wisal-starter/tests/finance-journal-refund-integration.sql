@@ -1,0 +1,177 @@
+-- Runs only against disposable CI PostgreSQL. No live provider is contacted.
+-- Verifies capture posting, balanced journals, refund reservation/reversal, and idempotency.
+
+truncate public.payment_events, public.payment_ledger_entries, public.payment_intents,
+  public.order_item_fulfillment_history, public.order_status_history,
+  public.order_items, public.orders, public.products, public.suppliers,
+  public.profiles, auth.users cascade;
+
+insert into auth.users(id) values ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa');
+insert into public.profiles(id,role)
+values ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','customer');
+
+insert into public.orders(id,customer_id,total_amount,status,payment_status)
+values ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+        'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',10,'pending','unpaid');
+
+insert into public.payment_intents(
+  id,order_id,customer_id,provider,environment,currency,amount_minor,idempotency_key,status,order_snapshot
+) values (
+  'cccccccc-cccc-4ccc-8ccc-cccccccccccc',
+  'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+  'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+  'tap','sandbox','SAR',1000,'ci-payment-0001','pending','{}'::jsonb
+);
+
+set role service_role;
+select public.wisal_apply_tap_charge_event(
+  'cccccccc-cccc-4ccc-8ccc-cccccccccccc',
+  'ci-capture-event-001',
+  'chg_CI123456',
+  'ci-payment-0001',
+  'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+  1000,'SAR','CAPTURED',repeat('a',64)
+);
+-- Replaying the same provider event must not create a second journal or collection.
+select public.wisal_apply_tap_charge_event(
+  'cccccccc-cccc-4ccc-8ccc-cccccccccccc',
+  'ci-capture-event-001',
+  'chg_CI123456',
+  'ci-payment-0001',
+  'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+  1000,'SAR','CAPTURED',repeat('a',64)
+);
+reset role;
+
+do $$
+begin
+  if (select status from public.payment_intents where id='cccccccc-cccc-4ccc-8ccc-cccccccccccc') <> 'captured' then
+    raise exception 'Verified capture did not update payment intent';
+  end if;
+  if (select payment_status from public.orders where id='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb') <> 'paid' then
+    raise exception 'Verified capture did not update order payment status';
+  end if;
+  if (select count(*) from public.wisal_journal_entries where payment_intent_id='cccccccc-cccc-4ccc-8ccc-cccccccccccc') <> 1 then
+    raise exception 'Capture replay created duplicate journal entries';
+  end if;
+  if (select count(*) from public.payment_ledger_entries where payment_intent_id='cccccccc-cccc-4ccc-8ccc-cccccccccccc') <> 1 then
+    raise exception 'Capture replay created duplicate payment ledger entries';
+  end if;
+  if exists (
+    select 1 from public.wisal_journal_entries e
+    join public.wisal_journal_lines l on l.journal_entry_id=e.id
+    where e.payment_intent_id='cccccccc-cccc-4ccc-8ccc-cccccccccccc'
+    group by e.id
+    having sum(l.debit_minor) <> sum(l.credit_minor)
+  ) then
+    raise exception 'Capture journal is not balanced';
+  end if;
+end;
+$$;
+
+set role service_role;
+select public.wisal_reserve_tap_refund(
+  'cccccccc-cccc-4ccc-8ccc-cccccccccccc',400,'requested_by_customer','refund-ci-400-001'
+);
+select public.wisal_apply_tap_refund_event(
+  (select id from public.payment_refunds where idempotency_key='refund-ci-400-001'),
+  're_CI400','chg_CI123456',400,'SAR','REFUNDED','refund-ci-400-001'
+);
+-- Duplicate provider refund callback must reuse the same reversing journal.
+select public.wisal_apply_tap_refund_event(
+  (select id from public.payment_refunds where idempotency_key='refund-ci-400-001'),
+  're_CI400','chg_CI123456',400,'SAR','REFUNDED','refund-ci-400-001'
+);
+reset role;
+
+do $$
+begin
+  if (select status from public.payment_intents where id='cccccccc-cccc-4ccc-8ccc-cccccccccccc') <> 'partially_refunded' then
+    raise exception 'Partial refund did not update payment intent';
+  end if;
+  if (select payment_status from public.orders where id='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb') <> 'partially_refunded' then
+    raise exception 'Partial refund did not update order';
+  end if;
+  if (select count(*) from public.wisal_journal_entries where external_reference='tap-refund:re_CI400') <> 1 then
+    raise exception 'Duplicate refund callback created duplicate reversal journal';
+  end if;
+end;
+$$;
+
+-- The reserved and completed refund total must never exceed the captured amount.
+set role service_role;
+do $$
+begin
+  begin
+    perform public.wisal_reserve_tap_refund(
+      'cccccccc-cccc-4ccc-8ccc-cccccccccccc',700,'requested_by_customer','refund-ci-over-001'
+    );
+    raise exception 'Expected over-refund reservation to fail';
+  exception when others then
+    if sqlerrm = 'Expected over-refund reservation to fail' then raise; end if;
+  end;
+end;
+$$;
+select public.wisal_reserve_tap_refund(
+  'cccccccc-cccc-4ccc-8ccc-cccccccccccc',600,'requested_by_customer','refund-ci-600-001'
+);
+select public.wisal_apply_tap_refund_event(
+  (select id from public.payment_refunds where idempotency_key='refund-ci-600-001'),
+  're_CI600','chg_CI123456',600,'SAR','REFUNDED','refund-ci-600-001'
+);
+reset role;
+
+do $$
+begin
+  if (select status from public.payment_intents where id='cccccccc-cccc-4ccc-8ccc-cccccccccccc') <> 'refunded' then
+    raise exception 'Full refund did not close payment intent';
+  end if;
+  if (select payment_status from public.orders where id='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb') <> 'refunded' then
+    raise exception 'Full refund did not close order payment status';
+  end if;
+  if (select count(*) from public.wisal_journal_entries where payment_intent_id='cccccccc-cccc-4ccc-8ccc-cccccccccccc') <> 3 then
+    raise exception 'Expected one capture journal and two refund reversal journals';
+  end if;
+  if exists (
+    select 1 from public.wisal_journal_entries e
+    join public.wisal_journal_lines l on l.journal_entry_id=e.id
+    where e.payment_intent_id='cccccccc-cccc-4ccc-8ccc-cccccccccccc'
+    group by e.id
+    having sum(l.debit_minor) <> sum(l.credit_minor)
+  ) then
+    raise exception 'One or more capture/refund journals are not balanced';
+  end if;
+end;
+$$;
+
+-- Invalid journals are rejected and posted journal entries/lines are immutable.
+set role service_role;
+do $$
+begin
+  begin
+    perform public.wisal_post_balanced_journal(
+      'cccccccc-cccc-4ccc-8ccc-cccccccccccc',
+      'ci-invalid-journal-01','ci-invalid-ref-01',1000,'Invalid CI journal',
+      jsonb_build_array(
+        jsonb_build_object('account_code','1000','debit_minor',1000,'credit_minor',0,'line_memo','debit'),
+        jsonb_build_object('account_code','1150','debit_minor',0,'credit_minor',999,'line_memo','credit')
+      )
+    );
+    raise exception 'Expected unbalanced journal to fail';
+  exception when others then
+    if sqlerrm = 'Expected unbalanced journal to fail' then raise; end if;
+  end;
+
+  begin
+    update public.wisal_journal_entries
+    set memo='tampered'
+    where external_reference='tap-capture:chg_CI123456';
+    raise exception 'Expected immutable journal entry rejection';
+  exception when others then
+    if sqlerrm = 'Expected immutable journal entry rejection' then raise; end if;
+  end;
+end;
+$$;
+reset role;
+
+select 'PASS: sandbox capture, balanced journals, refund reservation/reversal, idempotency, and immutable journal' as result;
