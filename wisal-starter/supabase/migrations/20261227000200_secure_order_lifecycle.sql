@@ -12,8 +12,8 @@ returns boolean
 language sql
 stable
 security definer
-set search_path = public
-as $$
+set search_path = ''
+as $
   -- app_metadata is server-managed by Supabase and cannot be changed by the user.
   -- Do not trust user-editable profiles.role as the sole admin authorization source.
   select coalesce(auth.jwt() -> 'app_metadata' ->> 'role', '') = 'admin';
@@ -24,9 +24,9 @@ returns boolean
 language sql
 stable
 security definer
-set search_path = public
-as $$
-  select exists (
+set search_path = ''
+as $
+  select auth.uid() is not null and exists (
     select 1 from public.suppliers s
     where s.id = p_supplier_id
       and s.user_id = auth.uid()
@@ -82,7 +82,7 @@ begin
   ) then
     alter table public.order_notification_outbox
       add constraint order_notification_outbox_order_id_fkey
-      foreign key (order_id) references public.orders(id) on delete cascade;
+      foreign key (order_id) references public.orders(id) on delete restrict;
   end if;
 end $$;
 
@@ -107,8 +107,8 @@ create or replace function public.wisal_emit_order_status_update()
 returns trigger
 language plpgsql
 security definer
-set search_path = public
-as $$
+set search_path = ''
+as $
 declare
   v_event text;
   v_title text;
@@ -124,9 +124,8 @@ begin
 
   case new.status
     when 'pending' then
-      v_event := 'order_received';
-      v_title := 'استلمنا طلبك';
-      v_message := 'تم استلام طلبك لدى وِصال، وسنطلعك على مستجداته هنا.';
+      -- A pending order is not proof of successful prepayment. Do not notify or confirm it.
+      return new;
     when 'confirmed' then
       v_event := 'order_confirmed';
       v_title := 'تم تأكيد طلبك';
