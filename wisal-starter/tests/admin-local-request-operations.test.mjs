@@ -21,3 +21,16 @@ test("admin local request interface uses the protected API and keeps intake non-
   assert.match(source, /لا تنشئ طلب شراء مدفوعًا/);
   assert.match(source, /ملاحظات داخلية/);
 });
+
+test("admin local request API enforces forward-only operational status transitions", async () => {
+  const source = await readFile(routeUrl, "utf8");
+  assert.match(source, /const allowedTransitions: Record<RequestStatus/);
+  assert.match(source, /pending_review: \["merchant_confirmation", "cancelled"\]/);
+  assert.match(source, /merchant_confirmation: \["quote_prepared", "cancelled"\]/);
+  assert.match(source, /quote_prepared: \["awaiting_customer_approval", "cancelled"\]/);
+  assert.match(source, /awaiting_customer_approval: \["fulfilled", "cancelled"\]/);
+  assert.match(source, /cancelled: \[\]/);
+  assert.match(source, /fulfilled: \[\]/);
+  assert.match(source, /return fail\("لا يمكن نقل الطلب من حالته الحالية إلى الحالة المطلوبة\.", 409\)/);
+  assert.match(source, /\.eq\("status", currentStatus\)/, "update must guard against concurrent status changes");
+});

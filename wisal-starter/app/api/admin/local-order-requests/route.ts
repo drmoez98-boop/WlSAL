@@ -15,6 +15,15 @@ const statuses = [
 ] as const;
 type RequestStatus = (typeof statuses)[number];
 
+const allowedTransitions: Record<RequestStatus, readonly RequestStatus[]> = {
+  pending_review: ["merchant_confirmation", "cancelled"],
+  merchant_confirmation: ["quote_prepared", "cancelled"],
+  quote_prepared: ["awaiting_customer_approval", "cancelled"],
+  awaiting_customer_approval: ["fulfilled", "cancelled"],
+  cancelled: [],
+  fulfilled: [],
+};
+
 function fail(message: string, status: number) {
   return NextResponse.json({ error: message }, { status });
 }
@@ -93,17 +102,34 @@ export async function PATCH(request: NextRequest) {
       return fail("راجع حالة الطلب والملاحظات.", 400);
     }
 
+    const { data: current, error: currentError } = await auth.admin
+      .from("local_order_requests")
+      .select("status")
+      .eq("id", id)
+      .maybeSingle();
+    if (currentError) {
+      console.error("WISAL admin local requests: current status lookup failed", currentError);
+      return fail("تعذر التحقق من حالة الطلب حاليًا.", 503);
+    }
+    if (!current) return fail("الطلب غير موجود.", 404);
+
+    const currentStatus = current.status as RequestStatus;
+    if (currentStatus !== status && !allowedTransitions[currentStatus]?.includes(status as RequestStatus)) {
+      return fail("لا يمكن نقل الطلب من حالته الحالية إلى الحالة المطلوبة.", 409);
+    }
+
     const { data, error } = await auth.admin
       .from("local_order_requests")
       .update({ status, admin_notes: adminNotes, updated_at: new Date().toISOString() })
       .eq("id", id)
+      .eq("status", currentStatus)
       .select("id,status,admin_notes,updated_at")
       .maybeSingle();
     if (error) {
       console.error("WISAL admin local requests: update failed", error);
       return fail("تعذر تحديث الطلب حاليًا.", 503);
     }
-    if (!data) return fail("الطلب غير موجود.", 404);
+    if (!data) return fail("تغيرت حالة الطلب بالتزامن. حدّث القائمة وحاول مجددًا.", 409);
     return NextResponse.json({ request: data });
   } catch (error) {
     console.error("WISAL admin local requests: unexpected update error", error);
