@@ -12,7 +12,7 @@ const adminPricingUrl = new URL("../components/AdminProductPricing.tsx", import.
 test("supplier image upload verifies bearer identity, supplier approval, and product ownership", async () => {
   const source = await readFile(uploadRouteUrl, "utf8");
   const authIndex = source.indexOf("authClient.auth.getUser(token)");
-  const roleIndex = source.indexOf('profile?.role !== "supplier"');
+  const roleIndex = source.indexOf('!["customer", "supplier"].includes(profile.role)');
   const supplierIndex = source.indexOf('.eq("user_id", authData.user.id)');
   const productIndex = source.indexOf('.eq("id", productId).eq("supplier_id", supplier.id)');
   const uploadIndex = source.indexOf('.from("product-drafts").upload');
