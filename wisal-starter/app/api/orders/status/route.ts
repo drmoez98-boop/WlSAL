@@ -48,7 +48,7 @@ const MAX_STATUS_BODY_BYTES = 8_192;
 
 async function readLimitedJson(request: NextRequest): Promise<unknown | null | "too_large"> {
   const declaredLength = request.headers.get("content-length");
-  if (declaredLength && /^\\d+$/.test(declaredLength) && Number(declaredLength) > MAX_STATUS_BODY_BYTES) return "too_large";
+  if (declaredLength && /^\d+$/.test(declaredLength) && Number(declaredLength) > MAX_STATUS_BODY_BYTES) return "too_large";
   const reader = request.body?.getReader();
   if (!reader) return null;
   const chunks: Uint8Array[] = [];
@@ -78,7 +78,7 @@ async function readLimitedJson(request: NextRequest): Promise<unknown | null | "
 export async function PATCH(request: NextRequest) {
   const actor = await getActor(request);
   if ("response" in actor) return actor.response;
-  if (!/^application\\/json(?:\\s*;|$)/i.test(request.headers.get("content-type") ?? "")) return fail("أرسل بيانات التحديث بصيغة JSON.", 415);
+  if (!/^application\/json(?:\s*;|$)/i.test(request.headers.get("content-type") ?? "")) return fail("أرسل بيانات التحديث بصيغة JSON.", 415);
   const body = await readLimitedJson(request);
   if (body === "too_large") return fail("حجم بيانات التحديث أكبر من المسموح.", 413);
   if (!body || typeof body !== "object" || Array.isArray(body)) return fail("بيانات التحديث غير صالحة.", 400);
