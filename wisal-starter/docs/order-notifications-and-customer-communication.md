@@ -8,7 +8,7 @@ Reduce manual customer-service messages while keeping customers informed about o
 
 WISAL may send an automatic, transactional update only when it is needed to fulfil the order:
 
-1. Order received / payment confirmed, where the relevant checkout flow is enabled.
+1. Payment is confirmed by a trusted server-side payment verification event; a `pending` order alone is never proof of payment and must not create a confirmation notification.
 2. Order is being prepared or confirmed with the merchant.
 3. Order is handed to the delivery provider / on its way.
 4. Delivery completion or a material delivery-status change.
@@ -50,13 +50,13 @@ The verified existing schema has `orders(customer_id, status, total_amount, crea
 - Allows customers to read only their own orders and order lines.
 - Allows approved suppliers to read only their own order lines, without exposing the customer's profile or contact details.
 - Allows WISAL administrators to review all order records.
-- Administrator access is checked against the server-managed Supabase JWT `app_metadata.role = 'admin'`, not user-editable profile metadata. The admin account must receive this server-managed claim before it can use these policies.
+- Administrator access in this branch is checked against the server-managed Supabase JWT `app_metadata.role = 'admin'`, not user-editable user metadata. The current production admin profile does not by itself prove that this JWT claim is provisioned; a controlled server-side provisioning and regression test is a hard prerequisite.
 - Keeps order creation, order-line writes, and status changes out of browser access; trusted server-side code remains the writer.
-- Emits a customer-safe in-app update when an order is inserted or its status changes to a known lifecycle state.
-- Uses a unique order/status idempotency key so retries do not create duplicate feed entries.
+- Emits customer-safe in-app updates only for approved lifecycle transitions; `pending` orders create no customer notification. A `confirmed` transition must occur only after trusted server-side verification of prepaid payment.
+- Uses a unique order/status idempotency key so retries do not create duplicate feed entries. The order-to-outbox foreign key uses `ON DELETE RESTRICT` so deleting an order cannot silently erase its notification audit trail.
 - Never places supplier names, procurement prices, margins, or internal notes in customer messages.
 
-A customer account sign-in/registration page was also added and linked from the storefront. Customer account registration assigns the `customer` auth metadata role; the existing database profile trigger remains responsible for profile creation.
+A customer account sign-in/registration page was also added and linked from the storefront. Any customer-supplied signup metadata is untrusted input and must never grant admin or supplier privileges; the existing database profile trigger remains responsible for profile creation.
 
 ## Remaining activation gates
 
@@ -64,7 +64,7 @@ Both SQL migrations are committed to this branch but have **not** been applied t
 - Apply and test both migrations in a non-production Supabase project first.
 - Verify that the production `handle_new_user` trigger maps `customer` metadata safely to the customer profile role.
 - Implement an authenticated server-side order creation endpoint with product/stock/price revalidation and atomic order + line insertion.
-- Implement a trusted admin/merchant status transition endpoint with an explicit transition graph and audit trail.
+- Implement a trusted status transition endpoint with an explicit transition graph and audit trail; permit `confirmed` only after verified prepaid payment, and never accept browser- or supplier-submitted status changes.
 - Verify the Vercel server-side secret configuration before adding service-role access; never expose that key to the browser.
 - Keep payment and outbound SMS/WhatsApp/email providers disabled until commercial, legal, consent, and end-to-end tests pass.
 
