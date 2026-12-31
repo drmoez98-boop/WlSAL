@@ -36,6 +36,7 @@ self.addEventListener("fetch", (event) => {
           if (!response.ok || response.type !== "basic") return response;
           return caches.open(CACHE_NAME)
             .then((cache) => cache.put(request, response.clone()))
+            .catch(() => undefined)
             .then(() => response);
         });
       })
@@ -52,6 +53,7 @@ self.addEventListener("fetch", (event) => {
         if (!response.ok || response.type !== "basic") return response;
         return caches.open(CACHE_NAME)
           .then((cache) => cache.put("/", response.clone()))
+          .catch(() => undefined)
           .then(() => response);
       })
       .catch(async () => (await caches.match("/")) || Response.error())
