@@ -83,15 +83,50 @@ export async function GET(request: NextRequest) {
   }
 }
 
+
+const MAX_PATCH_BODY_BYTES = 8_192;
+
+async function readLimitedJson(request: NextRequest): Promise<unknown | null | "too_large"> {
+  try {
+    const declaredLength = Number(request.headers.get("content-length") ?? "0");
+    if (Number.isFinite(declaredLength) && declaredLength > MAX_PATCH_BODY_BYTES) return "too_large";
+
+    const reader = request.body?.getReader();
+    if (!reader) return null;
+
+    const chunks: Uint8Array[] = [];
+    let totalBytes = 0;
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      totalBytes += value.byteLength;
+      if (totalBytes > MAX_PATCH_BODY_BYTES) {
+        await reader.cancel().catch(() => undefined);
+        return "too_large";
+      }
+      chunks.push(value);
+    }
+
+    const bytes = new Uint8Array(totalBytes);
+    let offset = 0;
+    for (const chunk of chunks) {
+      bytes.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
+    return JSON.parse(new TextDecoder().decode(bytes));
+  } catch {
+    return null;
+  }
+}
+
 export async function PATCH(request: NextRequest) {
   const auth = await getAdmin(request);
   if ("response" in auth) return auth.response;
-  const contentLength = Number(request.headers.get("content-length") ?? "0");
-  if (contentLength > 8_192) return fail("حجم البيانات أكبر من المسموح.", 413);
+  const body = await readLimitedJson(request);
+  if (body === "too_large") return fail("حجم البيانات أكبر من المسموح.", 413);
+  if (!body || typeof body !== "object" || Array.isArray(body)) return fail("بيانات التحديث غير صالحة.", 400);
 
   try {
-    const body: unknown = await request.json();
-    if (!body || typeof body !== "object" || Array.isArray(body)) return fail("بيانات التحديث غير صالحة.", 400);
     const input = body as { id?: unknown; status?: unknown; adminNotes?: unknown };
     const id = typeof input.id === "string" ? input.id : "";
     const status = input.status;
