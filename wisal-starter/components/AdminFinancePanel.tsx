@@ -13,6 +13,11 @@ type FinancePayload = {
     processedPaymentEvents: number;
     ledgerEntriesLoaded: number;
     supplierEntriesLoaded: number;
+    refundsLoaded: number;
+    journalEntriesLoaded: number;
+    journalLinesLoaded: number;
+    accountingSchemaAvailable: boolean;
+    refundStatuses: Record<string, number>;
     orderPaymentStatuses: Record<string, number>;
     paymentStatuses: Record<string, number>;
     supplierEntryStatuses: Record<string, number>;
@@ -21,6 +26,10 @@ type FinancePayload = {
   paymentIntents: Array<{ id: string; order_id: string; provider: string; environment: string; currency: string; amount_minor: number; status: string; created_at: string }>;
   ledgerEntries: Array<{ id: string; payment_intent_id: string; entry_type: string; direction: string; amount_minor: number; currency: string; external_reference: string; created_at: string }>;
   supplierEntries: Array<{ id: string; supplier_id: string; entry_type: string; amount: number; currency: string; status: string; reference: string | null; description: string | null; effective_at: string }>;
+  refunds: Array<{ id: string; payment_intent_id: string; provider_refund_id: string | null; amount_minor: number; currency: string; reason: string; status: string; created_at: string; updated_at: string }>;
+  journalEntries: Array<{ id: string; payment_intent_id: string; external_reference: string; currency: string; total_minor: number; memo: string; posted_at: string }>;
+  journalLines: Array<{ id: string; journal_entry_id: string; account_id: string; debit_minor: number; credit_minor: number; line_memo: string | null }>;
+  ledgerAccounts: Array<{ id: string; account_code: string; account_name: string; account_type: string; normal_balance: string; is_active: boolean }>;
   message: string;
 };
 
@@ -49,6 +58,10 @@ const statusLabels: Record<string, string> = {
   disputed: "متنازع عليه",
   available: "مستحق",
   reversed: "معكوس",
+  accepted: "مقبول لدى مزود الدفع",
+  declined: "مرفوض",
+  restricted: "مقيّد",
+  unknown: "غير محسوم",
 };
 
 function money(minor: number, currency = "SAR") {
@@ -100,6 +113,10 @@ export default function AdminFinancePanel() {
   useEffect(() => { void load(); }, [load]);
 
   const summary = data?.summary;
+  const accountNames = new Map<string, string>((data?.ledgerAccounts ?? []).map((account) => [
+    account.id,
+    account.account_code + " · " + account.account_name,
+  ] as [string, string]));
   return (
     <section className="mt-6 rounded-2xl bg-white p-5 shadow-sm" aria-labelledby="wisal-finance-heading">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -119,6 +136,8 @@ export default function AdminFinancePanel() {
             ["محاولات دفع", summary.paymentIntentsLoaded],
             ["أحداث دفع", summary.paymentEventsLoaded],
             ["قيود دفتر الدفع", summary.ledgerEntriesLoaded],
+            ["طلبات الاسترداد", summary.refundsLoaded],
+            ["قيود المحاسبة المزدوجة", summary.journalEntriesLoaded],
           ].map(([label, value]) => <div key={String(label)} className="rounded-xl bg-[#f7f8f5] p-4">
             <p className="text-xs text-[#71817a]">{label}</p><p className="mt-1 text-2xl font-black">{value}</p>
           </div>)}
@@ -155,6 +174,49 @@ export default function AdminFinancePanel() {
               <span>{labels[item.entry_type] ?? item.entry_type} · {item.direction === "credit" ? "دائن" : "مدين"}</span>
               <span className="font-bold" dir="ltr">{money(Number(item.amount_minor), item.currency)}</span>
             </div>)}</div>}
+        </div>
+        <div className="mt-4 grid gap-3 md:grid-cols-2">
+          <div className="rounded-xl border border-[#e6e9e4] p-4">
+            <h3 className="font-black">طلبات الاسترداد</h3>
+            <p className="mt-1 text-xs text-[#87928c]">الحالات: {countLabel(summary.refundStatuses)}</p>
+            {!summary.accountingSchemaAvailable && <p className="mt-2 text-sm text-[#87928c]">سيظهر سجل الاسترداد بعد نشر ترحيلات المحاسبة على قاعدة البيانات.</p>}
+            {data.refunds.length === 0 ? <p className="mt-2 text-sm text-[#71817a]">لا توجد طلبات استرداد مسجلة.</p> :
+              <div className="mt-3 space-y-2">{data.refunds.slice(0, 8).map((refund) => <div key={refund.id} className="border-b border-[#edf0ec] pb-2 text-sm">
+                <div className="flex flex-wrap justify-between gap-2">
+                  <span>{refund.reason === "requested_by_customer" ? "طلب العميل" : refund.reason === "duplicate" ? "عملية مكررة" : "اشتباه احتيال"}</span>
+                  <strong>{statusLabels[refund.status] ?? refund.status}</strong>
+                </div>
+                <div className="mt-1 flex flex-wrap justify-between gap-2 text-[#71817a]">
+                  <span>{refund.provider_refund_id ?? "بانتظار معرّف Tap"}</span>
+                  <span dir="ltr" className="font-bold">{money(Number(refund.amount_minor), refund.currency)}</span>
+                </div>
+              </div>)}</div>}
+          </div>
+          <div className="rounded-xl border border-[#e6e9e4] p-4">
+            <h3 className="font-black">دفتر الأستاذ مزدوج القيد</h3>
+            <p className="mt-1 text-xs text-[#87928c]">القيود المحملة: {summary.journalEntriesLoaded} · الأسطر: {summary.journalLinesLoaded}</p>
+            {!summary.accountingSchemaAvailable ? <p className="mt-2 text-sm text-[#87928c]">ترحيلات دفتر الأستاذ لم تُنشر على قاعدة البيانات بعد.</p> :
+              data.journalEntries.length === 0 ? <p className="mt-2 text-sm text-[#71817a]">لا توجد قيود محاسبية بعد.</p> :
+              <div className="mt-3 space-y-3">{data.journalEntries.slice(0, 6).map((journal) => {
+                const lines = data.journalLines.filter((line) => line.journal_entry_id === journal.id);
+                const debit = lines.reduce((sum, line) => sum + Number(line.debit_minor), 0);
+                const credit = lines.reduce((sum, line) => sum + Number(line.credit_minor), 0);
+                return <div key={journal.id} className="border-b border-[#edf0ec] pb-3 text-sm">
+                  <div className="flex flex-wrap justify-between gap-2">
+                    <strong>{journal.memo}</strong>
+                    <span dir="ltr" className="font-bold">{money(Number(journal.total_minor), journal.currency)}</span>
+                  </div>
+                  <p className="mt-1 text-xs text-[#87928c]">{journal.external_reference}</p>
+                  <ul className="mt-2 space-y-1 text-xs text-[#64736c]">
+                    {lines.map((line) => <li key={line.id} className="flex flex-wrap justify-between gap-2">
+                      <span>{accountNames.get(line.account_id) ?? "حساب غير معروف"} · {line.line_memo ?? ""}</span>
+                      <span dir="ltr">{line.debit_minor ? "مدين " + money(Number(line.debit_minor), journal.currency) : "دائن " + money(Number(line.credit_minor), journal.currency)}</span>
+                    </li>)}
+                  </ul>
+                  <p className="mt-2 text-xs font-bold" dir="ltr">مدين {money(debit, journal.currency)} / دائن {money(credit, journal.currency)} {debit === credit ? "· متوازن" : "· يحتاج مراجعة"}</p>
+                </div>;
+              })}</div>}
+          </div>
         </div>
         <div className="mt-4 rounded-xl border border-[#e6e9e4] p-4">
           <h3 className="font-black">مستحقات الشركاء المسجلة</h3>
