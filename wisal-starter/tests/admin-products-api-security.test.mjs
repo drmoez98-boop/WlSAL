@@ -13,7 +13,7 @@ test("admin product API verifies bearer identity and admin role before service-r
   assert.match(route, /export async function GET/);
   assert.match(route, /export async function PATCH/);
   assert.match(route, /MAX_BODY_BYTES = 16_384/);
-  assert.match(route, /totalBytes > MAX_BODY_BYTES/);
+  assert.match(route, /size > MAX_BODY_BYTES/);
 });
 
 test("admin API validates each action and calculates customer price server-side", () => {
