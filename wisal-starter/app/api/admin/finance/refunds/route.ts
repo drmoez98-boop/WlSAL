@@ -23,12 +23,17 @@ async function getAdmin(request: NextRequest) {
   const auth = createClient(url, anon, { auth: { autoRefreshToken: false, persistSession: false } });
   const { data, error } = await auth.auth.getUser(token);
   if (error || !data.user) return { response: fail("جلسة الدخول غير صالحة.", 401) } as const;
-  const admin = createSupabaseAdminClient();
-  const { data: profile, error: profileError } = await admin
-    .from("profiles").select("role").eq("id", data.user.id).maybeSingle();
-  if (profileError) return { response: fail("تعذر التحقق من صلاحية الحساب.", 503) } as const;
-  if (profile?.role !== "admin") return { response: fail("غير مصرح لك بإجراء الاسترداد.", 403) } as const;
-  return { admin } as const;
+  try {
+    const admin = createSupabaseAdminClient();
+    const { data: profile, error: profileError } = await admin
+      .from("profiles").select("role").eq("id", data.user.id).maybeSingle();
+    if (profileError) return { response: fail("تعذر التحقق من صلاحية الحساب.", 503) } as const;
+    if (profile?.role !== "admin") return { response: fail("غير مصرح لك بإجراء الاسترداد.", 403) } as const;
+    return { admin } as const;
+  } catch (error) {
+    console.error("WISAL refund: admin service configuration failed", error);
+    return { response: fail("الخدمة غير متاحة مؤقتًا.", 503) } as const;
+  }
 }
 
 async function readBody(request: NextRequest): Promise<unknown> {
