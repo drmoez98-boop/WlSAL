@@ -45,6 +45,9 @@ test("admin finance API exposes refund and double-entry journal records without 
 test("admin finance panel reads private order cost snapshots and keeps them out of customer APIs", () => {
   assert.match(route, /wisal_order_item_cost_snapshots/);
   assert.match(route, /costSnapshotsLoaded/);
+  assert.match(route, /costSnapshotsAvailable/);
+  assert.match(route, /journalSchemaMissing/);
+  assert.match(route, /costSnapshotSchemaMissing/);
   assert.match(panel, /لقطات التكلفة الداخلية للطلبات/);
   assert.match(panel, /لا تظهر للعملاء أو الموردين/);
 });
