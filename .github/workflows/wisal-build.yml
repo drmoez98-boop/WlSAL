@@ -48,6 +48,28 @@ jobs:
           test -f "$ROOT/wisal-starter/package.json"
           echo "WISAL_ROOT=$ROOT/wisal-starter" >> "$GITHUB_ENV"
 
+      - name: Validate unique Supabase migration versions
+        run: |
+          python3 - "$WISAL_ROOT/supabase/migrations" <<'PY'
+          import collections
+          import pathlib
+          import re
+          import sys
+
+          directory = pathlib.Path(sys.argv[1])
+          versions = collections.defaultdict(list)
+          for path in directory.glob("*.sql"):
+              match = re.match(r"^(\\d{14})_.+\\.sql$", path.name)
+              if match:
+                  versions[match.group(1)].append(path.name)
+          duplicates = {version: names for version, names in versions.items() if len(names) > 1}
+          if duplicates:
+              for version, names in sorted(duplicates.items()):
+                  print(f"Duplicate migration version {version}: {', '.join(sorted(names))}")
+              raise SystemExit(1)
+          print(f"Validated {sum(map(len, versions.values()))} uniquely versioned migrations.")
+          PY
+
       - name: Install dependencies
         run: cd "$WISAL_ROOT" && npm install --no-audit --no-fund
 
