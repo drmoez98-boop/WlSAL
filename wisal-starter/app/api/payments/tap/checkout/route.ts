@@ -200,6 +200,7 @@ export async function POST(request: NextRequest) {
         orderId,
         amount: (amountMinor / 100).toFixed(2),
         idempotencyKey,
+        destinations: undefined,
         customer: { first_name: firstName, last_name: lastName, email: authData.user.email },
       });
 
