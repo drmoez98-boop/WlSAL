@@ -93,6 +93,23 @@ export async function PATCH(request: NextRequest) {
   if (nextStatus === "cancelled" && current.payment_status === "paid") {
     return fail("إلغاء الطلب المدفوع يتطلب مسار مراجعة واسترداد معتمدًا غير مفعّل بعد.", 409);
   }
+  if (nextStatus === "shipped" || nextStatus === "delivered") {
+    const { data: lines, error: linesError } = await actor.admin
+      .from("order_items").select("fulfillment_status").eq("order_id", orderId);
+    if (linesError || !lines?.length) return fail("تعذر التحقق من جاهزية بنود الطلب.", 503);
+    const required = nextStatus === "shipped"
+      ? lines.every((line) => ["handed_to_courier", "completed"].includes(line.fulfillment_status))
+      : lines.every((line) => line.fulfillment_status === "completed");
+    if (!required) {
+      return fail(
+        nextStatus === "shipped"
+          ? "لا يمكن شحن الطلب قبل تسليم جميع بنوده إلى شركة التوصيل."
+          : "لا يمكن إغلاق الطلب قبل اكتمال تسليم جميع البنود.",
+        409,
+      );
+    }
+  }
+
   const { data, error } = await actor.admin.from("orders")
     .update({ status: nextStatus, updated_at: new Date().toISOString() })
     .eq("id", orderId).eq("status", current.status).eq("payment_status", current.payment_status)
