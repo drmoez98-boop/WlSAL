@@ -20,6 +20,12 @@ type ProductBody = {
 const fail = (message: string, status: number) =>
   NextResponse.json({ error: message }, { status });
 
+function parseNumericInput(value: unknown): number {
+  if (typeof value === "number") return value;
+  if (typeof value === "string" && value.trim() !== "") return Number(value);
+  return Number.NaN;
+}
+
 async function readLimitedJson(request: NextRequest): Promise<unknown | null | "too_large"> {
   try {
     const declaredLength = Number(request.headers.get("content-length") ?? "0");
@@ -68,8 +74,8 @@ export async function POST(request: NextRequest) {
     const body = bodyValue as ProductBody;
     const name = typeof body.name === "string" ? body.name.trim() : "";
     const description = typeof body.description === "string" ? body.description.trim() : "";
-    const price = Number(body.price);
-    const stock = Number(body.stock);
+    const price = parseNumericInput(body.price);
+    const stock = parseNumericInput(body.stock);
     const categoryId = typeof body.categoryId === "string" && body.categoryId.trim()
       ? body.categoryId.trim()
       : null;
@@ -77,18 +83,24 @@ export async function POST(request: NextRequest) {
 
     if (
       name.length < 2 || name.length > 160 ||
+      (body.description !== undefined && body.description !== null && typeof body.description !== "string") ||
+      (body.imageUrl !== undefined && body.imageUrl !== null && typeof body.imageUrl !== "string") ||
+      (body.categoryId !== undefined && body.categoryId !== null && typeof body.categoryId !== "string") ||
       description.length > 1200 ||
       !Number.isFinite(price) || price <= 0 ||
-      !Number.isInteger(stock) || stock < 0
+      !Number.isSafeInteger(stock) || stock < 0
     ) {
       return fail("أدخل اسمًا صحيحًا وسعرًا أكبر من صفر وكمية مخزون صحيحة.", 400);
     }
 
     let normalizedImageUrl: string | null = null;
     if (imageUrl) {
+      if (imageUrl.length > 2048) return fail("رابط صورة المنتج أطول من المسموح.", 400);
       try {
         const parsed = new URL(imageUrl);
-        if (!["http:", "https:"].includes(parsed.protocol)) throw new Error("invalid protocol");
+        if (![ "http:", "https:" ].includes(parsed.protocol) || parsed.username || parsed.password) {
+          throw new Error("invalid URL");
+        }
         normalizedImageUrl = parsed.toString();
       } catch {
         return fail("رابط صورة المنتج غير صالح.", 400);

@@ -27,10 +27,28 @@ test("supplier product API writes internal supply price but returns only custome
   assert.doesNotMatch(source, /\.select\([^\n]*supplier_supply_price/);
 });
 
+test("supplier product API rejects implicit numeric coercion and unsafe stock values", async () => {
+  const source = await readFile(routeUrl, "utf8");
+  assert.match(source, /function parseNumericInput\(value: unknown\): number/);
+  assert.match(source, /typeof value === "number"/);
+  assert.match(source, /typeof value === "string" && value\.trim\(\) !== ""/);
+  assert.match(source, /!Number\.isSafeInteger\(stock\)/);
+  assert.match(source, /!Number\.isFinite\(price\)/);
+});
+
+test("supplier product API validates optional field types and image URL boundaries", async () => {
+  const source = await readFile(routeUrl, "utf8");
+  assert.match(source, /typeof body\.description !== "string"/);
+  assert.match(source, /typeof body\.imageUrl !== "string"/);
+  assert.match(source, /typeof body\.categoryId !== "string"/);
+  assert.match(source, /imageUrl\.length > 2048/);
+  assert.match(source, /parsed\.username \|\| parsed\.password/);
+});
+
 test("supplier dashboard submits products through the authenticated server API", async () => {
   const source = await readFile(dashboardUrl, "utf8");
   assert.match(source, /fetch\("\/api\/supplier\/products"/);
-  assert.match(source, /Authorization: `Bearer \${accessToken}`/);
+  assert.match(source, /Authorization: `Bearer \$\{accessToken\}`/);
   assert.doesNotMatch(source, /from\("products"\)\.insert/);
 });
 
