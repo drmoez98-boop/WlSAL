@@ -32,7 +32,7 @@ export async function POST(request: NextRequest) {
     if (!url || !anonKey) return fail("الخدمة غير متاحة مؤقتًا.", 503);
     const authClient = createClient(url, anonKey, {
       auth: { autoRefreshToken: false, persistSession: false },
-      global: { headers: { Authorization: \`Bearer \${token}\` } },
+      global: { headers: { Authorization: "Bearer " + token } },
     });
     const { data: authData, error: authError } = await authClient.auth.getUser(token);
     if (authError || !authData.user) return fail("جلسة الدخول غير صالحة.", 401);
@@ -63,7 +63,7 @@ export async function POST(request: NextRequest) {
     if (!validImage(bytes, mime)) return fail("محتوى الصورة لا يجتاز التحقق الأمني.", 415);
 
     const extension = mime === "image/jpeg" ? "jpg" : mime === "image/png" ? "png" : "webp";
-    const publicPath = \`\${product.id}/\${crypto.randomUUID()}.\${extension}\`;
+    const publicPath = product.id + "/" + crypto.randomUUID() + "." + extension;
     const { error: publishError } = await admin.storage.from("product-images").upload(publicPath, bytes, {
       contentType: mime,
       cacheControl: "3600",
