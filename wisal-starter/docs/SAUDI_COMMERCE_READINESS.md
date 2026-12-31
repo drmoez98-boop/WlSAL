@@ -181,7 +181,7 @@ This addendum records code-review findings and must not be read as a release app
 - The customer notification outbox is in-app only and restricted to delivery-progress/completion events; no external SMS, email, or WhatsApp delivery is configured. This matches the current limited-contact rule but requires hosted acceptance tests.
 - The current public privacy and terms pages explicitly describe themselves as preliminary and require legal review and completion of the actual operator identity, data retention/rights, complaint, refund, tax, invoice, and seller-of-record details before commercial use.
 - Double-entry journal, Tap capture/refund, and immutable order-cost snapshot SQL files dated 2027-01-01 are repository-only future migrations at this snapshot. They are not in the live migration history and must not be applied to production without schema reconciliation, isolated PostgreSQL tests, backup/restore verification, and explicit approval.
-- Code-review gate: reconcile the refund route RPC argument list against the future refund migration signature before enabling or merging that workflow. Do not assume matching signatures from the presence of both files.
+- Refund RPC review: both the admin refund route and refund webhook pass the seven named arguments required by the repository-only future refund migration. This is a source-level match only; the migration remains unapplied and still needs isolated database execution tests.
 
 ### Explicit hold points
 - No PR creation/merge or Vercel action while deployment work is frozen.
