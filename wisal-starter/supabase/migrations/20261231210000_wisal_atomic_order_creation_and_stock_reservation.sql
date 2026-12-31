@@ -148,11 +148,11 @@ begin
   insert into public.orders (
     customer_id, total_amount, items_subtotal, delivery_amount, tax_amount,
     status, payment_status, checkout_request_key, delivery_address,
-    delivery_city, delivery_district, customer_phone, updated_at
+    delivery_city, delivery_district, customer_phone, updated_at, reservation_expires_at
   ) values (
     p_customer_id, v_subtotal, v_subtotal, 0, 0,
     'pending', 'unpaid', p_request_key, trim(p_delivery_address),
-    trim(p_delivery_city), trim(p_delivery_district), trim(p_customer_phone), now()
+    trim(p_delivery_city), trim(p_delivery_district), trim(p_customer_phone), now(), now() + interval '30 minutes'
   ) returning id into v_order_id;
 
   for v_item in
@@ -232,3 +232,47 @@ drop trigger if exists wisal_release_order_stock_on_cancel on public.orders;
 create trigger wisal_release_order_stock_on_cancel
 after update of status on public.orders
 for each row execute function public.wisal_release_order_stock_on_cancel();
+
+
+-- Expire unpaid reservations safely. The order trigger releases stock exactly once.
+create or replace function public.wisal_expire_unpaid_orders(p_limit integer default 100)
+returns integer
+language plpgsql
+security invoker
+set search_path = ''
+as $$
+declare
+  v_order record;
+  v_count integer := 0;
+begin
+  if p_limit is null or p_limit < 1 or p_limit > 500 then
+    raise exception 'Invalid expiry batch size' using errcode = '22023';
+  end if;
+
+  for v_order in
+    select o.id
+    from public.orders o
+    where o.status = 'pending'
+      and o.payment_status = 'unpaid'
+      and o.reservation_expires_at <= now()
+      and o.stock_released_at is null
+    order by o.reservation_expires_at, o.id
+    for update skip locked
+    limit p_limit
+  loop
+    update public.orders
+      set status = 'cancelled', updated_at = now()
+      where id = v_order.id
+        and status = 'pending'
+        and payment_status = 'unpaid'
+        and stock_released_at is null;
+    if found then
+      v_count := v_count + 1;
+    end if;
+  end loop;
+
+  return v_count;
+end;
+$$;
+revoke all on function public.wisal_expire_unpaid_orders(integer) from public, anon, authenticated;
+grant execute on function public.wisal_expire_unpaid_orders(integer) to service_role;
