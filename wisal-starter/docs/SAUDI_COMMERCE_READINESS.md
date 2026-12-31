@@ -165,3 +165,14 @@ Read-only production inspection confirmed the unpaid-reservation cleanup is sche
 - The latest 10 recorded executions all reported `succeeded`; the latest observed execution completed at 2026-12-31 14:50 UTC.
 
 The HTTP fallback endpoint remains protected by `CRON_SECRET`. No cron configuration or production rows were modified during this verification. Successful scheduled execution confirms the scheduler invokes the expiry routine; prior rollback-only tests separately verified unpaid stock release and paid-order exclusion.
+
+## 13. Post-merge verification — 2026-12-31
+
+- [x] PR #123 (fail-closed order-intake guard) was squash-merged to `main` as commit `8d9dc624153811b1f92c746116845e3d8df516bd093072eb019e8c603766cc54`.
+- [x] The GitHub Actions push workflow for that exact `main` commit completed successfully (run ID `52986720054`; ESLint, automated regression tests, delivery tests, and Next.js production build).
+- [x] PR #120 validation run `52985677137` completed successfully in both jobs: application build/tests and disposable PostgreSQL 17 concurrency plus logical backup/restore smoke tests.
+- [ ] PR #120's concurrency wrapper migration remains unmerged and unapplied to production. It still requires review and separate explicit approval before any production schema change.
+- [ ] These successful CI checks do not remove the hosted-auth, full disposable Supabase migration-chain, production backup/recovery, catalog/partner, legal, and delivery acceptance blockers listed above.
+- [ ] Vercel's latest reported response remains the Free-plan daily deployment cap. The successful GitHub build is not a Vercel deployment or proof that the live site has updated.
+
+Order intake remains fail-closed by default. Do not set `WISAL_ORDER_INTAKE_ENABLED=true` until a separate official launch approval and operational readiness review. No live payment, refunds, supplier payouts, or courier dispatch are enabled.
