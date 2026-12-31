@@ -8,7 +8,7 @@ test("supplier product update bounds declared and streamed request bodies", asyn
   const source = await readFile(routeUrl, "utf8");
   assert.match(source, /const MAX_BODY_BYTES = 16_384/);
   assert.match(source, /async function readLimitedJson\(request: NextRequest\)/);
-  assert.match(source, /declaredLength && \/^\\d\+\$\//);
+  assert.ok(source.includes("declaredLength && /^\\d+$/.test"));
   assert.match(source, /content-length/);
   assert.match(source, /request\.body\?\.getReader\(\)/);
   assert.match(source, /totalBytes \+= value\.byteLength/);
