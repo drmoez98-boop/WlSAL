@@ -71,7 +71,7 @@ export async function POST(request: NextRequest) {
     const { data: profile, error: profileError } = await admin
       .from("profiles").select("role").eq("id", authData.user.id).maybeSingle();
     if (profileError) return fail("تعذر التحقق من صلاحية الحساب.", 503);
-    if (profile?.role !== "supplier") return fail("هذه الخدمة متاحة للشركاء فقط.", 403);
+    if (!profile || !["customer", "supplier"].includes(profile.role)) return fail("هذه الخدمة متاحة للشركاء فقط.", 403);
 
     const { data: supplier, error: supplierError } = await admin
       .from("suppliers").select("id,status,business_type")
