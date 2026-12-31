@@ -67,8 +67,7 @@ begin
      or length(trim(coalesce(p_delivery_city,''))) < 2
      or length(trim(coalesce(p_delivery_district,''))) < 2
      or p_customer_phone is null
-     or p_customer_phone !~ '^[+]?[0-9]{8,15} then
-    raise exception 'Invalid order request' using errcode = '22023';
+     or p_customer_phone !~ '^[+]?[0-9]{8,15}$'Invalid order request' using errcode = '22023';
   end if;
 
   if jsonb_typeof(p_items) is distinct from 'array' then
