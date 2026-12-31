@@ -1,7 +1,9 @@
 /**
- * Keep auth callback redirects on known, same-origin application routes.
- * Only the exact admin path is privileged; every other value falls back to supplier.
+ * Keep auth callback redirects on a strict same-origin allowlist.
+ * Never accept arbitrary paths or external redirect destinations.
  */
+const AUTH_CALLBACK_PATHS = new Set(["/admin", "/supplier", "/account", "/nearby", "/"]);
+
 export function getAuthCallbackPath(requestedNext) {
-  return requestedNext === "/admin" ? "/admin" : "/supplier";
+  return AUTH_CALLBACK_PATHS.has(requestedNext) ? requestedNext : "/";
 }
