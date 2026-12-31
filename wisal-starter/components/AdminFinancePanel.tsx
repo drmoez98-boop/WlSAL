@@ -95,7 +95,7 @@ export default function AdminFinancePanel() {
     }
   }, []);
 
-  useEffect(() => { void load(); }, [load]);
+  // The effect starts an external authenticated read; state changes occur only after its promises resolve.\n  // eslint-disable-next-line react-hooks/set-state-in-effect\n  useEffect(() => { void load(); }, [load]);
 
   const summary = data?.summary;
   return (
