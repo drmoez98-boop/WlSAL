@@ -6,16 +6,6 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const fail = (message: string, status: number) => NextResponse.json({ error: message }, { status });
-const lineTransitions: Record<string, string[]> = {
-  pending: ["accepted"],
-  accepted: ["preparing"],
-  preparing: ["ready"],
-  ready: ["handed_to_courier"],
-  handed_to_courier: ["completed"],
-  completed: [],
-  cancelled: [],
-};
-
 async function getActor(request: NextRequest) {
   const authorization = request.headers.get("authorization") ?? "";
   const token = authorization.startsWith("Bearer ") ? authorization.slice(7).trim() : "";
@@ -88,23 +78,15 @@ export async function PATCH(request: NextRequest) {
     if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(lineId)) {
       return fail("بند الطلب غير صالح.", 400);
     }
-    const { data: supplier, error: supplierError } = await actor.admin.from("suppliers")
-      .select("id,status").eq("user_id", actor.user.id).maybeSingle();
-    if (supplierError || !supplier || supplier.status !== "approved") return fail("حساب الشريك غير معتمد.", 403);
-    const { data: line, error: lineError } = await actor.admin.from("order_items")
-      .select("id,order_id,supplier_id,fulfillment_status").eq("id", lineId)
-      .eq("order_id", orderId).eq("supplier_id", supplier.id).maybeSingle();
-    if (lineError || !line) return fail("بند الطلب غير موجود ضمن منشأتك.", 404);
-    const { data: order, error: orderError } = await actor.admin.from("orders")
-      .select("payment_status").eq("id", orderId).maybeSingle();
-    if (orderError || !order) return fail("تعذر التحقق من الطلب.", 503);
-    if (order.payment_status !== "paid") return fail("لا يمكن بدء تجهيز الطلب قبل تأكيد الدفع.", 409);
-    if (!lineTransitions[line.fulfillment_status]?.includes(nextStatus)) return fail("انتقال حالة التجهيز غير مسموح.", 409);
-    const { data, error } = await actor.admin.from("order_items")
-      .update({ fulfillment_status: nextStatus }).eq("id", lineId)
-      .eq("supplier_id", supplier.id).eq("fulfillment_status", line.fulfillment_status)
-      .select("id,fulfillment_status").maybeSingle();
-    if (error || !data) return fail("تغيرت حالة البند أو تعذر حفظها. حدّث الصفحة.", 409);
+    const { data, error } = await actor.admin.rpc("wisal_supplier_update_fulfillment_atomic", {
+      p_order_item_id: lineId,
+      p_supplier_user_id: actor.user.id,
+      p_next_status: nextStatus,
+    });
+    if (error || !data) {
+      console.error("WISAL atomic supplier fulfillment update failed", error);
+      return fail("تعذر تحديث حالة التجهيز ذريًا. لم يتم اعتماد التحديث؛ حدّث الصفحة وحاول مجددًا.", 409);
+    }
     return NextResponse.json({ line: data });
   }
 
