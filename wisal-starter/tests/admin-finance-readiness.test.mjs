@@ -34,9 +34,21 @@ test("admin finance API exposes refund and double-entry journal records without 
   for (const table of ["payment_refunds", "wisal_journal_entries", "wisal_journal_lines", "wisal_ledger_accounts"]) {
     assert.ok(route.includes('.from("' + table + '")'), "missing read for " + table);
   }
-  assert.match(route, /missingOptionalSchema/);
+  assert.match(route, /journalSchemaMissing/);
+  assert.match(route, /costSnapshotSchemaMissing/);
   assert.match(route, /accountingSchemaAvailable/);
   assert.match(panel, /طلبات الاسترداد/);
   assert.match(panel, /دفتر الأستاذ مزدوج القيد/);
   assert.match(panel, /مدين .*دائن/);
+});
+
+
+test("admin finance panel reads private order cost snapshots and keeps them out of customer APIs", () => {
+  assert.match(route, /wisal_order_item_cost_snapshots/);
+  assert.match(route, /costSnapshotsLoaded/);
+  assert.match(route, /costSnapshotsAvailable/);
+  assert.match(route, /journalSchemaMissing/);
+  assert.match(route, /costSnapshotSchemaMissing/);
+  assert.match(panel, /لقطات التكلفة الداخلية للطلبات/);
+  assert.match(panel, /لا تظهر للعملاء أو الموردين/);
 });
