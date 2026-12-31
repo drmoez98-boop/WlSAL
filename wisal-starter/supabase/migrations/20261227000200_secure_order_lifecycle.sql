@@ -14,9 +14,12 @@ stable
 security definer
 set search_path = ''
 as $$
-  -- app_metadata is server-managed by Supabase and cannot be changed by the user.
-  -- Do not trust user-editable profiles.role as the sole admin authorization source.
-  select coalesce(auth.jwt() -> 'app_metadata' ->> 'role', '') = 'admin';
+  -- profiles.role is maintained by trusted database/admin operations.
+  -- Authenticated users have no UPDATE grant on this column.
+  select auth.uid() is not null and exists (
+    select 1 from public.profiles p
+    where p.id = auth.uid() and p.role = 'admin'
+  );
 $$;
 
 create or replace function public.wisal_is_supplier_for(p_supplier_id uuid)
