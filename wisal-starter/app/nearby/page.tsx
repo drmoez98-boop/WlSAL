@@ -2,6 +2,7 @@
 
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { supabase } from "../../lib/supabase";
 
 export default function NearbyRequestPage() {
@@ -48,7 +49,7 @@ export default function NearbyRequestPage() {
     <main dir="rtl" className="min-h-screen bg-[#f5f4ef] px-4 py-8 text-[#183b36]">
       <div className="mx-auto max-w-2xl">
         <header className="flex items-center justify-between rounded-2xl bg-white p-5">
-          <a href="/" className="text-xl font-black">وِصال<span className="text-[#b68b3c]">.</span></a>
+          <Link href="/" className="text-xl font-black">وِصال<span className="text-[#b68b3c]">.</span></Link>
           <a href="/account" className="text-sm font-bold text-[#28745d]">حساب العميل</a>
         </header>
         <section className="mt-7 rounded-3xl bg-white p-6 shadow-sm sm:p-8">
@@ -60,7 +61,7 @@ export default function NearbyRequestPage() {
               <p className="font-black text-[#28745d]">تم استلام طلبك</p>
               <p className="mt-2 text-sm leading-7">{message}</p>
               <p className="mt-3 break-all text-xs text-[#71817a]">رقم الطلب: {requestId}</p>
-              <a href="/" className="mt-5 inline-flex rounded-xl bg-[#28745d] px-5 py-3 font-bold text-white">العودة إلى وِصال</a>
+              <Link href="/" className="mt-5 inline-flex rounded-xl bg-[#28745d] px-5 py-3 font-bold text-white">العودة إلى وِصال</Link>
             </div>
           ) : (
             <form onSubmit={submit} className="mt-6 space-y-4">
