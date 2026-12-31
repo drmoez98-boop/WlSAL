@@ -21,9 +21,11 @@ const errorResponse = (message: string, status: number) =>
   NextResponse.json({ error: message }, { status });
 
 export async function POST(request: NextRequest) {
-  // Hard stop: configuration variables must never open customer service-request intake before launch.
-  // Keep this literal false until partner contracts, delivery coverage, and customer support are approved.
-  const LOCAL_REQUEST_INTAKE_ENABLED = false;
+  // Local service-request intake has its own switch plus the shared official-launch approval.
+  // Keep both values false/unset until partner contracts, delivery coverage, and customer support are approved.
+  const LOCAL_REQUEST_INTAKE_ENABLED =
+    process.env.WISAL_LAUNCH_APPROVED === "true" &&
+    process.env.WISAL_LOCAL_REQUEST_INTAKE_ENABLED === "true";
   if (!LOCAL_REQUEST_INTAKE_ENABLED) {
     return errorResponse("استقبال الطلبات المحلية غير مفعّل قبل الإطلاق الرسمي.", 503);
   }
