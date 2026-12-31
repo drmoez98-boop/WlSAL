@@ -187,12 +187,7 @@ export default function CustomerAccountPage() {
           </div>
 
           <form onSubmit={submit} className="mt-6 space-y-4">
-            {mode !== "recovery" && (
-              <label className="block text-sm font-bold">البريد الإلكتروني
-                <input type="email" required autoComplete="email" value={email} onChange={event => setEmail(event.target.value)} className="mt-2 w-full rounded-xl border border-[#dce4de] px-3 py-3 font-normal" />
-              </label>
-            )}
-            {mode === "recovery" && (
+            {(mode !== "recovery" || !recoveryReady) && (
               <label className="block text-sm font-bold">البريد الإلكتروني
                 <input type="email" required autoComplete="email" value={email} onChange={event => setEmail(event.target.value)} className="mt-2 w-full rounded-xl border border-[#dce4de] px-3 py-3 font-normal" />
               </label>
