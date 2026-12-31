@@ -95,7 +95,7 @@ export async function PATCH(request: NextRequest) {
   }
   const { data, error } = await actor.admin.from("orders")
     .update({ status: nextStatus, updated_at: new Date().toISOString() })
-    .eq("id", orderId).eq("status", current.status)
+    .eq("id", orderId).eq("status", current.status).eq("payment_status", current.payment_status)
     .select("id,status,payment_status").maybeSingle();
   if (error || !data) return fail("تغيرت حالة الطلب بالتزامن. حدّث القائمة.", 409);
   const { error: historyError } = await actor.admin.from("order_status_history").insert({
