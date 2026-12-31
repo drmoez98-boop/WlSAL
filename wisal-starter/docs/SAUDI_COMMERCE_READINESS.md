@@ -94,3 +94,17 @@ The following is an engineering status snapshot, not legal approval or permissio
 - The two unindexed order-history foreign keys were indexed.
 - Four RLS-enabled/no-policy informational findings remain on private order history and payment tables. These tables are intentionally service-role-only; do not add broad browser policies to silence the advisor.
 - Unused-index findings are informational on a database with no live order traffic; review after real workload measurements rather than dropping indexes pre-launch.
+
+
+## 15. Launch hold and additional CI hardening — 2026-12-31
+
+- [x] Customer account signup/login/password-recovery UI and strict callback allowlist are merged to `main` (PR #118, commit `725ac9eb47a5473684b92d648981d6aabe7918e227d119f6d126e1b14445d449`). The exact main push build completed successfully (run `52988115988`).
+- [ ] Hosted Supabase Auth acceptance is still pending; no real user sign-up, email, or password reset was performed.
+- [ ] PR #124 adds a separate fail-closed gate to local customer service-request intake (`WISAL_LOCAL_REQUESTS_ENABLED`). It is not merged; Vercel currently reports the daily deployment limit, while GitHub build validation is still running.
+- [x] Order creation remains fail-closed behind `WISAL_ORDER_INTAKE_ENABLED` (PR #123 merged).
+- [x] Tap checkout code remains sandbox-only behind `WISAL_CHECKOUT_MODE=sandbox`, with provider-side charge verification and signed webhook checks. No live Tap mode or live merchant credentials are configured by this work.
+- [ ] The concurrency/idempotency migration and disposable PostgreSQL CI harness are staged in PR preparation branch `prep/wisal-concurrency-validation`; they are not applied to production. Merge of the code artifact will not itself run the migration.
+- [ ] Keep all intake flags unset/false until legal registration, tax status, merchant onboarding, delivery contracts, product/partner readiness, support/refund policies, and customer disclosures are completed and separately approved.
+- [ ] Production backup/recovery rehearsal and complete disposable Supabase migration-chain validation remain launch blockers.
+
+No real payment collection, refunds, supplier payouts, or courier dispatch has been activated. This engineering readiness work does not constitute legal or commercial authorization to trade.
