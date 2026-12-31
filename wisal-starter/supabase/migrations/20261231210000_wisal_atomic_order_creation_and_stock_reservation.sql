@@ -10,7 +10,9 @@ alter table public.orders
   add column if not exists items_subtotal numeric(12,2) not null default 0,
   add column if not exists delivery_amount numeric(12,2) not null default 0,
   add column if not exists tax_amount numeric(12,2) not null default 0,
-  add column if not exists updated_at timestamptz not null default now(),\n  add column if not exists stock_released_at timestamptz;
+  add column if not exists updated_at timestamptz not null default now(),
+  add column if not exists stock_released_at timestamptz,
+  add column if not exists reservation_expires_at timestamptz;
 
 create unique index if not exists orders_checkout_request_key_uidx
   on public.orders(checkout_request_key) where checkout_request_key is not null;
