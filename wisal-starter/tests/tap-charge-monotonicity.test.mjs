@@ -6,7 +6,7 @@ test("CI applies the monotonic Tap charge state migration before refund tests", 
   const script = await readFile(new URL("../scripts/run-concurrency-integration.sh", import.meta.url), "utf8");
   const migration = await readFile(new URL("../supabase/migrations/20270101040001_wisal_tap_charge_monotonicity.sql", import.meta.url), "utf8");
   const integration = await readFile(new URL("./finance-journal-refund-integration.sql", import.meta.url), "utf8");
-  assert.match(script, /20270101040000_wisal_tap_charge_monotonicity\.sql/);
+  assert.match(script, /20270101040001_wisal_tap_charge_monotonicity\.sql/);
   assert.match(migration, /rename to wisal_apply_tap_charge_event_v1/);
   assert.match(migration, /v_intent\.status in \('captured','partially_refunded','refunded','disputed'\)/);
   assert.match(migration, /p_provider_status <> 'CAPTURED'/);
