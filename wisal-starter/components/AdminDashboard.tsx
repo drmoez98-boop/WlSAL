@@ -35,6 +35,7 @@ type Product = {
   storefront_description: string | null;
   storefront_image_url: string | null;
   draft_image_path: string | null;
+  draft_image_preview_url?: string | null;
   stock: number | null;
   is_active: boolean | null;
   created_at: string | null;
@@ -68,7 +69,15 @@ export default function AdminDashboard() {
       );
     } else {
       setSuppliers((supplierResult.data ?? []) as Supplier[]);
-      setProducts((productResult.data ?? []) as Product[]);
+      const listedProducts = (productResult.data ?? []) as Product[];
+      const productsWithPreviews = await Promise.all(listedProducts.map(async (product) => {
+        if (!product.draft_image_path) return { ...product, draft_image_preview_url: null };
+        const { data: preview } = await supabase.storage
+          .from("product-drafts")
+          .createSignedUrl(product.draft_image_path, 300);
+        return { ...product, draft_image_preview_url: preview?.signedUrl ?? null };
+      }));
+      setProducts(productsWithPreviews);
       setMessage("");
     }
     setLoading(false);
