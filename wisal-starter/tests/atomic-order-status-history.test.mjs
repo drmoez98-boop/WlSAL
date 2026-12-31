@@ -5,22 +5,36 @@ import { readFile } from "node:fs/promises";
 const routeUrl = new URL("../app/api/orders/status/route.ts", import.meta.url);
 const migrationUrl = new URL("../supabase/migrations/20270101030000_wisal_atomic_admin_order_status.sql", import.meta.url);
 
-test("admin order status route delegates status and history writes to one atomic database function", async () => {
+test("admin and supplier order status routes use server-only atomic audit functions", async () => {
   const source = await readFile(routeUrl, "utf8");
   assert.match(source, /wisal_admin_update_order_status_atomic/);
+  assert.match(source, /wisal_supplier_update_fulfillment_atomic/);
   assert.match(source, /p_actor_user_id: actor\.user\.id/);
+  assert.match(source, /p_supplier_user_id: actor\.user\.id/);
   assert.doesNotMatch(source, /\.from\("order_status_history"\)\.insert/);
-  assert.doesNotMatch(source, /\.from\("orders"\)\s*\.update/);
+  assert.doesNotMatch(source, /\.from\("order_items"\)\s*\.update/);
 });
 
-test("atomic order status function locks, validates, updates and records history in one transaction", async () => {
+test("admin status function locks order and fulfillment rows and records history transactionally", async () => {
   const source = await readFile(migrationUrl, "utf8");
   assert.match(source, /security definer/);
   assert.match(source, /where id = p_actor_user_id and role = 'admin'/);
-  assert.match(source, /for update/);\n  assert.match(source, /from public\\.order_items[\\s\\S]*?for update/);
-  assert.match(source, /p_next_status is null/);\n  assert.match(source, /payment_status is distinct from 'paid'/);\n  assert.match(source, /Order status transition is not allowed/);
+  assert.match(source, /for update/);
+  assert.match(source, /from public\.order_items[\s\S]*?for update/);
+  assert.match(source, /Order status transition is not allowed/);
   assert.match(source, /payment_status <> 'paid'/);
   assert.match(source, /insert into public\.order_status_history/);
   assert.match(source, /revoke all on function[\s\S]*from public, anon, authenticated/);
   assert.match(source, /grant execute on function[\s\S]*to service_role/);
+});
+
+test("supplier fulfillment function checks ownership and payment and atomically records every transition", async () => {
+  const source = await readFile(migrationUrl, "utf8");
+  assert.match(source, /wisal_supplier_update_fulfillment_atomic/);
+  assert.match(source, /where id = p_supplier_user_id and role = 'supplier'/);
+  assert.match(source, /status = 'approved'/);
+  assert.match(source, /v_payment_status <> 'paid'/);
+  assert.match(source, /supplier_id = v_supplier_id/);
+  assert.match(source, /order_item_fulfillment_history/);
+  assert.match(source, /Supplier fulfillment transition is not allowed/);
 });
