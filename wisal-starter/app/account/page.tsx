@@ -97,6 +97,7 @@ export default function CustomerAccountPage() {
           setPassword("");
           return;
         }
+        if (!data.user) throw new Error("تعذر التحقق من الحساب.");
         const { data: profile, error: profileError } = await supabase
           .from("profiles")
           .select("role")
