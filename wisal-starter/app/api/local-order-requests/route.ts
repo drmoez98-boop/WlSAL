@@ -23,7 +23,7 @@ const errorResponse = (message: string, status: number) =>
 export async function POST(request: NextRequest) {
   try {
     const contentType = request.headers.get("content-type") ?? "";
-    if (!/^application\\/json(?:\\s*;|$)/i.test(contentType.trim())) {
+    if (!/^application\/json(?:\s*;|$)/i.test(contentType.trim())) {
       return errorResponse("يجب إرسال بيانات الطلب بصيغة JSON.", 415);
     }
     const authorization = request.headers.get("authorization") ?? "";
