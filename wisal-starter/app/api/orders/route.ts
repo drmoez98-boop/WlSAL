@@ -46,7 +46,7 @@ async function readBody(request: NextRequest, maxBytes = 16_384): Promise<unknow
   const bytes = new Uint8Array(size);
   let offset = 0;
   for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
-  return JSON.parse(new TextDecoder().decode(bytes));
+  return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
 }
 
 export async function POST(request: NextRequest) {
