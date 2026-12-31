@@ -103,7 +103,7 @@ export async function createTapSandboxCharge({
   const checkoutUrl = result.transaction?.url;
   if (checkoutUrl !== undefined) {
     const parsed = new URL(checkoutUrl);
-    if (parsed.protocol !== "https:" || !(parsed.hostname === "tap.company" || parsed.hostname.endsWith(".tap.company"))) {
+    if (parsed.protocol !== "https:" || parsed.username || parsed.password) {
       throw new Error("Tap returned an unsafe checkout URL");
     }
   }
