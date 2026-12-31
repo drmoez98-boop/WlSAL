@@ -7,7 +7,7 @@ end $$;
 create schema if not exists auth;
 create table auth.users (id uuid primary key);
 create table public.profiles (id uuid primary key references auth.users(id), role text not null);
-create table public.suppliers (id uuid primary key, status text not null);
+create table public.suppliers (id uuid primary key, user_id uuid, status text not null);
 create table public.products (
   id uuid primary key, supplier_id uuid not null references public.suppliers(id),
   is_active boolean not null, customer_price numeric(12,2), stock integer not null,
