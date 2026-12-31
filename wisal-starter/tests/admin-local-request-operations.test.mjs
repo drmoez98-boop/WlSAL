@@ -47,3 +47,16 @@ test("local request RLS exposes no admin notes to customers and defines no brows
   assert.match(readPolicy, /p\.role = 'admin'/);
   assert.doesNotMatch(readPolicy, /for (insert|update|delete)/i, "this migration must not grant browser writes");
 });
+
+
+test("admin local request PATCH enforces its body limit while streaming, including chunked requests", async () => {
+  const source = await readFile(routeUrl, "utf8");
+  assert.match(source, /const MAX_PATCH_BODY_BYTES = 8_192/);
+  assert.match(source, /async function readLimitedJson\(request: NextRequest\)/);
+  assert.match(source, /declaredLength > MAX_PATCH_BODY_BYTES/);
+  assert.match(source, /totalBytes > MAX_PATCH_BODY_BYTES/);
+  assert.match(source, /await reader\.cancel\(\)/);
+  assert.match(source, /const body = await readLimitedJson\(request\)/);
+  assert.match(source, /body === "too_large"/);
+  assert.doesNotMatch(source, /await request\.json\(\)/);
+});
