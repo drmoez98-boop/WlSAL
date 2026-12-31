@@ -34,7 +34,8 @@ test("admin finance API exposes refund and double-entry journal records without 
   for (const table of ["payment_refunds", "wisal_journal_entries", "wisal_journal_lines", "wisal_ledger_accounts"]) {
     assert.ok(route.includes('.from("' + table + '")'), "missing read for " + table);
   }
-  assert.match(route, /missingOptionalSchema/);
+  assert.match(route, /journalSchemaMissing/);
+  assert.match(route, /costSnapshotSchemaMissing/);
   assert.match(route, /accountingSchemaAvailable/);
   assert.match(panel, /طلبات الاسترداد/);
   assert.match(panel, /دفتر الأستاذ مزدوج القيد/);
