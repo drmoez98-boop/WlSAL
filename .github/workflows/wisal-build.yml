@@ -89,4 +89,6 @@ jobs:
         working-directory: wisal-starter
         env:
           DATABASE_URL: postgresql://postgres:postgres@localhost:5432/wisal_test
-        run: bash scripts/run-concurrency-integration.sh
+        run: |
+          bash scripts/run-concurrency-integration.sh
+          bash scripts/run-backup-restore-smoke.sh
