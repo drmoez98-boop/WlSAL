@@ -20,6 +20,26 @@ type Supplier = {
   status: "pending" | "approved" | "rejected";
   created_at: string | null;
 };
+async function callAdminProductsApi(method: "GET" | "PATCH", payload?: Record<string, unknown>) {
+  if (!supabase) throw new Error("إعدادات الاتصال بقاعدة البيانات غير مكتملة.");
+  const { data, error } = await supabase.auth.getSession();
+  const token = data.session?.access_token;
+  if (error || !token) throw new Error("انتهت جلسة الإدارة. سجّل الدخول مرة أخرى.");
+  const response = await fetch("/api/admin/products", {
+    method,
+    headers: {
+      Authorization: "Bearer " + token,
+      ...(payload ? { "Content-Type": "application/json" } : {}),
+    },
+    ...(payload ? { body: JSON.stringify(payload) } : {}),
+  });
+  const result = await response.json().catch(() => ({})) as Record<string, unknown>;
+  if (!response.ok) {
+    throw new Error(typeof result.error === "string" ? result.error : "تعذر تنفيذ عملية الإدارة.");
+  }
+  return result;
+}
+
 type Product = {
   id: string;
   supplier_id: string;
@@ -60,18 +80,10 @@ export default function AdminDashboard() {
     const client = supabase;
     if (!client) return;
     setLoading(true);
-    const [supplierResult, productResult] = await Promise.all([
-      client.from("suppliers").select("id,user_id,store_name,business_type,city,country,phone,description,status,created_at").order("created_at", { ascending: false }),
-      client.rpc("wisal_admin_list_products"),
-    ]);
-    if (supplierResult.error || productResult.error) {
-      setMessage(
-        "تعذر تحميل بيانات الإدارة. تأكد من تنفيذ إعدادات صلاحيات المدير في Supabase. " +
-        [supplierResult.error?.message, productResult.error?.message].filter(Boolean).join(" | ")
-      );
-    } else {
-      setSuppliers((supplierResult.data ?? []) as Supplier[]);
-      const listedProducts = (productResult.data ?? []) as Product[];
+    try {
+      const result = await callAdminProductsApi("GET");
+      setSuppliers((Array.isArray(result.suppliers) ? result.suppliers : []) as Supplier[]);
+      const listedProducts = (Array.isArray(result.products) ? result.products : []) as Product[];
       const productsWithPreviews = await Promise.all(listedProducts.map(async (product) => {
         if (!product.draft_image_path) return { ...product, draft_image_preview_url: null };
         const { data: preview } = await client.storage
@@ -81,8 +93,11 @@ export default function AdminDashboard() {
       }));
       setProducts(productsWithPreviews);
       setMessage("");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "تعذر تحميل بيانات الإدارة.");
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   }, []);
 
   const verifySession = useCallback(async () => {
@@ -209,12 +224,14 @@ export default function AdminDashboard() {
   async function changeSupplierStatus(id: string, status: Supplier["status"]) {
     if (!supabase) return;
     setBusyId(id);
-    const { error } = await supabase.rpc("admin_update_supplier_status", { p_supplier_id: id, p_status: status });
-    setBusyId("");
-    if (error) {
-      setMessage("تعذر تحديث حالة المورد: " + error.message);
+    try {
+      await callAdminProductsApi("PATCH", { action: "supplier_status", supplierId: id, status });
+    } catch (error) {
+      setBusyId("");
+      setMessage("تعذر تحديث حالة المورد: " + (error instanceof Error ? error.message : "خطأ غير متوقع."));
       return;
     }
+    setBusyId("");
     setSuppliers((current) => current.map((item) => item.id === id ? { ...item, status } : item));
     setMessage(status === "approved" ? "تم اعتماد المورد." : status === "rejected" ? "تم رفض طلب المورد." : "أعيد الطلب إلى المراجعة.");
   }
@@ -223,12 +240,14 @@ export default function AdminDashboard() {
     if (!supabase) return;
     setBusyId(product.id);
     const next = !product.is_active;
-    const { error } = await supabase.rpc("wisal_admin_set_product_active", { p_product_id: product.id, p_is_active: next });
-    setBusyId("");
-    if (error) {
-      setMessage("تعذر تحديث المنتج: " + error.message);
+    try {
+      await callAdminProductsApi("PATCH", { action: "product_active", productId: product.id, isActive: next });
+    } catch (error) {
+      setBusyId("");
+      setMessage("تعذر تحديث المنتج: " + (error instanceof Error ? error.message : "خطأ غير متوقع."));
       return;
     }
+    setBusyId("");
     setProducts((current) => current.map((item) => item.id === product.id ? { ...item, is_active: next } : item));
     setMessage(next ? "تم نشر المنتج." : "تم إيقاف نشر المنتج.");
   }
@@ -279,21 +298,24 @@ export default function AdminDashboard() {
   }) {
     if (!supabase) return;
     setBusyId(product.id);
-    const { error } = await supabase.rpc("wisal_admin_save_product", {
-      p_product_id: product.id,
-      p_shipping_cost: values.shipping_cost,
-      p_customs_cost: values.customs_cost,
-      p_other_costs: values.other_costs,
-      p_wisal_margin: values.wisal_margin,
-      p_storefront_name: values.storefront_name,
-      p_storefront_description: values.storefront_description,
-      p_storefront_image_url: values.storefront_image_url,
-    });
-    setBusyId("");
-    if (error) {
-      setMessage("تعذر حفظ تسعير المنتج: " + error.message);
+    try {
+      await callAdminProductsApi("PATCH", {
+        action: "product_pricing",
+        productId: product.id,
+        shippingCost: values.shipping_cost,
+        customsCost: values.customs_cost,
+        otherCosts: values.other_costs,
+        wisalMargin: values.wisal_margin,
+        storefrontName: values.storefront_name,
+        storefrontDescription: values.storefront_description,
+        storefrontImageUrl: values.storefront_image_url,
+      });
+    } catch (error) {
+      setBusyId("");
+      setMessage("تعذر حفظ تسعير المنتج: " + (error instanceof Error ? error.message : "خطأ غير متوقع."));
       return;
     }
+    setBusyId("");
     const customerPrice = Math.round((Number(product.supplier_supply_price) + values.shipping_cost + values.customs_cost + values.other_costs + values.wisal_margin) * 100) / 100;
     setProducts((current) => current.map((item) => item.id === product.id ? {
       ...item,
