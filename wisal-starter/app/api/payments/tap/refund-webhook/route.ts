@@ -16,7 +16,7 @@ export async function POST(request: NextRequest) {
       return fail("Unsupported webhook content type.", 415);
     }
     const declaredLength = request.headers.get("content-length");
-    if (declaredLength && /^\\d+$/.test(declaredLength) && Number(declaredLength) > 64 * 1024) {
+    if (declaredLength && /^\d+$/.test(declaredLength) && Number(declaredLength) > 64 * 1024) {
       return fail("Invalid webhook body size.", 413);
     }
     const reader = request.body?.getReader();
