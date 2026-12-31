@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { createSupabaseAdminClient } from "../../../../lib/supabase-admin";
+import { buildOrderCostAllocationPreview } from "../../../../lib/payments/order-cost-allocation-preview.mjs";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -106,6 +107,7 @@ export async function GET(request: NextRequest) {
     const costSnapshotRows = costSnapshotSchemaMissing ? [] : (costSnapshots.data ?? []);
     const accountingSchemaAvailable = !journalSchemaMissing;
     const costSnapshotsAvailable = !costSnapshotSchemaMissing;
+    const allocationPreview = buildOrderCostAllocationPreview(costSnapshotRows);
 
     const countBy = (rows: Array<Record<string, unknown>>, key: string) =>
       rows.reduce<Record<string, number>>((acc, row) => {
@@ -114,13 +116,24 @@ export async function GET(request: NextRequest) {
         return acc;
       }, {});
 
-    const ledgerByType = ledgerRows.reduce<Record<string, { debitMinor: number; creditMinor: number; count: number }>>((acc, row) => {
+    const ledgerByType = ledgerRows.reduce<Record<string, { debitMinor: number | null; creditMinor: number | null; count: number; overflow: boolean }>>((acc, row) => {
       const type = String(row.entry_type);
-      const current = acc[type] ?? { debitMinor: 0, creditMinor: 0, count: 0 };
+      const current = acc[type] ?? { debitMinor: 0, creditMinor: 0, count: 0, overflow: false };
       const amount = Number(row.amount_minor);
-      if (Number.isSafeInteger(amount) && amount > 0) {
-        if (row.direction === "debit") current.debitMinor += amount;
-        if (row.direction === "credit") current.creditMinor += amount;
+      if (!Number.isSafeInteger(amount) || amount <= 0) {
+        current.overflow = true;
+        if (row.direction === "debit") current.debitMinor = null;
+        if (row.direction === "credit") current.creditMinor = null;
+      } else if (row.direction === "debit" || row.direction === "credit") {
+        const key = row.direction === "debit" ? "debitMinor" : "creditMinor";
+        const prior = current[key];
+        const total = prior === null ? null : prior + amount;
+        if (total === null || !Number.isSafeInteger(total)) {
+          current[key] = null;
+          current.overflow = true;
+        } else {
+          current[key] = total;
+        }
       }
       current.count += 1;
       acc[type] = current;
@@ -159,6 +172,7 @@ export async function GET(request: NextRequest) {
       journalLines: journalLineRows,
       ledgerAccounts: accountRows,
       costSnapshots: costSnapshotRows,
+      allocationPreview,
       message: !accountingSchemaAvailable || !costSnapshotsAvailable
         ? "عرض داخلي للقراءة فقط؛ بعض جداول المحاسبة أو لقطات التكلفة لم تُنشر على قاعدة البيانات بعد."
         : "عرض داخلي للقراءة فقط؛ لا ينفذ تحصيلًا أو استردادًا أو تحويلًا للموردين.",

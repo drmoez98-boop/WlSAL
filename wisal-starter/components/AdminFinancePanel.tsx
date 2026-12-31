@@ -23,7 +23,7 @@ type FinancePayload = {
     orderPaymentStatuses: Record<string, number>;
     paymentStatuses: Record<string, number>;
     supplierEntryStatuses: Record<string, number>;
-    ledgerByType: Record<string, { debitMinor: number; creditMinor: number; count: number }>;
+    ledgerByType: Record<string, { debitMinor: number | null; creditMinor: number | null; count: number; overflow: boolean }>;
   };
   paymentIntents: Array<{ id: string; order_id: string; provider: string; environment: string; currency: string; amount_minor: number; status: string; created_at: string }>;
   ledgerEntries: Array<{ id: string; payment_intent_id: string; entry_type: string; direction: string; amount_minor: number; currency: string; external_reference: string; created_at: string }>;
@@ -33,6 +33,7 @@ type FinancePayload = {
   journalLines: Array<{ id: string; journal_entry_id: string; account_id: string; debit_minor: number; credit_minor: number; line_memo: string | null }>;
   ledgerAccounts: Array<{ id: string; account_code: string; account_name: string; account_type: string; normal_balance: string; is_active: boolean }>;
   costSnapshots: Array<{ id: string; order_item_id: string; order_id: string; supplier_id: string; product_id: string; quantity: number; supplier_supply_price: number; shipping_cost: number; customs_cost: number; other_costs: number; wisal_margin: number; customer_price: number; currency: string; created_at: string }>;
+  allocationPreview: { previewOnly: true; postingPerformed: false; summary: { snapshotsReviewed: number; matched: number; mismatched: number; invalid: number; currencies: Array<{ currency: string; items: number; customerMinor: number; supplierSupplyMinor: number; shippingMinor: number; customsMinor: number; otherCostsMinor: number; wisalMarginMinor: number; componentSumMinor: number; differenceMinor: number }> }; items: Array<{ orderId: string; orderItemId: string; quantity: number | null; currency: string | null; status: "matched" | "mismatch" | "invalid"; differenceMinorPerUnit: number | null }> };
   message: string;
 };
 
@@ -162,7 +163,8 @@ export default function AdminFinancePanel() {
             {Object.keys(summary.ledgerByType).length === 0 ? <p className="mt-2 text-sm text-[#71817a]">لا توجد قيود مالية حتى الآن.</p> :
               <ul className="mt-2 space-y-2 text-sm">{Object.entries(summary.ledgerByType).map(([key, value]) => <li key={key} className="flex flex-wrap justify-between gap-2 border-b border-[#edf0ec] pb-2">
                 <span>{labels[key] ?? key} ({value.count})</span>
-                <span dir="ltr" className="font-bold">{money(value.creditMinor)} دائن / {money(value.debitMinor)} مدين</span>
+                <span dir="ltr" className="font-bold">{value.creditMinor === null ? "تعذر احتساب الدائن بدقة" : money(value.creditMinor)} دائن / {value.debitMinor === null ? "تعذر احتساب المدين بدقة" : money(value.debitMinor)} مدين</span>
+                {value.overflow && <span className="w-full text-xs font-bold text-[#a35b20]">تجاوز حد الدقة الرقمية؛ يلزم فحص القيود الأصلية.</span>}
               </li>)}</ul>}
             <p className="mt-3 text-xs leading-6 text-[#87928c]">المجاميع تخص أحدث القيود المحملة فقط، وليست إجماليًا تاريخيًا أو إيرادًا محاسبيًا معتمدًا.</p>
           </div>
@@ -243,6 +245,37 @@ export default function AdminFinancePanel() {
                 <span dir="ltr">تكاليف أخرى {moneyMajor(Number(snapshot.other_costs), snapshot.currency)} · هامش وِصال {moneyMajor(Number(snapshot.wisal_margin), snapshot.currency)}</span>
               </div>
             </div>)}</div>}
+        </div>
+        <div className="mt-4 rounded-xl border border-[#e6e9e4] p-4">
+          <h3 className="font-black">معاينة توزيع قيمة الطلب — دون ترحيل</h3>
+          <p className="mt-1 text-xs leading-6 text-[#87928c]">مطابقة سعر العميل مع مجموع التوريد والشحن والجمارك والتكاليف الأخرى وهامش وِصال من لقطات التكلفة. لا تُنشأ مستحقات أو قيود دفترية.</p>
+          <div className="mt-3 grid gap-2 sm:grid-cols-4">
+            {[
+              ["لقطات مفحوصة", data.allocationPreview.summary.snapshotsReviewed],
+              ["مطابقة", data.allocationPreview.summary.matched],
+              ["فروق", data.allocationPreview.summary.mismatched],
+              ["بيانات غير صالحة", data.allocationPreview.summary.invalid],
+            ].map(([label, value]) => <div key={String(label)} className="rounded-lg bg-[#f7f8f5] p-3">
+              <p className="text-xs text-[#71817a]">{label}</p><p className="mt-1 text-xl font-black">{value}</p>
+            </div>)}
+          </div>
+          {data.allocationPreview.summary.currencies.map((total) => <div key={total.currency} className="mt-3 rounded-lg border border-[#edf0ec] p-3">
+            <strong>{total.currency}</strong>
+            <div className="mt-2 grid gap-2 text-xs sm:grid-cols-2">
+              <span>قيمة العميل: <b dir="ltr">{money(total.customerMinor, total.currency)}</b></span>
+              <span>توريد المورد: <b dir="ltr">{money(total.supplierSupplyMinor, total.currency)}</b></span>
+              <span>الشحن: <b dir="ltr">{money(total.shippingMinor, total.currency)}</b></span>
+              <span>الجمارك: <b dir="ltr">{money(total.customsMinor, total.currency)}</b></span>
+              <span>تكاليف أخرى: <b dir="ltr">{money(total.otherCostsMinor, total.currency)}</b></span>
+              <span>هامش وِصال المسجل: <b dir="ltr">{money(total.wisalMarginMinor, total.currency)}</b></span>
+              <span>فرق المطابقة الإجمالي: <b dir="ltr">{money(total.differenceMinor, total.currency)}</b></span>
+            </div>
+          </div>)}
+          {data.allocationPreview.items.filter((item) => item.status !== "matched").slice(0, 10).map((item) => <div key={item.orderItemId} className="mt-2 flex flex-wrap justify-between gap-2 border-b border-[#edf0ec] pb-2 text-xs">
+            <span>طلب {item.orderId.slice(0, 8)} · {item.status === "mismatch" ? "فرق سعر" : "بيانات غير صالحة"}</span>
+            {item.differenceMinorPerUnit !== null && <b dir="ltr">{money(item.differenceMinorPerUnit, item.currency ?? "SAR")} لكل وحدة</b>}
+          </div>)}
+          <p className="mt-3 text-xs leading-6 text-[#87928c]">حتى عند التطابق، لا يعني ذلك اعتماد قيد محاسبي أو استحقاق دفع؛ يلزم اعتماد سياسة توزيع الضرائب والتكاليف ورسوم مزود الدفع والتسليم والمستندات الخارجية.</p>
         </div>
         <div className="mt-4 rounded-xl border border-[#e6e9e4] p-4">
           <h3 className="font-black">مستحقات الشركاء المسجلة</h3>
