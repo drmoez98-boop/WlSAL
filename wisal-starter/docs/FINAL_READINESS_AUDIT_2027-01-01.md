@@ -22,7 +22,8 @@ This is a repository-side audit snapshot, not a declaration of legal, payment, o
 - The combined PR #141 CI run #463 passed ESLint, automated regression tests, delivery core tests, Next.js build, and disposable PostgreSQL multi-session checkout/restore tests.
 - Main CI run #464 after PR #141 passed. These results establish GitHub CI/build success, not Vercel deployment success.
 - PRs #138, #139, and #140 have been merged; their features remain bounded by the documented safety gates. No percentage commission has been reintroduced.
-- PR #143 is open and under validation. It replaces the admin order status update plus separate history insert with one service-role-only database transaction. It also moves supplier fulfillment transitions into a server-only RPC and adds a private immutable fulfillment history table. The database function locks the order before its lines, checks actor role/ownership/payment/state transitions, and writes the status plus audit history in one transaction. Do not call this deployed or merged until its current CI passes and the PR is merged.
+- PR #143 is merged to main. It replaces the separate admin order status/history writes with one service-role-only PostgreSQL transaction and moves supplier fulfillment into a server-only RPC with a private immutable history table. Both paths lock records in a consistent order, validate actor role/ownership/payment/state transitions, and write state plus audit history atomically.
+- Final PR #143 CI run #482 passed ESLint, automated regression tests, delivery core tests, Next.js build, and disposable PostgreSQL 17 integration. The PostgreSQL integration applied the new migration and verified admin/supplier transitions, rollback on audit-write failure, unpaid-order rejection, and immutable history. This is CI evidence only; the migration is not applied to the live Supabase project.
 - The API route review confirms all current request endpoints have role/session checks or provider signature verification; sensitive JSON routes have bounded streamed body parsing. Remaining CI and hosted Preview acceptance must be completed after PR #143.
 
 ## Operational and commercial gaps
@@ -36,7 +37,7 @@ This is a repository-side audit snapshot, not a declaration of legal, payment, o
 
 ## Release acceptance checklist
 
-- [ ] Run lint, automated tests, delivery tests, production build, and disposable-PostgreSQL concurrency/restore tests on the final combined branch, including PR #143.
+- [x] Run lint, automated tests, delivery tests, production build, and disposable-PostgreSQL concurrency/restore tests on the combined main branch after PR #143.
 - [x] Integrate the body-limit hardening into main after CI review.
 - [ ] Resolve the Vercel account build-rate limit and verify the resulting Preview/Production deployment; GitHub CI is not a substitute.
 - [ ] Complete hosted auth and role-isolation acceptance on Preview without enabling real transactions.
