@@ -128,31 +128,47 @@ export default function SupplierDashboard({
       return;
     }
     setSaving(true);
-    const { error } = await supabase.from("products").insert({
-      supplier_id: supplier.id,
-      category_id: categoryId || null,
-      name: name.trim(),
-      description: description.trim() || null,
-      price: parsedPrice,
-      supplier_supply_price: parsedPrice,
-      customer_price: null,
-      stock: parsedStock,
-      image_url: imageUrl.trim() || null,
-      is_active: false,
-    });
-    setSaving(false);
-    if (error) {
-      setMessage("لم تتم إضافة المنتج: " + error.message);
-      return;
+    try {
+      const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+      const accessToken = sessionData.session?.access_token;
+      if (sessionError || !accessToken) {
+        setMessage("انتهت جلسة الدخول. سجّل الدخول مرة أخرى.");
+        return;
+      }
+
+      const response = await fetch("/api/supplier/products", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${accessToken}`,
+        },
+        body: JSON.stringify({
+          categoryId: categoryId || null,
+          name: name.trim(),
+          description: description.trim(),
+          price: parsedPrice,
+          stock: parsedStock,
+          imageUrl: imageUrl.trim(),
+        }),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        setMessage(typeof result.error === "string" ? result.error : "لم تتم إضافة المنتج.");
+        return;
+      }
+      setName("");
+      setDescription("");
+      setPrice("");
+      setStock("0");
+      setCategoryId("");
+      setImageUrl("");
+      setMessage(supplier.business_type === "marketplace_supplier" ? "تم حفظ المنتج كمسودة غير منشورة. النشر من اختصاص إدارة وِصال." : "تم حفظ الصنف كمسودة غير منشورة. ستراجعه الإدارة قبل إتاحته للعملاء.");
+      await loadDashboard();
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "تعذر إضافة المنتج حاليًا.");
+    } finally {
+      setSaving(false);
     }
-    setName("");
-    setDescription("");
-    setPrice("");
-    setStock("0");
-    setCategoryId("");
-    setImageUrl("");
-    setMessage(supplier.business_type === "marketplace_supplier" ? "تم حفظ المنتج كمسودة غير منشورة. النشر من اختصاص إدارة وِصال." : "تم حفظ الصنف كمسودة غير منشورة. ستراجعه الإدارة قبل إتاحته للعملاء.");
-    await loadDashboard();
   }
 
   return (
