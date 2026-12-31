@@ -7,6 +7,44 @@ export const dynamic = "force-dynamic";
 
 const fail = (message: string, status: number) => NextResponse.json({ error: message }, { status });
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const MAX_BODY_BYTES = 16_384;
+
+async function readLimitedJson(request: NextRequest): Promise<unknown | null | "too_large"> {
+  const declaredLength = request.headers.get("content-length");
+  if (declaredLength && /^\d+$/.test(declaredLength) && Number(declaredLength) > MAX_BODY_BYTES) {
+    return "too_large";
+  }
+  const reader = request.body?.getReader();
+  if (!reader) return null;
+  const chunks: Uint8Array[] = [];
+  let totalBytes = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      totalBytes += value.byteLength;
+      if (totalBytes > MAX_BODY_BYTES) {
+        await reader.cancel("Supplier product update body exceeds size limit").catch(() => undefined);
+        return "too_large";
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  if (totalBytes === 0) return null;
+  const bytes = new Uint8Array(totalBytes);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  try {
+    return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
+  } catch {
+    return null;
+  }
+}
 
 export async function PATCH(request: NextRequest) {
   try {
@@ -14,7 +52,8 @@ export async function PATCH(request: NextRequest) {
     const authorization = request.headers.get("authorization") ?? "";
     const token = authorization.startsWith("Bearer ") ? authorization.slice(7).trim() : "";
     if (!token) return fail("سجّل الدخول أولًا.", 401);
-    const body = await request.json().catch(() => null);
+    const body = await readLimitedJson(request);
+    if (body === "too_large") return fail("حجم بيانات المنتج أكبر من المسموح.", 413);
     if (!body || typeof body !== "object" || Array.isArray(body)) return fail("بيانات المنتج غير صالحة.", 400);
     const { productId, name, description, price, stock, categoryId, imageUrl } = body as Record<string, unknown>;
     if (typeof productId !== "string" || !UUID.test(productId) ||
