@@ -43,11 +43,44 @@ async function getActor(request: NextRequest) {
   return { user: data.user, role: profile.role as string, admin } as const;
 }
 
+
+const MAX_STATUS_BODY_BYTES = 8_192;
+
+async function readLimitedJson(request: NextRequest): Promise<unknown | null | "too_large"> {
+  const declaredLength = request.headers.get("content-length");
+  if (declaredLength && /^\\d+$/.test(declaredLength) && Number(declaredLength) > MAX_STATUS_BODY_BYTES) return "too_large";
+  const reader = request.body?.getReader();
+  if (!reader) return null;
+  const chunks: Uint8Array[] = [];
+  let totalBytes = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      totalBytes += value.byteLength;
+      if (totalBytes > MAX_STATUS_BODY_BYTES) {
+        await reader.cancel().catch(() => undefined);
+        return "too_large";
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  if (!totalBytes) return null;
+  const bytes = new Uint8Array(totalBytes);
+  let offset = 0;
+  for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+  try { return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes)); }
+  catch { return null; }
+}
+
 export async function PATCH(request: NextRequest) {
   const actor = await getActor(request);
   if ("response" in actor) return actor.response;
-  let body: unknown;
-  try { body = await request.json(); } catch { return fail("بيانات التحديث غير صالحة.", 400); }
+  if (!/^application\\/json(?:\\s*;|$)/i.test(request.headers.get("content-type") ?? "")) return fail("أرسل بيانات التحديث بصيغة JSON.", 415);
+  const body = await readLimitedJson(request);
+  if (body === "too_large") return fail("حجم بيانات التحديث أكبر من المسموح.", 413);
   if (!body || typeof body !== "object" || Array.isArray(body)) return fail("بيانات التحديث غير صالحة.", 400);
   const input = body as Record<string, unknown>;
   const orderId = typeof input.orderId === "string" ? input.orderId : "";
