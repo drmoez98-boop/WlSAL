@@ -1,0 +1,30 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const route = await readFile(new URL("../app/api/admin/finance/route.ts", import.meta.url), "utf8");
+const panel = await readFile(new URL("../components/AdminFinancePanel.tsx", import.meta.url), "utf8");
+const dashboard = await readFile(new URL("../components/AdminDashboard.tsx", import.meta.url), "utf8");
+
+test("admin finance API verifies the Supabase bearer session and admin role", () => {
+  assert.match(route, /auth\.auth\.getUser\(token\)/);
+  assert.match(route, /profile\?\.role !== "admin"/);
+  assert.match(route, /createSupabaseAdminClient\(\)/);
+  assert.match(route, /export async function GET/);
+});
+
+test("finance API is read-only and uses bounded private ledger queries", () => {
+  for (const table of ["orders", "payment_intents", "payment_events", "payment_ledger_entries", "supplier_financial_entries"]) {
+    assert.ok(route.includes('.from("' + table + '")'), "missing read for " + table);
+  }
+  assert.match(route, /\.limit\(250\)/);
+  assert.match(route, /Cache-Control.*no-store/);
+  assert.doesNotMatch(route, /\.insert\(|\.update\(|\.upsert\(|\.delete\(|\.rpc\(/);
+});
+
+test("admin finance panel is explicitly read-only and avoids treating recent ledger rows as lifetime revenue", () => {
+  assert.match(panel, /readOnly: true/);
+  assert.match(panel, /أحدث القيود المحملة فقط/);
+  assert.match(panel, /لا تنفذ هذه اللوحة أي تحصيل أو استرداد أو تحويل/);
+  assert.match(dashboard, /<AdminFinancePanel \/>/);
+});

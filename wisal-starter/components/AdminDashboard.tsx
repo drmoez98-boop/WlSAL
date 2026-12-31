@@ -7,6 +7,7 @@ import { supabase } from "../lib/supabase";
 import AdminProductPricing from "./AdminProductPricing";
 import LocalRequestsAdmin from "./LocalRequestsAdmin";
 import OrdersPanel from "./OrdersPanel";
+import AdminFinancePanel from "./AdminFinancePanel";
 
 type Supplier = {
   id: string;
@@ -383,6 +384,8 @@ export default function AdminDashboard() {
           <div className="rounded-2xl bg-white p-5"><p className="text-sm text-[#71817a]">طلبات تنتظر المراجعة</p><p className="mt-2 text-3xl font-black">{pendingCount}</p></div>
           <div className="rounded-2xl bg-white p-5"><p className="text-sm text-[#71817a]">منتجات منشورة</p><p className="mt-2 text-3xl font-black">{activeCount}</p></div>
         </section>
+
+        <AdminFinancePanel />
 
         <OrdersPanel mode="admin" />
 

@@ -1,0 +1,171 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { supabase } from "../lib/supabase";
+
+type FinancePayload = {
+  readOnly: true;
+  limits: Record<string, number>;
+  summary: {
+    ordersLoaded: number;
+    paymentIntentsLoaded: number;
+    paymentEventsLoaded: number;
+    processedPaymentEvents: number;
+    ledgerEntriesLoaded: number;
+    supplierEntriesLoaded: number;
+    orderPaymentStatuses: Record<string, number>;
+    paymentStatuses: Record<string, number>;
+    supplierEntryStatuses: Record<string, number>;
+    ledgerByType: Record<string, { debitMinor: number; creditMinor: number; count: number }>;
+  };
+  paymentIntents: Array<{ id: string; order_id: string; provider: string; environment: string; currency: string; amount_minor: number; status: string; created_at: string }>;
+  ledgerEntries: Array<{ id: string; payment_intent_id: string; entry_type: string; direction: string; amount_minor: number; currency: string; external_reference: string; created_at: string }>;
+  supplierEntries: Array<{ id: string; supplier_id: string; entry_type: string; amount: number; currency: string; status: string; reference: string | null; description: string | null; effective_at: string }>;
+  message: string;
+};
+
+const labels: Record<string, string> = {
+  customer_collection: "تحصيل العميل",
+  supplier_payable: "مستحق المورد",
+  wisal_retained: "رصيد وِصال",
+  delivery_cost: "تكلفة التوصيل",
+  tax: "الضريبة",
+  provider_fee: "رسوم مزود الدفع",
+  refund: "استرداد",
+  chargeback: "اعتراض/استرجاع بنكي",
+  payout: "تحويل مورد",
+};
+
+const statusLabels: Record<string, string> = {
+  unpaid: "غير مدفوع",
+  pending: "قيد الانتظار",
+  paid: "مدفوع",
+  failed: "فشل",
+  captured: "تم التحصيل",
+  initiated: "بدأت المحاولة",
+  expired: "منتهي",
+  partially_refunded: "مسترد جزئيًا",
+  refunded: "مسترد",
+  disputed: "متنازع عليه",
+  available: "مستحق",
+  reversed: "معكوس",
+};
+
+function money(minor: number, currency = "SAR") {
+  return new Intl.NumberFormat("ar-SA", { style: "currency", currency, maximumFractionDigits: 2 }).format(minor / 100);
+}
+
+function countLabel(values: Record<string, number>) {
+  const entries = Object.entries(values);
+  return entries.length ? entries.map(([key, value]) => (statusLabels[key] ?? labels[key] ?? key) + ": " + value).join(" · ") : "لا توجد سجلات";
+}
+
+export default function AdminFinancePanel() {
+  const [data, setData] = useState<FinancePayload | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [message, setMessage] = useState("جارٍ تحميل السجل المالي...");
+
+  const load = useCallback(async () => {
+    if (!supabase) {
+      setMessage("إعدادات الاتصال بقاعدة البيانات غير مكتملة.");
+      setLoading(false);
+      return;
+    }
+    const { data: session, error: sessionError } = await supabase.auth.getSession();
+    const token = session.session?.access_token;
+    if (sessionError || !token) {
+      setMessage("انتهت جلسة الإدارة. سجّل الدخول مرة أخرى.");
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
+    try {
+      const response = await fetch("/api/admin/finance", {
+        headers: { Authorization: "Bearer " + token },
+        cache: "no-store",
+      });
+      const result = await response.json().catch(() => ({})) as FinancePayload & { error?: string };
+      if (!response.ok) throw new Error(result.error || "تعذر تحميل السجل المالي.");
+      setData(result);
+      setMessage(result.message);
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "تعذر تحميل السجل المالي.");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  // The effect starts an external authenticated read; state changes occur only after its promises resolve.
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  useEffect(() => { void load(); }, [load]);
+
+  const summary = data?.summary;
+  return (
+    <section className="mt-6 rounded-2xl bg-white p-5 shadow-sm" aria-labelledby="wisal-finance-heading">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 id="wisal-finance-heading" className="text-xl font-black">الرقابة المالية والمطابقة</h2>
+          <p className="mt-1 text-sm leading-6 text-[#71817a]">سجل التحصيل والأحداث والقيود ومستحقات الشركاء — بيانات داخلية فقط.</p>
+        </div>
+        <button type="button" onClick={() => void load()} disabled={loading} className="rounded-xl border border-[#dce4de] px-4 py-2 text-sm font-bold disabled:opacity-50">
+          {loading ? "جارٍ التحديث..." : "تحديث السجل"}
+        </button>
+      </div>
+      <p role="status" className="mt-3 rounded-xl bg-[#f7f8f5] p-3 text-sm leading-6 text-[#64736c]">{message}</p>
+      {summary && <>
+        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {[
+            ["طلبات محملة", summary.ordersLoaded],
+            ["محاولات دفع", summary.paymentIntentsLoaded],
+            ["أحداث دفع", summary.paymentEventsLoaded],
+            ["قيود دفتر الدفع", summary.ledgerEntriesLoaded],
+          ].map(([label, value]) => <div key={String(label)} className="rounded-xl bg-[#f7f8f5] p-4">
+            <p className="text-xs text-[#71817a]">{label}</p><p className="mt-1 text-2xl font-black">{value}</p>
+          </div>)}
+        </div>
+        <div className="mt-4 grid gap-3 md:grid-cols-2">
+          <div className="rounded-xl border border-[#e6e9e4] p-4">
+            <h3 className="font-black">حالة الطلبات</h3>
+            <p className="mt-2 text-sm leading-7 text-[#64736c]">{countLabel(summary.orderPaymentStatuses)}</p>
+            <h3 className="mt-4 font-black">حالة محاولات الدفع</h3>
+            <p className="mt-2 text-sm leading-7 text-[#64736c]">{countLabel(summary.paymentStatuses)}</p>
+          </div>
+          <div className="rounded-xl border border-[#e6e9e4] p-4">
+            <h3 className="font-black">ملخص قيود دفتر الدفع</h3>
+            {Object.keys(summary.ledgerByType).length === 0 ? <p className="mt-2 text-sm text-[#71817a]">لا توجد قيود مالية حتى الآن.</p> :
+              <ul className="mt-2 space-y-2 text-sm">{Object.entries(summary.ledgerByType).map(([key, value]) => <li key={key} className="flex flex-wrap justify-between gap-2 border-b border-[#edf0ec] pb-2">
+                <span>{labels[key] ?? key} ({value.count})</span>
+                <span dir="ltr" className="font-bold">{money(value.creditMinor)} دائن / {money(value.debitMinor)} مدين</span>
+              </li>)}</ul>}
+            <p className="mt-3 text-xs leading-6 text-[#87928c]">المجاميع تخص أحدث القيود المحملة فقط، وليست إجماليًا تاريخيًا أو إيرادًا محاسبيًا معتمدًا.</p>
+          </div>
+        </div>
+        <div className="mt-4 rounded-xl border border-[#e6e9e4] p-4">
+          <h3 className="font-black">أحدث محاولات الدفع</h3>
+          {data.paymentIntents.length === 0 ? <p className="mt-2 text-sm text-[#71817a]">لا توجد محاولات دفع.</p> :
+            <div className="mt-3 space-y-2">{data.paymentIntents.slice(0, 8).map((item) => <div key={item.id} className="flex flex-wrap items-center justify-between gap-2 border-b border-[#edf0ec] pb-2 text-sm">
+              <span>طلب {item.order_id.slice(0, 8)} · {item.provider} ({item.environment})</span>
+              <span className="font-bold" dir="ltr">{money(Number(item.amount_minor), item.currency)} · {statusLabels[item.status] ?? item.status}</span>
+            </div>)}</div>}
+        </div>
+        <div className="mt-4 rounded-xl border border-[#e6e9e4] p-4">
+          <h3 className="font-black">أحدث قيود دفتر الدفع</h3>
+          {data.ledgerEntries.length === 0 ? <p className="mt-2 text-sm text-[#71817a]">لا توجد قيود دفتر دفع بعد.</p> :
+            <div className="mt-3 space-y-2">{data.ledgerEntries.slice(0, 10).map((item) => <div key={item.id} className="flex flex-wrap items-center justify-between gap-2 border-b border-[#edf0ec] pb-2 text-sm">
+              <span>{labels[item.entry_type] ?? item.entry_type} · {item.direction === "credit" ? "دائن" : "مدين"}</span>
+              <span className="font-bold" dir="ltr">{money(Number(item.amount_minor), item.currency)}</span>
+            </div>)}</div>}
+        </div>
+        <div className="mt-4 rounded-xl border border-[#e6e9e4] p-4">
+          <h3 className="font-black">مستحقات الشركاء المسجلة</h3>
+          <p className="mt-1 text-xs text-[#87928c]">عدد القيود المحملة: {summary.supplierEntriesLoaded} · الحالة: {countLabel(summary.supplierEntryStatuses)}</p>
+          {data.supplierEntries.slice(0, 8).map((item) => <div key={item.id} className="mt-2 flex flex-wrap justify-between gap-2 border-b border-[#edf0ec] pb-2 text-sm">
+            <span>{labels[item.entry_type] ?? item.entry_type} · {item.reference || "بدون مرجع"}</span>
+            <span className="font-bold" dir="ltr">{new Intl.NumberFormat("ar-SA", { style: "currency", currency: item.currency }).format(Number(item.amount))}</span>
+          </div>)}
+        </div>
+      </>}
+      <p className="mt-4 text-xs leading-6 text-[#87928c]">لا تنفذ هذه اللوحة أي تحصيل أو استرداد أو تحويل. لا يُعتمد أي مبلغ كمستحق نهائي قبل مطابقة مزود الدفع وكشف البنك والفواتير والضرائب والعقد التجاري.</p>
+    </section>
+  );
+}
