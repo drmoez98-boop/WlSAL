@@ -23,7 +23,7 @@ type FinancePayload = {
     orderPaymentStatuses: Record<string, number>;
     paymentStatuses: Record<string, number>;
     supplierEntryStatuses: Record<string, number>;
-    ledgerByType: Record<string, { debitMinor: number; creditMinor: number; count: number }>;
+    ledgerByType: Record<string, { debitMinor: number | null; creditMinor: number | null; count: number; overflow: boolean }>;
   };
   paymentIntents: Array<{ id: string; order_id: string; provider: string; environment: string; currency: string; amount_minor: number; status: string; created_at: string }>;
   ledgerEntries: Array<{ id: string; payment_intent_id: string; entry_type: string; direction: string; amount_minor: number; currency: string; external_reference: string; created_at: string }>;
@@ -163,7 +163,8 @@ export default function AdminFinancePanel() {
             {Object.keys(summary.ledgerByType).length === 0 ? <p className="mt-2 text-sm text-[#71817a]">لا توجد قيود مالية حتى الآن.</p> :
               <ul className="mt-2 space-y-2 text-sm">{Object.entries(summary.ledgerByType).map(([key, value]) => <li key={key} className="flex flex-wrap justify-between gap-2 border-b border-[#edf0ec] pb-2">
                 <span>{labels[key] ?? key} ({value.count})</span>
-                <span dir="ltr" className="font-bold">{money(value.creditMinor)} دائن / {money(value.debitMinor)} مدين</span>
+                <span dir="ltr" className="font-bold">{value.creditMinor === null ? "تعذر احتساب الدائن بدقة" : money(value.creditMinor)} دائن / {value.debitMinor === null ? "تعذر احتساب المدين بدقة" : money(value.debitMinor)} مدين</span>
+                {value.overflow && <span className="w-full text-xs font-bold text-[#a35b20]">تجاوز حد الدقة الرقمية؛ يلزم فحص القيود الأصلية.</span>}
               </li>)}</ul>}
             <p className="mt-3 text-xs leading-6 text-[#87928c]">المجاميع تخص أحدث القيود المحملة فقط، وليست إجماليًا تاريخيًا أو إيرادًا محاسبيًا معتمدًا.</p>
           </div>
