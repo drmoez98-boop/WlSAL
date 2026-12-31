@@ -183,6 +183,7 @@ export async function POST(request: NextRequest) {
       }
       intentId = inserted.id;
     }
+    if (!intentId) return fail("Unable to resolve a payment attempt.", 503);
 
     try {
       const charge = await createTapSandboxCharge({
@@ -211,9 +212,13 @@ export async function POST(request: NextRequest) {
         return fail("Payment was created but its record needs server reconciliation.", 503);
       }
 
-      await admin.from("orders")
+      const { error: orderUpdateError } = await admin.from("orders")
         .update({ payment_status: status === "failed" ? "failed" : "pending" })
         .eq("id", orderId);
+      if (orderUpdateError) {
+        console.error("WISAL checkout: order payment status update failed", orderUpdateError);
+        return fail("Payment was created but order status needs server reconciliation.", 503);
+      }
 
       if (status === "failed") return fail("Tap could not initiate this payment.", 402);
       if (status === "pending" || !charge.checkoutUrl) {
@@ -221,12 +226,8 @@ export async function POST(request: NextRequest) {
       }
       return NextResponse.json({ status: "initiated", checkoutUrl: charge.checkoutUrl });
     } catch (error) {
-      const statusCode = typeof (error as { status?: unknown })?.status === "number"
-        ? (error as { status: number }).status : null;
-      if (statusCode !== null && statusCode >= 400 && statusCode < 500) {
-        await admin.from("payment_intents").update({ status: "failed" }).eq("id", intentId);
-        await admin.from("orders").update({ payment_status: "failed" }).eq("id", orderId);
-      }
+      // Keep the same pending intent and idempotency key after an ambiguous timeout:
+      // a retry must recover the original Tap charge, not create a second one.
       console.error("WISAL checkout: Tap sandbox request failed", error);
       return fail("Tap sandbox is temporarily unavailable. Retry safely using the same order.", 503);
     }
