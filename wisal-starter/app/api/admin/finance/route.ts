@@ -40,7 +40,7 @@ export async function GET(request: NextRequest) {
   if ("response" in auth) return auth.response;
 
   try {
-    const [orders, intents, events, ledger, supplierEntries, refunds, journals, journalLines, accounts] = await Promise.all([
+    const [orders, intents, events, ledger, supplierEntries, refunds, journals, journalLines, accounts, costSnapshots] = await Promise.all([
       auth.admin.from("orders")
         .select("id,total_amount,items_subtotal,delivery_amount,tax_amount,status,payment_status,created_at")
         .order("created_at", { ascending: false }).limit(100),
@@ -68,6 +68,9 @@ export async function GET(request: NextRequest) {
       auth.admin.from("wisal_ledger_accounts")
         .select("id,account_code,account_name,account_type,normal_balance,is_active")
         .order("account_code", { ascending: true }).limit(100),
+      auth.admin.from("wisal_order_item_cost_snapshots")
+        .select("id,order_item_id,order_id,supplier_id,product_id,quantity,supplier_supply_price,shipping_cost,customs_cost,other_costs,wisal_margin,customer_price,currency,created_at")
+        .order("created_at", { ascending: false }).limit(500),
     ]);
 
     const legacyFailed = [orders.error, intents.error, events.error, ledger.error, supplierEntries.error].find(Boolean);
@@ -76,7 +79,7 @@ export async function GET(request: NextRequest) {
       return fail("تعذر تحميل السجل المالي. لم تُنفذ أي عملية مالية.", 503);
     }
 
-    const optionalResults = [refunds, journals, journalLines, accounts];
+    const optionalResults = [refunds, journals, journalLines, accounts, costSnapshots];
     const missingOptionalSchema = optionalResults.some((result) =>
       result.error && (
         result.error.code === "42P01" ||
@@ -103,6 +106,7 @@ export async function GET(request: NextRequest) {
     const journalRows = missingOptionalSchema ? [] : (journals.data ?? []);
     const journalLineRows = missingOptionalSchema ? [] : (journalLines.data ?? []);
     const accountRows = missingOptionalSchema ? [] : (accounts.data ?? []);
+    const costSnapshotRows = missingOptionalSchema ? [] : (costSnapshots.data ?? []);
 
     const countBy = (rows: Array<Record<string, unknown>>, key: string) =>
       rows.reduce<Record<string, number>>((acc, row) => {
@@ -126,7 +130,7 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({
       readOnly: true,
-      limits: { orders: 100, paymentIntents: 100, paymentEvents: 100, ledgerEntries: 250, supplierEntries: 100, refunds: 100, journals: 100, journalLines: 500, accounts: 100 },
+      limits: { orders: 100, paymentIntents: 100, paymentEvents: 100, ledgerEntries: 250, supplierEntries: 100, refunds: 100, journals: 100, journalLines: 500, accounts: 100, costSnapshots: 500 },
       summary: {
         ordersLoaded: orderRows.length,
         paymentIntentsLoaded: intentRows.length,
@@ -137,6 +141,7 @@ export async function GET(request: NextRequest) {
         refundsLoaded: refundRows.length,
         journalEntriesLoaded: journalRows.length,
         journalLinesLoaded: journalLineRows.length,
+        costSnapshotsLoaded: costSnapshotRows.length,
         accountingSchemaAvailable: !missingOptionalSchema,
         refundStatuses: countBy(refundRows as Array<Record<string, unknown>>, "status"),
         orderPaymentStatuses: countBy(orderRows as Array<Record<string, unknown>>, "payment_status"),
@@ -153,6 +158,7 @@ export async function GET(request: NextRequest) {
       journalEntries: journalRows,
       journalLines: journalLineRows,
       ledgerAccounts: accountRows,
+      costSnapshots: costSnapshotRows,
       message: missingOptionalSchema
         ? "عرض داخلي للقراءة فقط؛ جداول دفتر القيود والاستردادات الجديدة غير منشورة على قاعدة البيانات بعد."
         : "عرض داخلي للقراءة فقط؛ لا ينفذ تحصيلًا أو استردادًا أو تحويلًا للموردين.",
