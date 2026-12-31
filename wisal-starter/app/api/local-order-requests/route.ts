@@ -16,6 +16,8 @@ type RequestBody = {
   phone?: string;
 };
 
+const MAX_REQUEST_BODY_BYTES = 16_384;
+
 const errorResponse = (message: string, status: number) =>
   NextResponse.json({ error: message }, { status });
 
@@ -26,7 +28,9 @@ export async function POST(request: NextRequest) {
     if (!token) return errorResponse("سجّل الدخول أولًا لإرسال طلبك.", 401);
 
     const contentLength = Number(request.headers.get("content-length") ?? "0");
-    if (contentLength > 16_384) return errorResponse("حجم بيانات الطلب أكبر من المسموح.", 413);
+    if (Number.isFinite(contentLength) && contentLength > MAX_REQUEST_BODY_BYTES) {
+      return errorResponse("حجم بيانات الطلب أكبر من المسموح.", 413);
+    }
 
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
     const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -44,7 +48,29 @@ export async function POST(request: NextRequest) {
 
     let rawBody: unknown;
     try {
-      rawBody = await request.json();
+      const reader = request.body?.getReader();
+      if (!reader) return errorResponse("بيانات الطلب غير صالحة.", 400);
+
+      const chunks: Uint8Array[] = [];
+      let totalBytes = 0;
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        totalBytes += value.byteLength;
+        if (totalBytes > MAX_REQUEST_BODY_BYTES) {
+          await reader.cancel().catch(() => undefined);
+          return errorResponse("حجم بيانات الطلب أكبر من المسموح.", 413);
+        }
+        chunks.push(value);
+      }
+
+      const bodyBytes = new Uint8Array(totalBytes);
+      let offset = 0;
+      for (const chunk of chunks) {
+        bodyBytes.set(chunk, offset);
+        offset += chunk.byteLength;
+      }
+      rawBody = JSON.parse(new TextDecoder().decode(bodyBytes));
     } catch {
       return errorResponse("بيانات الطلب غير صالحة.", 400);
     }
