@@ -54,7 +54,7 @@ declare
 begin
  if tg_op = 'INSERT' then
    select o.customer_id, o.total_amount into v_order_customer, v_order_total
-   from public.orders as o where o.id = new.order_id for key share;
+   from public.orders as o where o.id = new.order_id for share;
    if not found then raise exception 'Payment order does not exist'; end if;
    if v_order_customer is null or v_order_customer is distinct from new.customer_id then
      raise exception 'Payment customer does not own this order';
@@ -109,3 +109,20 @@ drop trigger if exists payment_ledger_entries_append_only on public.payment_ledg
 create trigger payment_ledger_entries_append_only
 before update or delete on public.payment_ledger_entries
 for each row execute function public.wisal_reject_payment_ledger_mutation();
+
+-- Once a payment intent exists, customer ownership and order total are frozen.
+create or replace function public.wisal_prevent_paid_order_snapshot_change()
+returns trigger language plpgsql set search_path='' as $$
+begin
+ if (new.customer_id is distinct from old.customer_id or new.total_amount is distinct from old.total_amount)
+   and exists (select 1 from public.payment_intents as p where p.order_id = old.id) then
+   raise exception 'Order customer and total are locked after payment initiation';
+ end if;
+ return new;
+end;
+$$;
+revoke all on function public.wisal_prevent_paid_order_snapshot_change() from public,anon,authenticated;
+drop trigger if exists orders_payment_snapshot_guard on public.orders;
+create trigger orders_payment_snapshot_guard
+before update on public.orders
+for each row execute function public.wisal_prevent_paid_order_snapshot_change();
