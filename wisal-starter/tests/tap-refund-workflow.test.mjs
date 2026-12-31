@@ -28,3 +28,12 @@ test("refund state changes are service-role only and sandbox constrained", () =>
   assert.match(migration, /grant execute on function public\.wisal_apply_tap_refund_event[\s\S]*?to service_role/);
   assert.doesNotMatch(migration, /WISAL_LAUNCH_APPROVED\s*=/);
 });
+
+
+test("refund event lock order matches reservation order and journal reversal requires a completed refund", () => {
+  const intentLock = migration.indexOf("from public.payment_intents\n  where id=v_payment_intent_id\n  for update");
+  const refundLock = migration.indexOf("from public.payment_refunds\n  where id=p_refund_id\n  for update");
+  assert.ok(intentLock >= 0 && refundLock > intentLock);
+  assert.match(migration, /Only a verified completed refund may post a reversal journal/);
+  assert.match(migration, /provider_refund_id=p_provider_refund_id[\s\S]*?status='refunded'/);
+});
