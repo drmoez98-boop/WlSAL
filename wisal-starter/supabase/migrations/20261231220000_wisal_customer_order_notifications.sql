@@ -52,8 +52,8 @@ declare
   v_title text;
   v_message text;
 begin
-  if tg_op = 'UPDATE' and old.status is not distinct from new.status then
-    return new;
+  if tg_op = 'UPDATE' then
+    if old.status is not distinct from new.status then return new; end if;
   end if;
 
   case new.status
@@ -109,9 +109,9 @@ as $$
 declare
   v_order public.orders%rowtype;
 begin
-  if new.fulfillment_status not in ('accepted','preparing')
-     or (tg_op = 'UPDATE' and old.fulfillment_status is not distinct from new.fulfillment_status) then
-    return new;
+  if new.fulfillment_status not in ('accepted','preparing') then return new; end if;
+  if tg_op = 'UPDATE' then
+    if old.fulfillment_status is not distinct from new.fulfillment_status then return new; end if;
   end if;
 
   select * into v_order from public.orders where id = new.order_id;
