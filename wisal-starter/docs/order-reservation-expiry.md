@@ -1,9 +1,8 @@
 # WISAL unpaid reservation expiry
 
-- Each order created by `wisal_create_order_atomic` receives a 30-minute reservation expiry.
-- The server-only RPC `wisal_expire_unpaid_orders` cancels expired unpaid orders in bounded batches. The existing cancellation trigger restores reserved stock once.
-- The protected endpoint is `GET /api/internal/orders/expire`.
-- Configure the deployment environment variable `CRON_SECRET` with a long random value. The scheduler must send `Authorization: Bearer <CRON_SECRET>`.
-- Schedule the endpoint at least every 5 minutes using an approved scheduler. Do not expose the secret in client code or logs.
-- This endpoint does not collect payments or cancel paid orders.
-- Until the migration is applied and the scheduler plus secret are configured, expiry is prepared but not active.
+- Every newly created order receives a 30-minute stock reservation.
+- The server-only RPC `wisal_expire_unpaid_orders` cancels expired unpaid orders in bounded batches. The cancellation trigger restores stock exactly once.
+- The migration installs the already-available `pg_cron` extension and schedules `wisal_expire_unpaid_reservations` every five minutes.
+- The job only touches orders still pending and unpaid; paid orders are never auto-cancelled.
+- The protected endpoint `GET /api/internal/orders/expire` remains an authenticated manual fallback. It requires `CRON_SECRET` and must not be exposed to browsers.
+- This is prepared on the PR branch only. It becomes active only after the migration is reviewed and applied to the target Supabase database.
