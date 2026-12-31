@@ -52,7 +52,7 @@ A read-only query retrieved the exact recorded SQL statement arrays for the two 
 - `wisal-starter/supabase/migrations/20261231104302_wisal_order_notification_outbox_20261227000100.sql`
 - `wisal-starter/supabase/migrations/20261231104311_wisal_secure_order_lifecycle_20261227000200.sql`
 
-The restored contents are taken from `supabase_migrations.schema_migrations.statements`; no new SQL was executed on production. The repository migration directory now contains **48 SQL files**. All **39 live migration entries** now have a canonical-name source match in the repository. The remaining **nine repository-only files** are still not recorded as applied in the live ledger and must not be assumed deployed or replayed to production.
+The restored contents are taken from `supabase_migrations.schema_migrations.statements`; no new SQL was executed on production. The repository migration directory now contains **49 SQL files**. All **39 live migration entries** now have a canonical-name source match in the repository. The remaining **ten repository-only files** are still not recorded as applied in the live ledger and must not be assumed deployed or replayed to production.
 
 The two restored files are historical source recovery, not new production migrations. Their purpose is to make the migration history auditable and to support a future disposable clean-chain rehearsal. Before that rehearsal, compare their SQL with the later repository migrations that may supersede or refine these controls, and verify the full chain in an isolated Supabase-compatible database. Production schema, ledger, environment variables, launch gates, and transaction state remain unchanged.
 
