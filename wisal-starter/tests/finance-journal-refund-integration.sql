@@ -66,7 +66,7 @@ select public.wisal_apply_tap_charge_event(
 );
 reset role;
 
-do $
+do $do$
 begin
   if (select status from public.payment_intents where id='cccccccc-cccc-4ccc-8ccc-cccccccccccc') <> 'captured' then
     raise exception 'Stale charge event downgraded captured payment';
@@ -78,10 +78,10 @@ begin
     raise exception 'Late capture event posted a duplicate journal';
   end if;
 end;
-$;
+$do$;
 
 
-do $
+do $do$
 begin
   if (select status from public.payment_intents where id='cccccccc-cccc-4ccc-8ccc-cccccccccccc') <> 'captured' then
     raise exception 'Verified capture did not update payment intent';
@@ -105,7 +105,7 @@ begin
     raise exception 'Capture journal is not balanced';
   end if;
 end;
-$$;
+$do$;
 
 set role service_role;
 select public.wisal_reserve_tap_refund(
@@ -122,7 +122,7 @@ select public.wisal_apply_tap_refund_event(
 );
 reset role;
 
-do $$
+do $do$
 begin
   if (select status from public.payment_intents where id='cccccccc-cccc-4ccc-8ccc-cccccccccccc') <> 'partially_refunded' then
     raise exception 'Partial refund did not update payment intent';
@@ -134,11 +134,33 @@ begin
     raise exception 'Duplicate refund callback created duplicate reversal journal';
   end if;
 end;
-$$;
+$do$;
+
+set role service_role;
+select public.wisal_apply_tap_charge_event(
+  'cccccccc-cccc-4ccc-8ccc-cccccccccccc',
+  'ci-capture-after-partial-001',
+  'chg_CI123456',
+  'ci-payment-0001',
+  'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+  1000,'SAR','CAPTURED',repeat('d',64)
+);
+reset role;
+
+do $do$
+begin
+  if (select status from public.payment_intents where id='cccccccc-cccc-4ccc-8ccc-cccccccccccc') <> 'partially_refunded' then
+    raise exception 'Late capture event downgraded partially refunded payment';
+  end if;
+  if (select payment_status from public.orders where id='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb') <> 'partially_refunded' then
+    raise exception 'Late capture event downgraded partially refunded order';
+  end if;
+end;
+$do$;
 
 -- The reserved and completed refund total must never exceed the captured amount.
 set role service_role;
-do $$
+do $do$
 begin
   begin
     perform public.wisal_reserve_tap_refund(
@@ -149,7 +171,7 @@ begin
     if sqlerrm = 'Expected over-refund reservation to fail' then raise; end if;
   end;
 end;
-$$;
+$do$;
 select public.wisal_reserve_tap_refund(
   'cccccccc-cccc-4ccc-8ccc-cccccccccccc',600,'requested_by_customer','refund-ci-600-001'
 );
@@ -159,7 +181,7 @@ select public.wisal_apply_tap_refund_event(
 );
 reset role;
 
-do $$
+do $do$
 begin
   if (select status from public.payment_intents where id='cccccccc-cccc-4ccc-8ccc-cccccccccccc') <> 'refunded' then
     raise exception 'Full refund did not close payment intent';
@@ -180,11 +202,42 @@ begin
     raise exception 'One or more capture/refund journals are not balanced';
   end if;
 end;
-$$;
+$do$;
+
+set role service_role;
+select public.wisal_apply_tap_charge_event(
+  'cccccccc-cccc-4ccc-8ccc-cccccccccccc',
+  'ci-capture-after-full-001',
+  'chg_CI123456',
+  'ci-payment-0001',
+  'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+  1000,'SAR','CAPTURED',repeat('e',64)
+);
+reset role;
+
+do $do$
+begin
+  if (select status from public.payment_intents where id='cccccccc-cccc-4ccc-8ccc-cccccccccccc') <> 'refunded' then
+    raise exception 'Late capture event downgraded fully refunded payment';
+  end if;
+  if (select payment_status from public.orders where id='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb') <> 'refunded' then
+    raise exception 'Late capture event downgraded fully refunded order';
+  end if;
+  if (select count(*) from public.wisal_journal_entries where payment_intent_id='cccccccc-cccc-4ccc-8ccc-cccccccccccc') <> 3 then
+    raise exception 'Late capture event created an extra journal after refund';
+  end if;
+  if has_function_privilege('service_role','public.wisal_apply_tap_charge_event_v1(uuid,text,text,text,uuid,bigint,text,text,text)','EXECUTE') then
+    raise exception 'Legacy charge processor remains directly executable by service_role';
+  end if;
+  if not has_function_privilege('service_role','public.wisal_apply_tap_charge_event(uuid,text,text,text,uuid,bigint,text,text,text)','EXECUTE') then
+    raise exception 'Guarded charge processor is not executable by service_role';
+  end if;
+end;
+$do$;
 
 -- Invalid journals are rejected and posted journal entries/lines are immutable.
 set role service_role;
-do $$
+do $do$
 begin
   begin
     perform public.wisal_post_balanced_journal(
@@ -209,7 +262,7 @@ begin
     if sqlerrm = 'Expected immutable journal entry rejection' then raise; end if;
   end;
 end;
-$$;
+$do$;
 reset role;
 
 select 'PASS: sandbox capture, balanced journals, refund reservation/reversal, idempotency, and immutable journal' as result;
