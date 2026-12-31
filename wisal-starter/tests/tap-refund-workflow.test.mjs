@@ -8,7 +8,7 @@ test("refund requests are private, idempotent and reserve remaining captured bal
   assert.match(migration, /create table if not exists public\.payment_refunds/);
   assert.match(migration, /revoke all on public\.payment_refunds from public, anon, authenticated/);
   assert.match(migration, /for update/);
-  assert.match(migration, /status in \('pending','accepted','refunded'\)/);
+  assert.match(migration, /status in \\('pending','accepted','refunded','unknown'\\)/);
   assert.match(migration, /Refund amount exceeds the remaining captured balance/);
   assert.match(migration, /Refund idempotency key was reused with different details/);
 });
