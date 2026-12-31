@@ -70,6 +70,10 @@ function money(minor: number, currency = "SAR") {
   return new Intl.NumberFormat("ar-SA", { style: "currency", currency, maximumFractionDigits: 2 }).format(minor / 100);
 }
 
+function moneyMajor(amount: number, currency = "SAR") {
+  return new Intl.NumberFormat("ar-SA", { style: "currency", currency, maximumFractionDigits: 2 }).format(amount);
+}
+
 function countLabel(values: Record<string, number>) {
   const entries = Object.entries(values);
   return entries.length ? entries.map(([key, value]) => (statusLabels[key] ?? labels[key] ?? key) + ": " + value).join(" · ") : "لا توجد سجلات";
@@ -229,13 +233,13 @@ export default function AdminFinancePanel() {
             <div className="mt-3 space-y-2">{data.costSnapshots.slice(0, 10).map((snapshot) => <div key={snapshot.id} className="border-b border-[#edf0ec] pb-2 text-sm">
               <div className="flex flex-wrap justify-between gap-2">
                 <strong>طلب {snapshot.order_id.slice(0, 8)} · كمية {snapshot.quantity}</strong>
-                <span dir="ltr" className="font-bold">سعر العميل {money(Number(snapshot.customer_price), snapshot.currency)}</span>
+                <span dir="ltr" className="font-bold">سعر العميل {moneyMajor(Number(snapshot.customer_price), snapshot.currency)}</span>
               </div>
               <div className="mt-1 grid gap-1 text-xs text-[#71817a] sm:grid-cols-2">
                 <span>المورد: {snapshot.supplier_id.slice(0, 8)}</span>
-                <span dir="ltr">توريد {money(Number(snapshot.supplier_supply_price), snapshot.currency)}</span>
-                <span dir="ltr">شحن {money(Number(snapshot.shipping_cost), snapshot.currency)} · جمارك {money(Number(snapshot.customs_cost), snapshot.currency)}</span>
-                <span dir="ltr">تكاليف أخرى {money(Number(snapshot.other_costs), snapshot.currency)} · هامش وِصال {money(Number(snapshot.wisal_margin), snapshot.currency)}</span>
+                <span dir="ltr">توريد {moneyMajor(Number(snapshot.supplier_supply_price), snapshot.currency)}</span>
+                <span dir="ltr">شحن {moneyMajor(Number(snapshot.shipping_cost), snapshot.currency)} · جمارك {moneyMajor(Number(snapshot.customs_cost), snapshot.currency)}</span>
+                <span dir="ltr">تكاليف أخرى {moneyMajor(Number(snapshot.other_costs), snapshot.currency)} · هامش وِصال {moneyMajor(Number(snapshot.wisal_margin), snapshot.currency)}</span>
               </div>
             </div>)}</div>}
         </div>
