@@ -20,7 +20,7 @@ export function buildTapChargeHashstring(charge, secretKey) {
     ? charge.reference.gateway : "";
   const paymentReference = typeof charge.reference?.payment === "string"
     ? charge.reference.payment : "";
-  const createdValue = charge.transaction?.created;
+  const createdValue = charge.transaction?.created ?? charge.created;
   const created = createdValue === undefined || createdValue === null
     ? "" : String(createdValue);
   const amountValue = typeof charge.amount === "number" || typeof charge.amount === "string"

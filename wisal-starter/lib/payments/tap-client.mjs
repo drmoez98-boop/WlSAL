@@ -133,6 +133,7 @@ export async function createTapSandboxCharge({
     currency: result.currency,
     checkoutUrl: checkoutUrl ?? null,
     reference: result.reference ?? null,
+    merchantId: typeof result.merchant?.id === "string" ? result.merchant.id : null,
     liveMode: false,
   });
 }
@@ -160,6 +161,7 @@ export async function createTapSandboxRefund({
   if (!["duplicate", "fraudulent", "requested_by_customer"].includes(reason)) throw new TypeError("Unsupported Tap refund reason");
   const idempotent = safeIdempotencyKey(idempotencyKey);
   const requestedAmount = sarAmount(amount);
+  const base = publicBaseUrl(env);
   const result = await tapRequest("/refunds/", {
     method: "POST",
     env,
@@ -170,9 +172,10 @@ export async function createTapSandboxRefund({
       currency: "SAR",
       reason,
       reference: { idempotent },
+      post: { url: base + "/api/payments/tap/refund-webhook" },
     },
   });
-  if (result.charge_id !== id || result.currency !== "SAR" || sarAmount(result.amount) !== requestedAmount) {
+  if (typeof result.id !== "string" || !result.id.startsWith("re_") || result.charge_id !== id || result.currency !== "SAR" || sarAmount(result.amount) !== requestedAmount) {
     throw new Error("Tap refund response does not match the requested charge or amount");
   }
   return Object.freeze({
@@ -181,5 +184,29 @@ export async function createTapSandboxRefund({
     status: result.status,
     amount: result.amount,
     currency: result.currency,
+    reference: result.reference ?? null,
+    merchantId: typeof result.merchant?.id === "string" ? result.merchant.id : null,
+    liveMode: false,
+  });
+}
+
+
+export async function retrieveTapSandboxRefund({ refundId, env = process.env, fetchImpl = fetch }) {
+  const id = safeId(refundId, "refundId");
+  if (!id.startsWith("re_")) throw new TypeError("Invalid Tap refund ID");
+  const result = await tapRequest("/refunds/" + encodeURIComponent(id), { env, fetchImpl });
+  if (result.id !== id || result.object !== "refund" || result.currency !== "SAR" ||
+      typeof result.charge_id !== "string" || !result.charge_id.startsWith("chg_")) {
+    throw new Error("Tap refund response does not match the requested refund");
+  }
+  return Object.freeze({
+    id: result.id,
+    chargeId: result.charge_id,
+    status: result.status,
+    amount: result.amount,
+    currency: result.currency,
+    reference: result.reference ?? null,
+    merchantId: typeof result.merchant?.id === "string" ? result.merchant.id : null,
+    liveMode: false,
   });
 }

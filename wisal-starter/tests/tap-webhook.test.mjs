@@ -61,3 +61,18 @@ test("Tap sandbox config fails closed unless explicit sandbox and test key are p
 test("Tap sandbox configuration never accepts a live key", () => {
   assert.throws(() => getTapSandboxConfig({ TAP_ENV: "live", TAP_MERCHANT_SECRET_KEY: "sk_live_real" }));
 });
+
+
+test("Tap refund webhook hashstring accepts the refund created timestamp", () => {
+  const refund = {
+    id: "re_test_123",
+    amount: 7.25,
+    currency: "SAR",
+    status: "REFUNDED",
+    created: "1760000000123",
+    reference: { gateway: "gw_refund", payment: "pay_refund", idempotent: "wisal:refund:123" },
+  };
+  const hash = buildTapChargeHashstring(refund, secret);
+  assert.equal(verifyTapChargeWebhook(refund, hash, secret), true);
+  assert.equal(verifyTapChargeWebhook({ ...refund, amount: 7.26 }, hash, secret), false);
+});
