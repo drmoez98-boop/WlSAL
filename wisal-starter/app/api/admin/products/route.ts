@@ -106,8 +106,8 @@ export async function PATCH(request: NextRequest) {
   try {
     if (action === "supplier_status") {
       const id = typeof input.supplierId === "string" ? input.supplierId : "";
-      const status = input.status;
-      if (!UUID.test(id) || !["pending", "approved", "rejected"].includes(String(status))) {
+      const status = typeof input.status === "string" ? input.status : "";
+      if (!UUID.test(id) || !["pending", "approved", "rejected"].includes(status)) {
         return fail("راجع معرّف المورد والحالة المطلوبة.", 400);
       }
       const { data, error } = await auth.admin.from("suppliers")
