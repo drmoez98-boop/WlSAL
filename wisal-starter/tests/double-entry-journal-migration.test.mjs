@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
-const migration = await readFile(new URL("../supabase/migrations/20261231200000_wisal_double_entry_journal_foundation.sql", import.meta.url), "utf8");
+const migration = await readFile(new URL("../supabase/migrations/20261231240001_wisal_double_entry_journal_foundation.sql", import.meta.url), "utf8");
 
 test("double-entry journal foundation has a controlled chart of accounts", () => {
   assert.match(migration, /create table if not exists public\.wisal_ledger_accounts/);
