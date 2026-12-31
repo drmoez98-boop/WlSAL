@@ -23,8 +23,12 @@ export default function CustomerAccountPage() {
 
     const isRecovery = new URLSearchParams(window.location.search).get("recovery") === "1";
     if (isRecovery) {
+      // The callback query is external state; initialize the recovery form once on mount.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setMode("recovery");
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setRecoveryReady(true);
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setMessage("اكتب كلمة المرور الجديدة لحسابك.");
     }
 
