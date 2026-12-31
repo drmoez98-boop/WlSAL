@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
 set -euo pipefail
-: "${DATABASE_URL:?DATABASE_URL must point to the disposable CI PostgreSQL service}"
+: "\${DATABASE_URL:?DATABASE_URL must point to the disposable CI PostgreSQL service}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 MIGRATIONS="$ROOT/supabase/migrations"
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$ROOT/tests/concurrency-fixture.sql"
 python3 - "$MIGRATIONS/20261231210000_wisal_atomic_order_creation_and_stock_reservation.sql" "$ROOT/tests/atomic-checkout-function.sql" <<'PY'
 import pathlib, re, sys
 source = pathlib.Path(sys.argv[1]).read_text()
-match = re.search(r"create or replace function public\\.wisal_create_order_atomic\\([\\s\\S]*?\\n\\$\\$;", source, re.I)
+match = re.search(r"create or replace function public\.wisal_create_order_atomic\([\s\S]*?\n\$\$;", source, re.I)
 if not match:
     raise SystemExit("Could not extract the production atomic checkout function")
-pathlib.Path(sys.argv[2]).write_text(match.group(0) + "\\n")
+pathlib.Path(sys.argv[2]).write_text(match.group(0) + "\n")
 PY
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$ROOT/tests/atomic-checkout-function.sql"
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$MIGRATIONS/20261231235900_wisal_concurrent_checkout_idempotency.sql"
@@ -27,25 +27,25 @@ seed() {
 }
 call_sql() {
   local key="$1"
-  printf "select pg_sleep(0.4); set role service_role; select public.wisal_create_order_atomic('11111111-1111-4111-8111-111111111111','%s', '[{\\"product_id\\":\\"33333333-3333-4333-8333-333333333333\\",\\"quantity\\":1}]'::jsonb, 'Test address 123','Riyadh','North','966500000000');\\n" "$key"
+  printf "select pg_sleep(0.4); set role service_role; select public.wisal_create_order_atomic('11111111-1111-4111-8111-111111111111','%s', '[{\"product_id\":\"33333333-3333-4333-8333-333333333333\",\"quantity\":1}]'::jsonb, 'Test address 123','Riyadh','North','966500000000');\n" "$key"
 }
 echo "Testing same customer/request-key race..."
 seed 5
-call_sql "same-request-key-0001" | psql "$DATABASE_URL" -X -A -t -v ON_ERROR_STOP=1 > /tmp/wisal-race-a.out & A=$!
-call_sql "same-request-key-0001" | psql "$DATABASE_URL" -X -A -t -v ON_ERROR_STOP=1 > /tmp/wisal-race-b.out & B=$!
+call_sql "same-request-key-0001" | psql "$DATABASE_URL" -X -q -A -t -v ON_ERROR_STOP=1 > /tmp/wisal-race-a.out & A=$!
+call_sql "same-request-key-0001" | psql "$DATABASE_URL" -X -q -A -t -v ON_ERROR_STOP=1 > /tmp/wisal-race-b.out & B=$!
 wait "$A"; wait "$B"
 ID_A="$(tail -n 1 /tmp/wisal-race-a.out | tr -d '[:space:]')"
 ID_B="$(tail -n 1 /tmp/wisal-race-b.out | tr -d '[:space:]')"
 [[ -n "$ID_A" && "$ID_A" == "$ID_B" ]] || { echo "Same-key calls returned different/empty IDs"; cat /tmp/wisal-race-a.out /tmp/wisal-race-b.out; exit 1; }
-COUNT="$(psql "$DATABASE_URL" -X -A -t -c 'select count(*) from public.orders' | tr -d '[:space:]')"
-STOCK="$(psql "$DATABASE_URL" -X -A -t -c "select stock from public.products where id='33333333-3333-4333-8333-333333333333'" | tr -d '[:space:]')"
+COUNT="$(psql "$DATABASE_URL" -X -q -A -t -c 'select count(*) from public.orders' | tr -d '[:space:]')"
+STOCK="$(psql "$DATABASE_URL" -X -q -A -t -c "select stock from public.products where id='33333333-3333-4333-8333-333333333333'" | tr -d '[:space:]')"
 [[ "$COUNT" == "1" && "$STOCK" == "4" ]] || { echo "Same-key invariant failed: orders=$COUNT stock=$STOCK"; exit 1; }
 echo "PASS: same key returned $ID_A twice; one order; stock=4."
 
 echo "Testing different-key race for the last stock unit..."
 seed 1
-call_sql "different-request-key-0001" | psql "$DATABASE_URL" -X -A -t -v ON_ERROR_STOP=1 > /tmp/wisal-race-c.out 2>/tmp/wisal-race-c.err & C=$!
-call_sql "different-request-key-0002" | psql "$DATABASE_URL" -X -A -t -v ON_ERROR_STOP=1 > /tmp/wisal-race-d.out 2>/tmp/wisal-race-d.err & D=$!
+call_sql "different-request-key-0001" | psql "$DATABASE_URL" -X -q -A -t -v ON_ERROR_STOP=1 > /tmp/wisal-race-c.out 2>/tmp/wisal-race-c.err & C=$!
+call_sql "different-request-key-0002" | psql "$DATABASE_URL" -X -q -A -t -v ON_ERROR_STOP=1 > /tmp/wisal-race-d.out 2>/tmp/wisal-race-d.err & D=$!
 set +e
 wait "$C"; RC_C=$?
 wait "$D"; RC_D=$?
@@ -55,7 +55,7 @@ if [[ "$RC_C" -eq 0 && "$RC_D" -eq 0 ]] || [[ "$RC_C" -ne 0 && "$RC_D" -ne 0 ]];
   cat /tmp/wisal-race-c.err /tmp/wisal-race-d.err
   exit 1
 fi
-COUNT="$(psql "$DATABASE_URL" -X -A -t -c 'select count(*) from public.orders' | tr -d '[:space:]')"
-STOCK="$(psql "$DATABASE_URL" -X -A -t -c "select stock from public.products where id='33333333-3333-4333-8333-333333333333'" | tr -d '[:space:]')"
+COUNT="$(psql "$DATABASE_URL" -X -q -A -t -c 'select count(*) from public.orders' | tr -d '[:space:]')"
+STOCK="$(psql "$DATABASE_URL" -X -q -A -t -c "select stock from public.products where id='33333333-3333-4333-8333-333333333333'" | tr -d '[:space:]')"
 [[ "$COUNT" == "1" && "$STOCK" == "0" ]] || { echo "Last-stock invariant failed: orders=$COUNT stock=$STOCK"; exit 1; }
 echo "PASS: exactly one last-stock request succeeded; one order; stock=0."
