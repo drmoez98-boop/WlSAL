@@ -4,6 +4,14 @@
 -- authenticated callers intentionally do not hold table-level privileges for
 -- internal supplier-cost columns. Each RPC retains an auth.uid() admin guard
 -- and explicit EXECUTE is already denied to PUBLIC and anon.
+-- Admin UI calls now go through a server-only route that validates the
+-- bearer session and profiles.role before using the server-only service client.
+-- These SECURITY DEFINER RPCs are no longer callable through the exposed Data API.
+REVOKE ALL ON FUNCTION public.admin_update_supplier_status(uuid, text) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.wisal_admin_list_products() FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.wisal_admin_save_product(uuid, numeric, numeric, numeric, numeric, text, text, text) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.wisal_admin_set_product_active(uuid, boolean) FROM PUBLIC, anon, authenticated;
+
 ALTER FUNCTION public.wisal_is_admin() SECURITY INVOKER;
 ALTER FUNCTION public.wisal_is_supplier_for(uuid) SECURITY INVOKER;
 
