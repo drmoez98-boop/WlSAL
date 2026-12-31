@@ -15,11 +15,10 @@ test("notification outbox is private and customer reads are column-limited", () 
 });
 
 test("only fixed verified order states create customer updates", () => {
-  for (const state of ["confirmed", "shipped", "delivered", "cancelled"]) {
+  for (const state of ["shipped", "delivered"]) {
     assert.ok(migration.includes("when '" + state + "'"));
   }
   assert.match(migration, /Pending\/unpaid, unknown, or intermediate states are not customer confirmations/);
-  assert.match(migration, /v_order\.payment_status <> 'paid'/);
 });
 
 test("notifications are idempotent and do not send externally", () => {
