@@ -69,8 +69,8 @@ export async function POST(request: NextRequest) {
   if (!body || typeof body !== "object" || Array.isArray(body)) return fail("بيانات الاسترداد غير صالحة.", 400);
   const input = body as Record<string, unknown>;
   const paymentIntentId = typeof input.paymentIntentId === "string" ? input.paymentIntentId : "";
-  const amountMinor = input.amountMinor;
-  const reason = input.reason;
+  const amountMinor = typeof input.amountMinor === "number" ? input.amountMinor : Number.NaN;
+  const reason = typeof input.reason === "string" ? input.reason : "";
   const idempotencyKey = typeof input.idempotencyKey === "string" ? input.idempotencyKey.trim() : "";
   if (!UUID.test(paymentIntentId) || !Number.isSafeInteger(amountMinor) || Number(amountMinor) <= 0 ||
       !["duplicate", "fraudulent", "requested_by_customer"].includes(String(reason)) ||
