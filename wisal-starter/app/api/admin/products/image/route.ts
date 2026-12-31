@@ -44,14 +44,14 @@ export async function POST(request: NextRequest) {
     if (profile?.role !== "admin") return fail("اعتماد صور المنتجات من اختصاص إدارة وِصال.", 403);
 
     const { data: product, error: productError } = await admin
-      .from("products").select("id,draft_image_path").eq("id", body.productId).maybeSingle();
+      .from("products").select("id,supplier_id,draft_image_path").eq("id", body.productId).maybeSingle();
     if (productError) return fail("تعذر تحميل بيانات المنتج.", 503);
     if (!product?.draft_image_path) return fail("لا توجد صورة بانتظار الاعتماد لهذا المنتج.", 404);
 
     const path = product.draft_image_path;
     const segments = path.split("/");
     if (segments.length !== 3 || segments.some((segment) => !segment || segment === "." || segment === "..") ||
-      segments[1] !== product.id) {
+      segments[0] !== product.supplier_id || segments[1] !== product.id) {
       return fail("مسار الصورة المسجل غير صالح.", 409);
     }
 
