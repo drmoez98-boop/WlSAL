@@ -122,3 +122,16 @@ A read-only check against the linked Supabase production project confirmed:
 - These are point-in-time counts and privilege checks, not proof of backup/recovery or end-to-end hosted authentication.
 
 The four RLS-enabled/no-policy advisor findings remain on private order/payment tables; direct browser SELECT was verified false for payment_intents and order_status_history. Do not add broad browser policies merely to silence these informational findings.
+
+
+## 10. Catalog and partner readiness — read-only check, 2026-12-31
+
+The production catalog is not launch-ready yet:
+- Approved suppliers: 2, both are `marketplace_supplier`; no restaurant, grocery, or cafe partner records currently exist.
+- Products: 3 total, 0 active, 0 currently publishable.
+- All 3 products lack a customer-facing price and storefront image; 2 also lack a storefront description. All 3 have an internal supplier supply price.
+- Active categories: 8.
+- Local order-intake requests: 0.
+- No catalog values were edited or published during this audit.
+
+Operational gate: do not activate the marketplace or local-service ordering until an authorized admin reviews supplier/product data, assigns customer prices using the approved cost-plus model, completes customer-safe descriptions/images, and explicitly publishes the eligible listings. Do not expose supplier identity or internal supply costs in the storefront. Restaurant/grocery operations also require real partner onboarding and delivery-company arrangements before activation.
