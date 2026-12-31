@@ -100,7 +100,7 @@ The following is an engineering status snapshot, not legal approval or permissio
 
 - [x] Customer account signup/login/password-recovery UI and strict callback allowlist are merged to `main` (PR #118, commit `725ac9eb47a5473684b92d648981d6aabe7918e227d119f6d126e1b14445d449`). The exact main push build completed successfully (run `52988115988`).
 - [ ] Hosted Supabase Auth acceptance is still pending; no real user sign-up, email, or password reset was performed.
-- [x] PR #124 was squash-merged as commit `8090dfbbc51be7ab1a755a3cc44062c2b4dae082f3c46feed8d2b36072132d80`; local customer service-request intake now also fails closed unless `WISAL_LOCAL_REQUESTS_ENABLED` is explicitly `true`.
+- [x] PR #124 was squash-merged as commit `8090dfbbc51be7ab1a755a3cc44062c2b4dae082f3c46feed8d2b36072132d80`; local customer service-request intake now also fails closed unless `WISAL_LOCAL_REQUEST_INTAKE_ENABLED` is explicitly `true`.
 - [x] Order creation remains fail-closed behind `WISAL_ORDER_INTAKE_ENABLED` (PR #123 merged).
 - [x] Tap checkout code remains sandbox-only behind `WISAL_CHECKOUT_MODE=sandbox`, with provider-side charge verification and signed webhook checks. No live Tap mode or live merchant credentials are configured by this work.
 - [x] PR #125 was squash-merged as commit `87cc00e96fe51eaead8bdf5bc0150ffe0451c2fe173b2753196ccf52dc3ddcab`; it adds the concurrency/idempotency migration and PostgreSQL 17 CI harness to `main`. The migration is code only and has NOT been applied to production.
@@ -128,7 +128,7 @@ The order-intake and local-request gates remain closed unless their separate env
 ## 17. Dual launch-approval gate — 2026-12-31
 
 - [x] PR #126 was squash-merged to `main` as `9c45f70fd4e4bd64a3603fda6964e0974caad94e19dddee105e6d74d82a9fbcb` after both GitHub Actions jobs passed (ESLint, automated tests, delivery tests, Next.js build, PostgreSQL 17 concurrency and backup/restore smoke tests).
-- [x] Both customer-facing intake routes now require the independent global flag `WISAL_LAUNCH_APPROVED=true` AND their route-specific flag (`WISAL_ORDER_INTAKE_ENABLED=true` or `WISAL_LOCAL_REQUESTS_ENABLED=true`). Missing or non-literal values keep the routes closed with HTTP 503 before auth or database writes.
+- [x] Both customer-facing intake routes now require the independent global flag `WISAL_LAUNCH_APPROVED=true` AND their route-specific flag (`WISAL_ORDER_INTAKE_ENABLED=true` or `WISAL_LOCAL_REQUEST_INTAKE_ENABLED=true`). Missing or non-literal values keep the routes closed with HTTP 503 before auth or database writes.
 - [x] No environment variables were enabled by this change. The production database still shows zero orders, order items, payment intents, payment events, and local order requests.
 - [ ] The main push build for the PR #126 merge is queued. Vercel still reports deployment rate limiting (retry in 24 hours); no live deployment is confirmed.
 
@@ -188,3 +188,31 @@ This addendum records code-review findings and must not be read as a release app
 - No production migrations, checkout activation, customer order intake, real refunds, supplier payouts, or courier dispatch.
 - Leaked-password protection remains a Supabase Auth configuration blocker; the current Security Advisor reports it disabled.
 - The private payment tables intentionally remain inaccessible to browser roles; do not add permissive RLS policies merely to silence informational advisor findings.
+
+
+## 19. Current engineering and internal-operations status — 2027-01-01
+
+This section supersedes older deployment/test snapshots above where they conflict. It records engineering evidence only; it is not a legal, tax, provider, or launch approval.
+
+### Internal functions available in the application code
+- [x] Administrator authentication and role verification, supplier application review, supplier approval/rejection, product moderation, storefront pricing/cost review, and product image moderation.
+- [x] Supplier sign-in, profile editing, product draft creation/update, stock entry, and image submission. Product publication remains an administrator-controlled action.
+- [x] Restaurant and grocery partner types are supported by the partner registration route; restaurant/grocery catalog entries use the existing product workflow. Dedicated restaurant menu/POS integrations are not claimed.
+- [x] Administrator review of local customer service requests, status changes, and private internal notes. This workflow is manual; it does not confirm a merchant, create a paid order, dispatch a courier, or collect money.
+- [x] Administrator order and supplier fulfillment status panels, subject to the payment/status rules enforced by server routes.
+- [x] Read-only finance and reconciliation dashboard; it does not post, collect, refund, or pay out from the dashboard.
+
+### Latest automated evidence
+- [x] PR #155 merged to main as `e8b80b26a322a86c63f1d98c5c3d1e67800e180149a524f4119433331efc0f29`.
+- [x] PR #155 GitHub Actions run #513 succeeded: migration-version guard, ESLint, regression tests, delivery tests, Next.js build, disposable PostgreSQL concurrency tests, and backup/restore smoke test.
+- [x] Supabase project status was read as `ACTIVE_HEALTHY`; security advisor still reports one warning: leaked-password protection disabled.
+- [ ] Enable leaked-password protection from Supabase Authentication settings when supported by the project's plan; re-run the security advisor afterward.
+- [ ] Full ordered migration-chain rehearsal against a disposable Supabase-compatible baseline remains outstanding. Existing CI PostgreSQL tests apply selected migrations and do not prove every historical migration can be replayed from an empty Supabase baseline.
+- [ ] Hosted authentication and role-isolation acceptance remains outstanding because the latest Vercel deployment status is rate-limited. CI success is not a hosted deployment.
+- [ ] Vercel environment-variable values and the live production deployment have not been independently verified from the available connection.
+
+### Transaction and release boundary
+- Customer order intake requires both `WISAL_LAUNCH_APPROVED=true` and `WISAL_ORDER_INTAKE_ENABLED=true`.
+- Local service-request intake requires both `WISAL_LAUNCH_APPROVED=true` and `WISAL_LOCAL_REQUEST_INTAKE_ENABLED=true`.
+- The example environment file keeps all three flags false. Do not enable them for production until legal entity, banking, merchant approval, supplier/merchant contracts, delivery coverage, customer terms/privacy/refund policies, support procedures, and explicit owner launch approval are all confirmed.
+- Real collection, refunds, supplier payouts, split settlement, and courier dispatch remain disabled. Internal dashboard availability does not authorize customer transactions.
