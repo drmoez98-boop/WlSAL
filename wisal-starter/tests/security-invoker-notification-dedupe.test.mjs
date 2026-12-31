@@ -9,20 +9,20 @@ const migration = await readFile(
 
 test("admin and RLS helper RPCs are changed to SECURITY INVOKER", () => {
   for (const signature of [
-    "admin_update_supplier_status(uuid, text)",
-    "wisal_admin_list_products()",
-    "wisal_admin_save_product(uuid, numeric, numeric, numeric, numeric, text, text, text)",
-    "wisal_admin_set_product_active(uuid, boolean)",
-    "wisal_is_admin()",
-    "wisal_is_supplier_for(uuid)",
+    "ALTER FUNCTION public.admin_update_supplier_status(uuid, text) SECURITY INVOKER;",
+    "ALTER FUNCTION public.wisal_admin_list_products() SECURITY INVOKER;",
+    "ALTER FUNCTION public.wisal_admin_save_product(uuid, numeric, numeric, numeric, numeric, text, text, text) SECURITY INVOKER;",
+    "ALTER FUNCTION public.wisal_admin_set_product_active(uuid, boolean) SECURITY INVOKER;",
+    "ALTER FUNCTION public.wisal_is_admin() SECURITY INVOKER;",
+    "ALTER FUNCTION public.wisal_is_supplier_for(uuid) SECURITY INVOKER;",
   ]) {
-    assert.match(migration, new RegExp("ALTER FUNCTION public\\." + signature.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\$&") + " SECURITY INVOKER", "i"));
+    assert.ok(migration.includes(signature), "missing hardening statement: " + signature);
   }
 });
 
 test("one idempotent in-app trigger handles every customer-visible order state", () => {
   for (const state of ["confirmed", "shipped", "delivered", "cancelled"]) {
-    assert.match(migration, new RegExp("WHEN '" + state + "' THEN"));
+    assert.ok(migration.includes("WHEN '" + state + "' THEN"));
   }
   assert.match(migration, /ON CONFLICT \(idempotency_key\) DO NOTHING/i);
   assert.match(migration, /'in_app'/i);
