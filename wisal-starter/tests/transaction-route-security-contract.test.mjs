@@ -63,6 +63,6 @@ test("browser payment redirect never confirms or changes payment state; expiry e
 
 test("Tap refund webhook validates numeric Content-Length before reading the body", async () => {
   const route = await read("../app/api/payments/tap/refund-webhook/route.ts");
-  assert.ok(route.includes('declaredLength && /^\\\\d+$/.test(declaredLength)'));
+  assert.ok(route.includes('declaredLength && /^\\d+$/.test(declaredLength)'));
   assert.match(route, /total > 64 \* 1024/);
 });
