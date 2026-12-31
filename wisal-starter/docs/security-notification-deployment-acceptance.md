@@ -24,11 +24,11 @@ Use a disposable PostgreSQL/Supabase test project with the exact migration chain
 5. Retrying the same request key returns the same order and does not reserve stock twice.
 6. Expiring an unpaid reservation restores stock exactly once; paid orders are never expired or released.
 7. Replaying the same order status/fulfilment transition does not create duplicate notifications.
-8. Pending/unpaid orders create no confirmation notification. A paid order entering preparation creates one customer-safe in-app update. Shipped/delivered messages are emitted only from the order-level verified state transitions.
+8. No confirmation or preparation messages are sent. Only the order-level shipped/delivered transitions create in-app delivery-progress updates.
 9. Customer-facing messages contain no supplier identity, sourcing data, supplier prices, margin, or internal notes.
 
 ## Notification behavior
-The outbox is an in-app feed only. It does not send email/SMS/WhatsApp. The customer account can read only the six explicitly granted display columns for rows matching its authenticated user ID. Service-side triggers write fixed Arabic messages and unique idempotency keys.
+The outbox is an in-app feed only. It does not send email/SMS/WhatsApp. To respect WISAL's limited-contact policy, it records only delivery-progress and delivery-completion updates; it does not send order-confirmation or preparation messages. The customer account can read only the six explicitly granted display columns for rows matching its authenticated user ID. Service-side triggers write fixed Arabic messages and unique idempotency keys.
 
 ## Vercel / live-flow acceptance
 Vercel's last reported blocker was the Free-plan daily deployment cap (`api-deployments-free-per-day`). Do not retry deployments until the quota resets; do not upgrade the plan automatically. Once Preview is available, validate:
