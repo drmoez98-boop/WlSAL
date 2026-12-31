@@ -55,3 +55,15 @@ A read-only query retrieved the exact recorded SQL statement arrays for the two 
 The restored contents are taken from `supabase_migrations.schema_migrations.statements`; no new SQL was executed on production. The repository migration directory now contains **48 SQL files**. All **39 live migration entries** now have a canonical-name source match in the repository. The remaining **nine repository-only files** are still not recorded as applied in the live ledger and must not be assumed deployed or replayed to production.
 
 The two restored files are historical source recovery, not new production migrations. Their purpose is to make the migration history auditable and to support a future disposable clean-chain rehearsal. Before that rehearsal, compare their SQL with the later repository migrations that may supersede or refine these controls, and verify the full chain in an isolated Supabase-compatible database. Production schema, ledger, environment variables, launch gates, and transaction state remain unchanged.
+
+
+## Notification recipient integrity follow-up — 2027-01-01
+
+A further read-only schema comparison found that the live `order_notification_outbox` table has its `order_id` foreign key but **does not** have the intended `recipient_user_id -> auth.users(id)` foreign key declared by the later notification-table definition. The table currently has zero rows, so the orphan check returned zero as well.
+
+A new pending migration, `20270101060000_wisal_notification_recipient_foreign_key.sql`, was added to the repository. It:
+- checks for orphaned recipient IDs before changing the schema;
+- aborts safely if any orphan exists;
+- adds the foreign key with `ON DELETE RESTRICT` only when absent.
+
+The disposable PostgreSQL integration fixture and runner now test both a valid recipient and rejection of an orphan recipient. This migration is **not applied to production**. It must pass CI and the complete migration review before a separate, backed-up production migration is considered.
