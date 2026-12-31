@@ -153,3 +153,15 @@ Outstanding advisor findings:
 - Twelve unused-index notices remain. No indexes were dropped: current order volume is zero, so usage counters are not sufficient evidence for safe removal.
 
 These checks are metadata/grant/policy audits, not an authenticated end-to-end test with real customer/supplier/admin sessions. Hosted auth and user-isolation acceptance remain open.
+
+
+## 12. Reservation expiry scheduler verification — 2026-12-31
+
+Read-only production inspection confirmed the unpaid-reservation cleanup is scheduled in Supabase pg_cron:
+- Job: `wisal-expire-unpaid-reservations`
+- Schedule: every five minutes (`*/5 * * * *`)
+- Active: true
+- Command: `select public.wisal_expire_unpaid_orders(100);`
+- The latest 10 recorded executions all reported `succeeded`; the latest observed execution completed at 2026-12-31 14:50 UTC.
+
+The HTTP fallback endpoint remains protected by `CRON_SECRET`. No cron configuration or production rows were modified during this verification. Successful scheduled execution confirms the scheduler invokes the expiry routine; prior rollback-only tests separately verified unpaid stock release and paid-order exclusion.
