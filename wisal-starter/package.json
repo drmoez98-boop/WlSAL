@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "test": "node --test"
+    "test": "node --test",
+    "delivery:test": "node --experimental-strip-types --experimental-default-type=module scripts/test-delivery-status.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.110.5",
