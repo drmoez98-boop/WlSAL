@@ -15,6 +15,7 @@ PY
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$ROOT/tests/atomic-checkout-function.sql"
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "grant execute on function public.wisal_create_order_atomic(uuid,text,jsonb,text,text,text,text) to service_role"
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$MIGRATIONS/20261231235900_wisal_concurrent_checkout_idempotency.sql"
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$MIGRATIONS/20270101030000_wisal_atomic_admin_order_status.sql"
 seed() {
   local stock="$1"
   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "
@@ -60,3 +61,4 @@ COUNT="$(psql "$DATABASE_URL" -X -q -A -t -c 'select count(*) from public.orders
 STOCK="$(psql "$DATABASE_URL" -X -q -A -t -c "select stock from public.products where id='33333333-3333-4333-8333-333333333333'" | tr -d '[:space:]')"
 [[ "$COUNT" == "1" && "$STOCK" == "0" ]] || { echo "Last-stock invariant failed: orders=$COUNT stock=$STOCK"; exit 1; }
 echo "PASS: exactly one last-stock request succeeded; one order; stock=0."
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$ROOT/tests/atomic-order-status-integration.sql"
