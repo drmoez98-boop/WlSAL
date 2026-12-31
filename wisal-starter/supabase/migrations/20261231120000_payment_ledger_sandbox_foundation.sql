@@ -66,7 +66,8 @@ begin
    return new;
  end if;
 
- if new.order_id is distinct from old.order_id
+ if new.provider is distinct from old.provider
+   or new.order_id is distinct from old.order_id
    or new.customer_id is distinct from old.customer_id
    or new.amount_minor is distinct from old.amount_minor
    or new.currency is distinct from old.currency
@@ -74,6 +75,17 @@ begin
    or new.idempotency_key is distinct from old.idempotency_key
    or new.order_snapshot is distinct from old.order_snapshot then
    raise exception 'Payment order snapshot is immutable';
+ end if;
+ if old.provider_charge_id is not null and new.provider_charge_id is distinct from old.provider_charge_id then
+   raise exception 'Provider charge ID cannot be replaced once assigned';
+ end if;
+ if new.status is distinct from old.status and not (
+   (old.status = 'pending' and new.status in ('initiated','captured','failed','expired')) or
+   (old.status = 'initiated' and new.status in ('captured','failed','expired')) or
+   (old.status = 'captured' and new.status in ('partially_refunded','refunded','disputed')) or
+   (old.status = 'partially_refunded' and new.status in ('refunded','disputed'))
+ ) then
+   raise exception 'Invalid payment status transition: % -> %', old.status, new.status;
  end if;
  new.updated_at = now();
  return new;
@@ -84,3 +96,16 @@ drop trigger if exists payment_intents_snapshot_immutable on public.payment_inte
 create trigger payment_intents_snapshot_immutable
 before insert or update on public.payment_intents
 for each row execute function public.wisal_guard_payment_snapshot_immutable();
+
+-- Financial ledger is append-only: corrections are represented by compensating entries.
+create or replace function public.wisal_reject_payment_ledger_mutation()
+returns trigger language plpgsql set search_path='' as $$
+begin
+ raise exception 'Payment ledger entries are append-only';
+end;
+$$;
+revoke all on function public.wisal_reject_payment_ledger_mutation() from public,anon,authenticated;
+drop trigger if exists payment_ledger_entries_append_only on public.payment_ledger_entries;
+create trigger payment_ledger_entries_append_only
+before update or delete on public.payment_ledger_entries
+for each row execute function public.wisal_reject_payment_ledger_mutation();
