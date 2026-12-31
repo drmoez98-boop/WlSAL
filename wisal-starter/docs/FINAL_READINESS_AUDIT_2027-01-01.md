@@ -1,57 +1,63 @@
-# WISAL final readiness audit — 2027-01-01
+# WISAL readiness audit — 2027-01-01 (post-PR #146)
 
 ## Scope and release boundary
 
-This is a repository-side audit snapshot, not a declaration of legal, payment, or production-launch approval. The owner has reopened repository integration and Vercel deployment attempts. GitHub merges and CI are permitted; the current Vercel check is blocked by the account build-rate limit, and no successful new production deployment has been verified. No payment activation, customer checkout, supplier payout, or courier dispatch is authorized by this document.
+This is an evidence-based engineering and operational readiness snapshot, not legal, payment-provider, or production-launch approval. Repository integration is active. GitHub CI is passing on the latest audited main commit, but the Vercel check is still failing because the connected Vercel account hit its build-rate limit. No new Preview or Production deployment has been verified.
+
+No real customer checkout, payment collection, refund execution, supplier payout, courier dispatch, or live order intake is approved. Keep these capabilities disabled until legal, commercial, hosted acceptance, and explicit launch gates are satisfied.
+
+## GitHub and CI evidence
+
+- PRs #138–#143 are merged. PR #143 implements atomic admin order status/audit-history updates and atomic supplier fulfillment history.
+- PR #146 is merged: https://github.com/drmoez98-boop/WlSAL/pull/146. It adds disposable PostgreSQL integration coverage for the double-entry journal, Tap capture posting, Tap refund reservation/reversal, duplicate idempotency, partial/full refund state, over-refund rejection, and journal immutability. The test migrations run only against a disposable CI PostgreSQL service; PR #146 does not apply them to live Supabase.
+- Main push CI run #490 for merge commit `3fc36588dab0c1b37658363174360709e0112838821c85e789fd719ad7cb274c` passed both jobs: ESLint, automated regression tests, delivery core tests, Next.js build, and disposable PostgreSQL multi-session checkout/restore integration.
+- The combined GitHub commit status still reports Vercel failure with the account build-rate-limit target. GitHub build success is not hosted deployment success.
 
 ## Live Supabase observations (read-only, 2027-01-01)
 
-- Project status: `ACTIVE_HEALTHY` (PostgreSQL 17, eu-central-1).
-- Live row counts at audit time: `orders=0`, `payment_intents=0`, `payment_events=0`, `payment_ledger_entries=0`, `order_notification_outbox=0`.
-- Live migration history currently ends at `20261231134300_wisal_security_invoker_and_notification_dedupe`.
-- The repository migrations for double-entry journals, Tap capture journal posting, Tap refunds, and private order cost snapshots are NOT applied: live `wisal_journal_entries`, `payment_refunds`, and `wisal_order_item_cost_snapshots` do not exist. Do not report these accounting/refund features as deployed.
-- The live migration ledger uses several timestamp/name aliases compared with repository migration filenames. Do not replay the repository migration directory blindly; first reconcile the exact applied SQL and schema state, then rehearse the full ordered chain on a disposable database.
-- The four Security Advisor RLS/no-policy findings (`order_status_history`, `payment_events`, `payment_intents`, `payment_ledger_entries`) were checked against effective table privileges. Both `anon` and `authenticated` have no SELECT, INSERT, UPDATE, or DELETE table privileges on all four tables. Do not add broad policies merely to silence the advisory.
-- Supabase Security Advisor still reports leaked-password protection disabled. This requires an owner-level Auth dashboard setting and plan eligibility check; it is not safely repairable with SQL.
-- Performance and health advisors returned no findings at this audit snapshot.
+- Project: `morcqcrhfpwrmmrrmhoa`, status previously confirmed ACTIVE_HEALTHY, PostgreSQL 17, eu-central-1.
+- Current migration history ends at `20261231210046_wisal_atomic_admin_order_status`. This includes the live atomic order-status migration; older live migration versions use timestamp/name aliases relative to repository filenames. Do not replay the repository migration directory blindly.
+- Live schema probe confirms `payment_ledger_entries` exists, but `wisal_journal_entries`, `payment_refunds`, and `wisal_order_item_cost_snapshots` do not exist. The double-entry journal, Tap refund workflow, and private order cost snapshots are therefore repository/CI capabilities only, not deployed production features.
+- Previous read-only audit found no real orders, payment intents, payment events, ledger entries, or notification outbox rows. No live payment transaction has been performed.
+- Current Supabase issue scan (warning severity) reports leaked-password protection disabled. This requires an owner-level Auth dashboard setting and plan eligibility check; it is not a SQL migration.
+- Earlier RLS/no-policy warnings were reviewed against effective grants. Do not add broad public policies merely to silence advisories; keep sensitive tables inaccessible to anon/authenticated roles.
+- A full ordered migration-chain rehearsal against a disposable database, including exact alias reconciliation and restore testing, remains outstanding. Do not apply the journal/refund/cost migrations to production until that rehearsal and a separate release review pass.
 
-## Request-body hardening and CI evidence
+## Remaining engineering and hosted acceptance
 
-- PR #141 is merged to main. It adds bounded streamed JSON parsing, strict UTF-8, and content-type validation to the order-status and admin image routes, and strict UTF-8 handling to local-order request intake.
-- PR #142 is merged to main and adds the 16 KiB streamed-body guard for supplier product updates.
-- The combined PR #141 CI run #463 passed ESLint, automated regression tests, delivery core tests, Next.js build, and disposable PostgreSQL multi-session checkout/restore tests.
-- Main CI run #464 after PR #141 passed. These results establish GitHub CI/build success, not Vercel deployment success.
-- PRs #138, #139, and #140 have been merged; their features remain bounded by the documented safety gates. No percentage commission has been reintroduced.
-- PR #143 is merged to main. It replaces the separate admin order status/history writes with one service-role-only PostgreSQL transaction and moves supplier fulfillment into a server-only RPC with a private immutable history table. Both paths lock records in a consistent order, validate actor role/ownership/payment/state transitions, and write state plus audit history atomically.
-- Final PR #143 CI run #482 passed ESLint, automated regression tests, delivery core tests, Next.js build, and disposable PostgreSQL 17 integration. The PostgreSQL integration applied the new migration and verified admin/supplier transitions, rollback on audit-write failure, unpaid-order rejection, and immutable history. This is CI evidence only; the migration is not applied to the live Supabase project.
-- The API route review confirms all current request endpoints have role/session checks or provider signature verification; sensitive JSON routes have bounded streamed body parsing. Remaining CI and hosted Preview acceptance must be completed after PR #143.
+- Vercel account build-rate limit must clear; then deploy the current main commit and verify the actual Preview/Production URL.
+- Complete hosted authentication, customer/supplier/admin role isolation, and route acceptance tests against that deployment without enabling real transactions.
+- Reconcile every repository migration with the live migration ledger and schema, then rehearse the full ordered chain on a disposable PostgreSQL database. Include journal balance invariants, duplicate webhook handling, partial/full refund reservations and reversals, order-cost snapshots, and backup/restore.
+- Enable leaked-password protection if available on the project plan; otherwise document the limitation and approved compensating controls.
+- Verify that launch/order intake remains fail-closed behind both independent server-side gates: `WISAL_LAUNCH_APPROVED` and `WISAL_ORDER_INTAKE_ENABLED`. Their Vercel values are not visible through the current connection, so their live values are unverified.
 
-## Operational and commercial gaps
+## Remaining commercial, legal, and operational prerequisites
 
-- The notification outbox is in-app only. It is limited to shipped/delivered progress; no email, SMS, WhatsApp, preparation, or order-confirmation messages are sent.
-- No delivery company integration, executed service agreement, verified delivery quote, or courier settlement configuration is evidenced. The delivery adapter alone is not an operational carrier integration.
-- Saudi tax/VAT treatment, invoice issuance, provider fees, refund accounting, chargeback handling, supplier payable allocation, delivery payable allocation, and payout reconciliation still require approved rules and end-to-end test evidence.
-- Tap sandbox credentials are not configured; no sandbox API transaction has been executed.
-- CI now applies the selected double-entry journal, Tap capture-posting, and Tap refund migrations to disposable PostgreSQL and tests balanced capture journals, duplicate webhook idempotency, partial/full refunds, over-refund rejection, and journal immutability. This is not yet a full migration-chain rehearsal: reconcile the live timestamp aliases, run the entire ordered repository migration chain plus backup/restore, and obtain separate release approval before applying any financial migration to live Supabase.
-- Merchant legal entity, owner/KYC, provider eligibility, supplier contracts/KYC, courier contract, and legal review of customer terms/privacy remain external prerequisites.
-
-## Release acceptance checklist
-
-- [x] Run lint, automated tests, delivery tests, production build, and disposable-PostgreSQL concurrency/restore tests on the combined main branch after PR #143.
-- [x] Integrate the body-limit hardening into main after CI review.
-- [ ] Resolve the Vercel account build-rate limit and verify the resulting Preview/Production deployment; GitHub CI is not a substitute.
-- [ ] Complete hosted auth and role-isolation acceptance on Preview without enabling real transactions.
-- [ ] Reconcile timestamp aliases and complete a disposable full-chain migration rehearsal including journal balancing, duplicate idempotency, refund reservation/reversal, order-cost snapshots, and restore test.
-- [ ] Enable leaked-password protection if the project plan supports it; otherwise document the plan limitation and compensating controls.
-- [ ] Obtain Saudi legal/accounting review for VAT, invoices, marketplace fund flow, refunds, consumer terms, privacy, and partner contracts.
-- [ ] Contract and test a licensed delivery provider, including quotes, status callbacks, proof of delivery, cancellation, and settlement.
-- [ ] Obtain Tap written eligibility and configure sandbox credentials in the approved server-side secret store; execute sandbox-only end-to-end payment/refund tests.
-- [ ] Keep all real collection, refunds, payouts, and live order acceptance disabled until explicit launch approval and all external prerequisites are complete.
+- Saudi legal entity, commercial registration/licensing, owner/authorized-signatory KYC, business bank account, and written authority/contract with the Saudi partner.
+- Tap written merchant eligibility, merchant onboarding, server-side sandbox credentials, and sandbox-only end-to-end capture/refund verification.
+- Saudi VAT/tax treatment, invoice issuance, provider fees, chargebacks, refund policy, supplier payable allocation, delivery payable allocation, and payout reconciliation reviewed by qualified Saudi legal/accounting advisers.
+- Executed supplier agreements/KYC and approved partner onboarding process.
+- Contract with an appropriately licensed delivery provider; validate service scope, pricing, callbacks, proof of delivery, cancellations, and settlement.
+- Review customer terms, privacy notice, complaints, returns/refunds, and merchant disclosures for Saudi requirements.
+- Notification outbox remains in-app only; no verified email/SMS/WhatsApp provider integration is evidenced.
 
 ## Commercial rules to preserve
 
 - No percentage commission model. Do not reintroduce the historical 3% migration or 10%/15% commission framing.
-- Customer price is supplier supply price + approved shipping/customs/other costs + WISAL margin.
-- Supplier identity, source URL, supplier cost, and internal margin must never be exposed in customer-facing product or notification responses.
+- Customer price = internal supplier supply price + approved shipping/customs/other costs + WISAL margin.
+- Never expose supplier identity, source URL, supplier cost, or internal margin in customer-facing product or notification responses.
 - Prepaid-only at launch; no cash on delivery; no order confirmation before verified payment.
 - Customer contact is restricted to delivery progress, damage, or non-arrival handling.
+
+## Release acceptance checklist
+
+- [x] PR #146 merged; main CI run #490 passed lint, automated tests, delivery tests, Next.js build, and disposable PostgreSQL concurrency/restore integration.
+- [x] Live atomic admin order-status migration is present in Supabase migration history.
+- [ ] Vercel rate limit resolved; hosted deployment verified.
+- [ ] Hosted auth and role-isolation acceptance passed.
+- [ ] Full migration-chain reconciliation and disposable rehearsal, including finance/refund/cost snapshots and restore, passed.
+- [ ] Leaked-password protection enabled or plan limitation and compensating controls documented.
+- [ ] Saudi legal/accounting and commercial documents reviewed and evidenced.
+- [ ] Licensed courier agreement and end-to-end delivery integration verified.
+- [ ] Tap merchant eligibility and sandbox end-to-end tests completed.
+- [ ] Real-money collection, refunds, payouts, and live order acceptance remain disabled until explicit launch approval.
