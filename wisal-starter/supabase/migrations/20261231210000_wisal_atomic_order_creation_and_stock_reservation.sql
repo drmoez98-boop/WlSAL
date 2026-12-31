@@ -10,7 +10,7 @@ alter table public.orders
   add column if not exists items_subtotal numeric(12,2) not null default 0,
   add column if not exists delivery_amount numeric(12,2) not null default 0,
   add column if not exists tax_amount numeric(12,2) not null default 0,
-  add column if not exists updated_at timestamptz not null default now();
+  add column if not exists updated_at timestamptz not null default now(),\n  add column if not exists stock_released_at timestamptz;
 
 create unique index if not exists orders_checkout_request_key_uidx
   on public.orders(checkout_request_key) where checkout_request_key is not null;
@@ -216,20 +216,31 @@ language plpgsql
 security definer
 set search_path = ''
 as $$
+declare
+  v_claimed uuid;
 begin
-  if old.status is distinct from new.status and new.status = 'cancelled' then
-    update public.products p
-      set stock = coalesce(p.stock,0) + lines.quantity
-      from (
-        select oi.product_id, sum(oi.quantity)::integer as quantity
-        from public.order_items oi
-        where oi.order_id = new.id
-        group by oi.product_id
-      ) lines
-      where p.id = lines.product_id;
-    update public.order_items
-      set fulfillment_status = 'cancelled'
-      where order_id = new.id and fulfillment_status <> 'completed';
+  if old.status is distinct from new.status
+     and new.status = 'cancelled'
+     and new.payment_status <> 'paid'
+     and new.stock_released_at is null then
+    update public.orders
+      set stock_released_at = now()
+      where id = new.id and stock_released_at is null
+      returning id into v_claimed;
+    if v_claimed is not null then
+      update public.products p
+        set stock = coalesce(p.stock,0) + lines.quantity
+        from (
+          select oi.product_id, sum(oi.quantity)::integer as quantity
+          from public.order_items oi
+          where oi.order_id = new.id
+          group by oi.product_id
+        ) lines
+        where p.id = lines.product_id;
+      update public.order_items
+        set fulfillment_status = 'cancelled'
+        where order_id = new.id and fulfillment_status <> 'completed';
+    end if;
   end if;
   return new;
 end;
