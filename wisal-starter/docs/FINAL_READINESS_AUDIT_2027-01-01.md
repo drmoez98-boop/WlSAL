@@ -1,4 +1,4 @@
-# WISAL readiness audit — 2027-01-01 (post-PR #146)
+# WISAL readiness audit — 2027-01-01 (post-PR #147)
 
 ## Scope and release boundary
 
@@ -10,6 +10,7 @@ No real customer checkout, payment collection, refund execution, supplier payout
 
 - PRs #138–#143 are merged. PR #143 implements atomic admin order status/audit-history updates and atomic supplier fulfillment history.
 - PR #146 is merged: https://github.com/drmoez98-boop/WlSAL/pull/146. It adds disposable PostgreSQL integration coverage for the double-entry journal, Tap capture posting, Tap refund reservation/reversal, duplicate idempotency, partial/full refund state, over-refund rejection, and journal immutability. The test migrations run only against a disposable CI PostgreSQL service; PR #146 does not apply them to live Supabase.
+- PR #147 is merged: https://github.com/drmoez98-boop/WlSAL/pull/147. It adds a monotonic Tap charge-event guard so stale events cannot downgrade captured, partially refunded, refunded, or disputed payments. Genuine late captures from failed/expired intents remain reviewable; captures against cancelled orders mark both payment intent and order payment state disputed without reopening the order. CI run #501 passed PostgreSQL integration for these cases, lint, regression tests, delivery tests, and Next.js build. The migration remains unapplied to live Supabase.
 - Main push CI run #490 for merge commit `3fc36588dab0c1b37658363174360709e0112838821c85e789fd719ad7cb274c` passed both jobs: ESLint, automated regression tests, delivery core tests, Next.js build, and disposable PostgreSQL multi-session checkout/restore integration.
 - The combined GitHub commit status still reports Vercel failure with the account build-rate-limit target. GitHub build success is not hosted deployment success.
 
@@ -51,7 +52,7 @@ No real customer checkout, payment collection, refund execution, supplier payout
 
 ## Release acceptance checklist
 
-- [x] PR #146 merged; main CI run #490 passed lint, automated tests, delivery tests, Next.js build, and disposable PostgreSQL concurrency/restore integration.
+- [x] PR #146 finance integration and PR #147 monotonic Tap webhook guard merged; PR #147 CI run #501 passed lint, automated tests, delivery tests, Next.js build, and disposable PostgreSQL integration.
 - [x] Live atomic admin order-status migration is present in Supabase migration history.
 - [ ] Vercel rate limit resolved; hosted deployment verified.
 - [ ] Hosted auth and role-isolation acceptance passed.
