@@ -61,3 +61,15 @@ No live payment, collection, refund, supplier payout, or customer order processi
 - [ ] Delivery-provider quotes and Saudi tax/invoice rules remain unconfigured; checkout continues to fail closed when delivery/tax is not represented in the verified order total.
 - [ ] Supabase Auth leaked-password protection remains disabled. Four RLS/no-policy advisories relate to service-role-only tables; SQL privilege checks confirmed anon/authenticated have no SELECT/INSERT/UPDATE/DELETE grants on those tables. The remaining warning requires the project owner's Auth configuration and plan eligibility.
 - [ ] Vercel deployment remains blocked by the account's daily deployment limit; GitHub CI success does not prove the production domain deployed these commits.
+
+
+## Verified update — 2027-01-01 (finance operations)
+
+- [x] PR #135 extended the admin-only read-only finance panel to show refund requests, double-entry journals, account names, and debit/credit balance checks. It gracefully reports new accounting tables as unavailable until their migrations are deployed.
+- [x] PR #136 added immutable private cost snapshots at atomic order creation: supplier supply price, shipping, customs, other costs, WISAL margin, customer price, supplier/product/order references, and quantity.
+- [x] Cost snapshots are stored in a separate RLS-protected table with no anon/authenticated grants; only the service-role admin finance API reads them. Customer and supplier order responses do not select or expose these values.
+- [x] Product pricing formula was verified in the admin pricing migration: customer price is the sum of supplier supply price, shipping, customs, other costs, and WISAL margin. These snapshots preserve the exact components at order time for future settlement allocation.
+- [x] PR #136 CI passed: ESLint, 121 automated tests, delivery tests, Next.js build, and disposable PostgreSQL concurrency integration.
+- [ ] Supplier payable, deferred WISAL margin, and operational-cost allocation journals are not yet posted automatically. The snapshots preserve the basis, but allocation and refund reversals after fulfillment still require a complete approved lifecycle.
+- [ ] Delivery quotes, delivery partner settlement, VAT/tax calculation, invoice rules, provider fees, and payout reconciliation remain unimplemented or unconfigured. No rates, provider costs, or legal tax treatment are assumed.
+- [ ] The new migrations remain repository-only and have not been applied to production. No production payment, refund, order, or payout operation was performed.
