@@ -21,7 +21,7 @@ const MAX_IMAGE_APPROVAL_BODY_BYTES = 2_048;
 
 async function readLimitedJson(request: NextRequest): Promise<unknown | null | "too_large"> {
   const declaredLength = request.headers.get("content-length");
-  if (declaredLength && /^\\d+$/.test(declaredLength) && Number(declaredLength) > MAX_IMAGE_APPROVAL_BODY_BYTES) return "too_large";
+  if (declaredLength && /^\d+$/.test(declaredLength) && Number(declaredLength) > MAX_IMAGE_APPROVAL_BODY_BYTES) return "too_large";
   const reader = request.body?.getReader();
   if (!reader) return null;
   const chunks: Uint8Array[] = [];
@@ -54,10 +54,12 @@ export async function POST(request: NextRequest) {
     const token = authorization.startsWith("Bearer ") ? authorization.slice(7).trim() : "";
     if (!token) return fail("سجّل الدخول بحساب الإدارة.", 401);
 
-    if (!/^application\\/json(?:\\s*;|$)/i.test(request.headers.get("content-type") ?? "")) return fail("أرسل بيانات الاعتماد بصيغة JSON.", 415);
+    if (!/^application\/json(?:\s*;|$)/i.test(request.headers.get("content-type") ?? "")) return fail("أرسل بيانات الاعتماد بصيغة JSON.", 415);
     const body = await readLimitedJson(request);
     if (body === "too_large") return fail("حجم بيانات الاعتماد أكبر من المسموح.", 413);
-    if (!body || typeof body.productId !== "string" || !/^[0-9a-f-]{36}$/i.test(body.productId)) {
+    if (!body || typeof body !== "object" || Array.isArray(body)) return fail("بيانات الاعتماد غير صالحة.", 400);
+    const input = body as { productId?: unknown };
+    if (typeof input.productId !== "string" || !/^[0-9a-f-]{36}$/i.test(input.productId)) {
       return fail("معرّف المنتج غير صالح.", 400);
     }
 
@@ -78,7 +80,7 @@ export async function POST(request: NextRequest) {
     if (profile?.role !== "admin") return fail("اعتماد صور المنتجات من اختصاص إدارة وِصال.", 403);
 
     const { data: product, error: productError } = await admin
-      .from("products").select("id,supplier_id,draft_image_path").eq("id", body.productId).maybeSingle();
+      .from("products").select("id,supplier_id,draft_image_path").eq("id", input.productId).maybeSingle();
     if (productError) return fail("تعذر تحميل بيانات المنتج.", 503);
     if (!product?.draft_image_path) return fail("لا توجد صورة بانتظار الاعتماد لهذا المنتج.", 404);
 
