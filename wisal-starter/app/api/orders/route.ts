@@ -53,7 +53,7 @@ export async function POST(request: NextRequest) {
   const auth = await authenticate(request);
   if ("response" in auth) return auth.response;
   if (auth.role !== "customer") return fail("إنشاء الطلب متاح لحسابات العملاء فقط.", 403);
-  if (!/^application\\/json(?:\\s*;|$)/i.test(request.headers.get("content-type") ?? "")) {
+  if (!/^application\/json(?:\s*;|$)/i.test(request.headers.get("content-type") ?? "")) {
     return fail("أرسل بيانات الطلب بصيغة JSON.", 415);
   }
   let body: unknown;
@@ -74,7 +74,7 @@ export async function POST(request: NextRequest) {
         Number((item as Record<string, unknown>).quantity) < 1 ||
         Number((item as Record<string, unknown>).quantity) > 999) ||
       address.length < 5 || address.length > 300 || city.length < 2 || city.length > 80 ||
-      district.length < 2 || district.length > 80 || !/^\\+?[0-9]{8,15}$/.test(phone) ||
+      district.length < 2 || district.length > 80 || !/^\+?[0-9]{8,15}$/.test(phone) ||
       requestKey.length < 16 || requestKey.length > 128) {
     return fail("راجع المنتجات والكميات وبيانات التوصيل.", 400);
   }
