@@ -141,7 +141,11 @@ export async function POST(request: NextRequest) {
 
     if (latest?.status === "initiated" && latest.provider_charge_id) {
       const existing = await retrieveTapSandboxCharge({ chargeId: latest.provider_charge_id });
-      if (existing.currency !== "SAR" || Number(existing.amount).toFixed(2) !== (amountMinor / 100).toFixed(2)) {
+      const existingReference = existing.reference as Record<string, unknown> | null;
+      if (existing.liveMode || existing.currency !== "SAR" ||
+          Number(existing.amount).toFixed(2) !== (amountMinor / 100).toFixed(2) ||
+          existingReference?.order !== orderId ||
+          existingReference?.idempotent !== latest.idempotency_key) {
         return fail("Existing Tap payment does not match the order.", 409);
       }
       if (existing.status === "CAPTURED") {
