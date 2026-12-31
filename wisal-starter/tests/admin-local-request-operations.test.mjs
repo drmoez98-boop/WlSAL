@@ -53,7 +53,7 @@ test("admin local request PATCH enforces its body limit while streaming, includi
   const source = await readFile(routeUrl, "utf8");
   assert.match(source, /const MAX_PATCH_BODY_BYTES = 8_192/);
   assert.match(source, /async function readLimitedJson\(request: NextRequest\)/);
-  assert.match(source, /declaredLength > MAX_PATCH_BODY_BYTES/);
+  assert.match(source, /Number\(declaredLength\) > MAX_PATCH_BODY_BYTES/);
   assert.match(source, /totalBytes > MAX_PATCH_BODY_BYTES/);
   assert.match(source, /await reader\.cancel\(\)/);
   assert.match(source, /const body = await readLimitedJson\(request\)/);

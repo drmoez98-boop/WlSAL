@@ -80,7 +80,7 @@ export async function POST(request: NextRequest) {
         bodyBytes.set(chunk, offset);
         offset += chunk.byteLength;
       }
-      rawBody = JSON.parse(new TextDecoder().decode(bodyBytes));
+      rawBody = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bodyBytes));
     } catch {
       return errorResponse("بيانات الطلب غير صالحة.", 400);
     }

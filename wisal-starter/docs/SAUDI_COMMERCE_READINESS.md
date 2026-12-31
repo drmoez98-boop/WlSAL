@@ -163,3 +163,28 @@ Do not set any of the three launch flags until formal legal/tax/merchant/deliver
 5. Enable the global launch flag and the relevant route-specific flags only after the owner confirms the official start date.
 
 **Important boundary:** The only owner-held paperwork wait-state tracked here is commercial registration and the business bank account. This does not waive mandatory provider underwriting, applicable licensing, consumer-protection, tax, privacy, or delivery requirements. Those must be satisfied where applicable, and engineering must prepare them in parallel rather than using them as reasons to stop all work. The production system remains fail-closed until the final activation sequence; no live charges or real customer orders are to be initiated early.
+
+
+## 16. Engineering continuation snapshot — 2026-12-31 (internal branch only)
+
+This addendum records code-review findings and must not be read as a release approval.
+
+### Security hardening under review (not merged; tests not yet run)
+- A non-production branch, `security/api-request-body-limits`, adds bounded streaming JSON parsing and strict UTF-8 validation to order-status updates, admin product-image approval, customer local-request intake, supplier product creation, admin local-request updates, and order creation parsing. It also corrects numeric `Content-Length` validation and extends source-contract tests.
+- A separate branch, `security/supplier-product-update-body-limit`, adds a 16 KiB streaming body limit and strict UTF-8 parsing to supplier product updates, replacing unbounded `request.json()`.
+- These changes have not been merged, deployed, or executed through CI. Review branch diffs and run the complete workflow before considering them accepted.
+
+### Additional code-review findings
+- The main-branch supplier product creation and admin local-request update parsers had bounded streams but used permissive UTF-8 decoding and permissive numeric header parsing; branch hardening addresses both.
+- The main-branch order creation parser was stream-bounded but used permissive UTF-8 decoding; branch hardening makes decoding fatal on malformed UTF-8.
+- Delivery status normalization and transition guards exist, but no licensed courier provider, verified service-area coverage, quote, contract, credentials, or dispatch integration has been supplied. Therefore delivery remains an adapter/interface foundation, not an operational delivery service.
+- The customer notification outbox is in-app only and restricted to delivery-progress/completion events; no external SMS, email, or WhatsApp delivery is configured. This matches the current limited-contact rule but requires hosted acceptance tests.
+- The current public privacy and terms pages explicitly describe themselves as preliminary and require legal review and completion of the actual operator identity, data retention/rights, complaint, refund, tax, invoice, and seller-of-record details before commercial use.
+- Double-entry journal, Tap capture/refund, and immutable order-cost snapshot SQL files dated 2027-01-01 are repository-only future migrations at this snapshot. They are not in the live migration history and must not be applied to production without schema reconciliation, isolated PostgreSQL tests, backup/restore verification, and explicit approval.
+- Refund RPC review: both the admin refund route and refund webhook pass the seven named arguments required by the repository-only future refund migration. This is a source-level match only; the migration remains unapplied and still needs isolated database execution tests.
+
+### Explicit hold points
+- No PR creation/merge or Vercel action while deployment work is frozen.
+- No production migrations, checkout activation, customer order intake, real refunds, supplier payouts, or courier dispatch.
+- Leaked-password protection remains a Supabase Auth configuration blocker; the current Security Advisor reports it disabled.
+- The private payment tables intentionally remain inaccessible to browser roles; do not add permissive RLS policies merely to silence informational advisor findings.

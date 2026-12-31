@@ -12,6 +12,6 @@ test("local request intake enforces the body limit even without a Content-Length
   assert.match(source, /totalBytes \+= value\.byteLength/);
   assert.match(source, /totalBytes > MAX_REQUEST_BODY_BYTES/);
   assert.match(source, /reader\.cancel\(\)/);
-  assert.match(source, /new TextDecoder\(\)\.decode\(bodyBytes\)/);
+  assert.match(source, /new TextDecoder\("utf-8", \{ fatal: true \}\)\.decode\(bodyBytes\)/);
   assert.doesNotMatch(source, /await request\.json\(\)/, "unbounded request.json() must not be used");
 });
