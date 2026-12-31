@@ -66,7 +66,6 @@ export default function MarketplacePage() {
           <nav className="flex flex-wrap items-center gap-4 text-sm font-bold text-[#52645f]">
             <Link href="/#services">خدمات الشبكة</Link>
             <Link href="/restaurants">المطاعم</Link>
-            <Link href="/cafes">المقاهي</Link>
             <Link href="/supplier">بوابة الشركاء</Link>
           </nav>
         </div>
