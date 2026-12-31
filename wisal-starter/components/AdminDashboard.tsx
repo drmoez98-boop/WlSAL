@@ -56,11 +56,12 @@ export default function AdminDashboard() {
   const [message, setMessage] = useState("");
 
   const loadData = useCallback(async () => {
-    if (!supabase) return;
+    const client = supabase;
+    if (!client) return;
     setLoading(true);
     const [supplierResult, productResult] = await Promise.all([
-      supabase.from("suppliers").select("id,user_id,store_name,business_type,city,country,phone,description,status,created_at").order("created_at", { ascending: false }),
-      supabase.rpc("wisal_admin_list_products"),
+      client.from("suppliers").select("id,user_id,store_name,business_type,city,country,phone,description,status,created_at").order("created_at", { ascending: false }),
+      client.rpc("wisal_admin_list_products"),
     ]);
     if (supplierResult.error || productResult.error) {
       setMessage(
@@ -72,7 +73,7 @@ export default function AdminDashboard() {
       const listedProducts = (productResult.data ?? []) as Product[];
       const productsWithPreviews = await Promise.all(listedProducts.map(async (product) => {
         if (!product.draft_image_path) return { ...product, draft_image_preview_url: null };
-        const { data: preview } = await supabase.storage
+        const { data: preview } = await client.storage
           .from("product-drafts")
           .createSignedUrl(product.draft_image_path, 300);
         return { ...product, draft_image_preview_url: preview?.signedUrl ?? null };
