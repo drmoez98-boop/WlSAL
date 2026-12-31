@@ -57,17 +57,23 @@ declare
   v_subtotal numeric(12,2) := 0;
   v_line_total numeric(12,2);
   v_count integer;
-  v_inserted integer := 0;
 begin
   if p_customer_id is null or p_request_key is null
      or length(p_request_key) < 16 or length(p_request_key) > 128
-     or p_items is null or jsonb_typeof(p_items) is distinct from 'array'
-     or jsonb_array_length(p_items) < 1 or jsonb_array_length(p_items) > 40
+     or p_items is null
      or length(trim(coalesce(p_delivery_address,''))) < 5
      or length(trim(coalesce(p_delivery_city,''))) < 2
      or length(trim(coalesce(p_delivery_district,''))) < 2
-     or p_customer_phone !~ '^\+?[0-9]{8,15}$' then
+     or p_customer_phone is null
+     or p_customer_phone !~ '^\\+?[0-9]{8,15}$' then
     raise exception 'Invalid order request' using errcode = '22023';
+  end if;
+
+  if jsonb_typeof(p_items) is distinct from 'array' then
+    raise exception 'Invalid order items' using errcode = '22023';
+  end if;
+  if jsonb_array_length(p_items) < 1 or jsonb_array_length(p_items) > 40 then
+    raise exception 'Invalid order items' using errcode = '22023';
   end if;
 
   if not exists (
