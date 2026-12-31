@@ -193,11 +193,152 @@ declare
   v_intent public.payment_intents%rowtype;
   v_duplicate boolean;
 begin
-  if p_currency <> 'SAR' or p_amount_minor <= 0
-    or p_provider_charge_id !~ '^chg_[A-Za-z0-9]+$'
-    or p_provider_event_id is null or length(p_provider_event_id) > 300
-    or p_idempotency_key is null or length(p_idempotency_key) > 128
-    or p_payload_sha256 !~ '^[a-f0-9]{64}$'
+  if p_payment_intent_id is null or p_order_id is null
+    or p_currency is distinct from 'SAR'
+    or p_amount_minor is null or p_amount_minor <= 0
+    or p_provider_charge_id is null or p_provider_charge_id !~ '^chg_[A-Za-z0-9]+
+      'CAPTURED','INITIATED','IN_PROGRESS','PENDING','TIMEDOUT','ABANDONED',
+      'FAILED','DECLINED','CANCELLED','RESTRICTED','VOID'
+    ) then
+    raise exception 'Invalid verified Tap event parameters';
+  end if;
+
+  select * into v_intent
+  from public.payment_intents
+  where id = p_payment_intent_id
+  for update;
+
+  if not found then raise exception 'Payment intent not found'; end if;
+  if v_intent.provider <> 'tap' or v_intent.environment <> 'sandbox'
+    or v_intent.order_id <> p_order_id
+    or v_intent.idempotency_key <> p_idempotency_key
+    or v_intent.amount_minor <> p_amount_minor
+    or v_intent.currency <> p_currency then
+    raise exception 'Tap event does not match the stored payment snapshot';
+  end if;
+  if v_intent.provider_charge_id is not null
+    and v_intent.provider_charge_id <> p_provider_charge_id then
+    raise exception 'Tap charge ID mismatch';
+  end if;
+
+  select exists (
+    select 1 from public.payment_events
+    where provider = 'tap' and provider_event_id = p_provider_event_id
+  ) into v_duplicate;
+  if v_duplicate then
+    return jsonb_build_object('duplicate', true, 'status', v_intent.status);
+  end if;
+
+  -- Captured, refunded, and disputed states are terminal for charge webhooks.
+  -- Failed/expired intents may still receive a genuine late CAPTURED event,
+  -- which the original processor handles (including cancelled-order review).
+  if v_intent.status in ('captured','partially_refunded','refunded','disputed')
+    or (v_intent.status in ('failed','expired') and p_provider_status <> 'CAPTURED') then
+    insert into public.payment_events(
+      payment_intent_id,provider,provider_event_id,event_type,payload_sha256
+    ) values (
+      p_payment_intent_id,'tap',p_provider_event_id,p_provider_status,p_payload_sha256
+    ) on conflict (provider,provider_event_id) do nothing;
+
+    update public.payment_events
+    set processed_at = now()
+    where provider = 'tap' and provider_event_id = p_provider_event_id;
+
+    return jsonb_build_object(
+      'duplicate', false,
+      'ignored_stale', true,
+      'status', v_intent.status
+    );
+  end if;
+
+  return public.wisal_apply_tap_charge_event_v1(
+    p_payment_intent_id,p_provider_event_id,p_provider_charge_id,
+    p_idempotency_key,p_order_id,p_amount_minor,p_currency,
+    p_provider_status,p_payload_sha256
+  );
+end;
+$$;
+
+revoke all on function public.wisal_apply_tap_charge_event_v1(uuid,text,text,text,uuid,bigint,text,text,text)
+  from public, anon, authenticated, service_role;
+revoke all on function public.wisal_apply_tap_charge_event(uuid,text,text,text,uuid,bigint,text,text,text)
+  from public, anon, authenticated;
+grant execute on function public.wisal_apply_tap_charge_event(uuid,text,text,text,uuid,bigint,text,text,text)
+  to service_role;
+
+    or p_provider_event_id is null or length(p_provider_event_id) < 1 or length(p_provider_event_id) > 300
+    or p_idempotency_key is null or length(p_idempotency_key) < 1 or length(p_idempotency_key) > 128
+    or p_payload_sha256 is null or p_payload_sha256 !~ '^[a-f0-9]{64}
+      'CAPTURED','INITIATED','IN_PROGRESS','PENDING','TIMEDOUT','ABANDONED',
+      'FAILED','DECLINED','CANCELLED','RESTRICTED','VOID'
+    ) then
+    raise exception 'Invalid verified Tap event parameters';
+  end if;
+
+  select * into v_intent
+  from public.payment_intents
+  where id = p_payment_intent_id
+  for update;
+
+  if not found then raise exception 'Payment intent not found'; end if;
+  if v_intent.provider <> 'tap' or v_intent.environment <> 'sandbox'
+    or v_intent.order_id <> p_order_id
+    or v_intent.idempotency_key <> p_idempotency_key
+    or v_intent.amount_minor <> p_amount_minor
+    or v_intent.currency <> p_currency then
+    raise exception 'Tap event does not match the stored payment snapshot';
+  end if;
+  if v_intent.provider_charge_id is not null
+    and v_intent.provider_charge_id <> p_provider_charge_id then
+    raise exception 'Tap charge ID mismatch';
+  end if;
+
+  select exists (
+    select 1 from public.payment_events
+    where provider = 'tap' and provider_event_id = p_provider_event_id
+  ) into v_duplicate;
+  if v_duplicate then
+    return jsonb_build_object('duplicate', true, 'status', v_intent.status);
+  end if;
+
+  -- Captured, refunded, and disputed states are terminal for charge webhooks.
+  -- Failed/expired intents may still receive a genuine late CAPTURED event,
+  -- which the original processor handles (including cancelled-order review).
+  if v_intent.status in ('captured','partially_refunded','refunded','disputed')
+    or (v_intent.status in ('failed','expired') and p_provider_status <> 'CAPTURED') then
+    insert into public.payment_events(
+      payment_intent_id,provider,provider_event_id,event_type,payload_sha256
+    ) values (
+      p_payment_intent_id,'tap',p_provider_event_id,p_provider_status,p_payload_sha256
+    ) on conflict (provider,provider_event_id) do nothing;
+
+    update public.payment_events
+    set processed_at = now()
+    where provider = 'tap' and provider_event_id = p_provider_event_id;
+
+    return jsonb_build_object(
+      'duplicate', false,
+      'ignored_stale', true,
+      'status', v_intent.status
+    );
+  end if;
+
+  return public.wisal_apply_tap_charge_event_v1(
+    p_payment_intent_id,p_provider_event_id,p_provider_charge_id,
+    p_idempotency_key,p_order_id,p_amount_minor,p_currency,
+    p_provider_status,p_payload_sha256
+  );
+end;
+$$;
+
+revoke all on function public.wisal_apply_tap_charge_event_v1(uuid,text,text,text,uuid,bigint,text,text,text)
+  from public, anon, authenticated, service_role;
+revoke all on function public.wisal_apply_tap_charge_event(uuid,text,text,text,uuid,bigint,text,text,text)
+  from public, anon, authenticated;
+grant execute on function public.wisal_apply_tap_charge_event(uuid,text,text,text,uuid,bigint,text,text,text)
+  to service_role;
+
+    or p_provider_status is null
     or p_provider_status not in (
       'CAPTURED','INITIATED','IN_PROGRESS','PENDING','TIMEDOUT','ABANDONED',
       'FAILED','DECLINED','CANCELLED','RESTRICTED','VOID'
