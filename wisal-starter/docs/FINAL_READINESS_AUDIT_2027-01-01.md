@@ -110,3 +110,17 @@ All launch and transaction gates remain closed. This audit update does not apply
 - [ ] Vercel deployment completed, but actual hosted acceptance remains outstanding because the available GitHub/Supabase connections cannot inspect the deployed app's authenticated role flows or read Vercel environment values. Verify the three launch gates and server-only service-role secret scope in Vercel without changing them.
 
 No production schema, environment values, launch gates, or live transaction settings were changed during this verification. Real order intake, payment collection, refunds, payouts, and courier dispatch remain disabled.
+
+
+## Operator refresh — after PR #162 (2027-01-01)
+
+- [x] PR #162 merged to `main` as `d6ca74f56cd8c3511494cae17bd9290a48ffbf4a90638913120da9c6dc0f18ef`.
+- [x] PR #162 validation run #531 (`53043968344`) passed both `build` and `concurrency-integration`: unique migration versions, ESLint, automated regression tests, delivery tests, Next.js build, checkout concurrency, private cost snapshots, notification-recipient foreign-key behavior, and backup/restore smoke test.
+- [x] Restored the exact recorded SQL sources for both previously missing live migration history entries. The migration directory now contains 49 SQL files; all 39 live migration entries have canonical-name source matches.
+- [ ] Ten repository migrations remain absent from the live migration ledger. They are code-only and must not be assumed deployed. A full ordered migration-chain replay from a faithful Supabase-compatible baseline is still outstanding.
+- [x] Read-only production inspection found the notification outbox has zero rows, its `order_id` FK exists, and its `recipient_user_id -> auth.users(id)` FK is missing. Zero orphan recipients were found. A guarded candidate migration `20270101060000_wisal_notification_recipient_foreign_key.sql` is merged to the repository and covered by disposable PostgreSQL integration tests; it has **not** been applied to production.
+- [ ] Vercel continues to report the free-tier daily deployment cap for the new commit; no new deployment or hosted acceptance is verified from this run. Do not infer live deployment from GitHub CI.
+- [ ] Supabase Auth leaked-password protection remains disabled (one Security Advisor WARN). Five RLS-enabled/no-policy INFO findings remain intentional service-role-only controls on private history/payment tables.
+- [ ] Hosted signup/login/password recovery and customer/supplier/admin role-isolation acceptance remain outstanding. Vercel environment gate values and server-only secret scope remain unverified.
+
+No production schema, migration ledger, environment variables, launch gates, payment settings, or transaction state were changed by PR #162. Real order intake, payment collection, refunds, supplier payouts, and courier dispatch remain disabled.
