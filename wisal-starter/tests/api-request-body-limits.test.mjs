@@ -63,6 +63,13 @@ test("supplier image multipart parser bounds the streamed request before FormDat
   assert.doesNotMatch(source, /await request\.formData\(\)/);
 });
 
+test("Tap checkout remains hard-disabled until server-side delivery and tax pricing is complete", async () => {
+  const source = await readFile(new URL("payments/tap/checkout/route.ts", root), "utf8");
+  assert.match(source, /function checkoutPricingReady\(\): boolean\s*\{\s*return false;/);
+  assert.match(source, /if \(!checkoutPricingReady\(\)\)\s*\{[\s\S]*?return fail\([\s\S]*?, 503\);/);
+  assert.ok(source.indexOf("if (!checkoutPricingReady())") < source.indexOf("getTapSandboxConfig()"));
+});
+
 test("Tap sandbox checkout bounds streamed bytes and rejects malformed UTF-8 before JSON parsing", async () => {
   const source = await readFile(new URL("payments/tap/checkout/route.ts", root), "utf8");
   assert.match(source, /const MAX_BODY_BYTES = 8192/);
