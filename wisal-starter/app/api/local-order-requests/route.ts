@@ -137,7 +137,7 @@ export async function POST(request: NextRequest) {
       return errorResponse("هذه الخدمة متاحة لحسابات العملاء فقط.", 403);
     }
 
-    // Atomic per-customer quota: 5 supervised requests per rolling hour.
+    // Atomic per-customer quota: 5 supervised requests per fixed one-hour window.
     // Fail closed if the private limiter cannot be reached; never bypass the quota.
     const { data: withinQuota, error: quotaError } = await admin.rpc("wisal_consume_local_request_quota", {
       p_user_id: authData.user.id,
