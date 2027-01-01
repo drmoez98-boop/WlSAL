@@ -20,14 +20,20 @@ const MAX_REQUEST_BODY_BYTES = 16_384;
 const errorResponse = (message: string, status: number) =>
   NextResponse.json({ error: message }, { status });
 
+// Source-level release lock: local service requests stay closed until a reviewed
+// launch-readiness change explicitly opens intake after partner, delivery and support approval.
+function localRequestIntakeReady(): boolean {
+  return false;
+}
+
 export async function POST(request: NextRequest) {
-  // Local service-request intake has its own switch plus the shared official-launch approval.
-  // Keep both values false/unset until partner contracts, delivery coverage, and customer support are approved.
+  // Environment approvals remain additional controls and cannot override the source lock.
   const LOCAL_REQUEST_INTAKE_ENABLED =
+    localRequestIntakeReady() &&
     process.env.WISAL_LAUNCH_APPROVED === "true" &&
     process.env.WISAL_LOCAL_REQUEST_INTAKE_ENABLED === "true";
   if (!LOCAL_REQUEST_INTAKE_ENABLED) {
-    return errorResponse("استقبال الطلبات المحلية غير مفعّل قبل الإطلاق الرسمي.", 503);
+    return errorResponse("استقبال الطلبات المحلية متوقف حتى اكتمال اعتماد الشركاء والتوصيل والدعم والإطلاق.", 503);
   }
 
   try {

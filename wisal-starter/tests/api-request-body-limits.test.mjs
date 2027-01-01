@@ -79,3 +79,21 @@ test("Tap sandbox checkout bounds streamed bytes and rejects malformed UTF-8 bef
   assert.match(source, /new TextDecoder\("utf-8", \{ fatal: true \}\)/);
   assert.doesNotMatch(source, /request\.text\(\)/);
 });
+
+
+test("customer order intake stays hard-locked even if deployment flags are accidentally enabled", async () => {
+  const source = await readFile(new URL("orders/route.ts", root), "utf8");
+  assert.match(source, /function orderIntakeReady\(\): boolean\s*\{\s*return false;/);
+  assert.match(source, /orderIntakeReady\(\)\s*&&[\s\S]*WISAL_LAUNCH_APPROVED/);
+  assert.ok(source.indexOf("if (!CUSTOMER_ORDER_INTAKE_ENABLED)") < source.indexOf("const auth = await authenticate(request)"));
+  assert.match(source, /إنشاء الطلبات متوقف حتى اكتمال الاعتماد القانوني والتشغيلي والتسعير والدفع/);
+});
+
+
+test("local service request intake stays hard-locked if deployment flags are accidentally enabled", async () => {
+  const source = await readFile(new URL("local-order-requests/route.ts", root), "utf8");
+  assert.match(source, /function localRequestIntakeReady\(\): boolean\s*\{\s*return false;/);
+  assert.match(source, /localRequestIntakeReady\(\)\s*&&[\s\S]*WISAL_LAUNCH_APPROVED/);
+  assert.ok(source.indexOf("if (!LOCAL_REQUEST_INTAKE_ENABLED)") < source.indexOf("const contentType"));
+  assert.match(source, /استقبال الطلبات المحلية متوقف حتى اكتمال اعتماد الشركاء والتوصيل والدعم والإطلاق/);
+});
