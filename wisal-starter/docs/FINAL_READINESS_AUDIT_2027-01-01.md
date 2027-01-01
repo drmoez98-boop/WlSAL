@@ -188,3 +188,16 @@ The newly applied financial structures are internal, sandbox-only foundations. T
 - [x] The five latest recorded cron executions all succeeded.
 - [x] Rechecked production row counts: orders 0, order_items 0, local_order_requests 0, payment_intents 0, payment_events 0, payment_refunds 0, payment_ledger_entries 0, journal_entries 0, journal_lines 0.
 - [x] The expiry job is cleanup of unpaid reservations only; it does not accept orders, initiate payments, issue refunds, or dispatch delivery.
+
+
+## Operator refresh — supplier product privacy hardening and deployment gate (2027-01-01)
+
+- [x] PR #168 merged to `main` as `8675b1e50664f1fe2d26de6f3618c620a4e4db5eabf48a36f3f3bcdb2231de05`.
+- [x] PR #168 validation run #553 passed both jobs: ESLint, automated regression tests, delivery tests, Next.js build, and disposable PostgreSQL integration including raw-product-column privilege revocation.
+- [x] Main push CI run #554 passed both `build` and `concurrency-integration`.
+- [x] SupplierDashboard now requests its product list through an authenticated server API that verifies the bearer session and exact supplier ownership; the browser no longer queries raw product rows directly.
+- [x] Added migration `20270101090000_restrict_authenticated_raw_product_columns.sql` to revoke authenticated direct reads of supplier_id, raw name/description/price/image_url while preserving the customer-safe storefront fields.
+- [ ] **Production migration deliberately not applied yet.** Vercel reported `api-deployments-free-per-day` for PR #168; its preview did not deploy. Applying the column revocation before the new SupplierDashboard is deployed would break the currently hosted dashboard, which still uses the older direct read.
+- [x] Read-only production check: active, priced products = 0 at this verification time. Authenticated raw product column grants still exist until the migration is applied; no active customer product rows are currently exposed by the active-product RLS condition.
+- [ ] After Vercel's deployment cap clears, deploy main, verify supplier-owned product listing and customer storefront on the hosted deployment, then apply the column-revocation migration and read-after-write verify both safe view access and denied raw-column access.
+- [ ] Repository migration inventory is now 51 files; live Supabase migration ledger remains 48 entries until the gated product-privacy migration is safely applied. Do not bulk replay migrations.
