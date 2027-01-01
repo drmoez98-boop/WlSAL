@@ -124,3 +124,16 @@ No production schema, environment values, launch gates, or live transaction sett
 - [ ] Hosted signup/login/password recovery and customer/supplier/admin role-isolation acceptance remain outstanding. Vercel environment gate values and server-only secret scope remain unverified.
 
 No production schema, migration ledger, environment variables, launch gates, payment settings, or transaction state were changed by PR #162. Real order intake, payment collection, refunds, supplier payouts, and courier dispatch remain disabled.
+
+
+## Operator refresh — notification recipient FK applied (2027-01-01)
+
+- [x] Applied guarded migration `wisal_notification_recipient_foreign_key` to production Supabase project `morcqcrhfpwrmmrrmhoa` after confirming there were no orphan recipient IDs.
+- [x] Read-after-write verification confirms `order_notification_outbox_recipient_user_id_fkey` references `auth.users(id)` with `ON DELETE RESTRICT`; the existing order FK remains present.
+- [x] Supabase migration ledger now records version `20270101022610` for `wisal_notification_recipient_foreign_key`.
+- [x] Main push CI run #536 for commit `9010e19d14f61c9fa50e67b318dca3456f96af857ea69cecaf16e2310810ce82` passed both build and disposable PostgreSQL concurrency-integration jobs.
+- [ ] Ten repository migrations remain absent from the live ledger and require reconciliation and a full disposable ordered-chain rehearsal; do not assume they are deployed.
+- [ ] Supabase Auth leaked-password protection remains disabled (one WARN); the five RLS/no-policy INFO findings remain intentional service-role-only controls.
+- [ ] Vercel deployment and hosted acceptance remain unverified because the daily deployment cap was previously reported and current environment gate values/secret scope cannot be inspected through the available connections.
+
+This migration only strengthens referential integrity for internal notification recipients. It does not enable customer order intake, payments, refunds, supplier payouts, or courier dispatch.
