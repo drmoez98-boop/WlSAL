@@ -1,5 +1,7 @@
--- Keep legacy grocery supplier rows for history, but close direct draft-image uploads
--- to deferred grocery partners. Launch image uploads are marketplace and restaurant only.
+-- Keep legacy grocery supplier rows for history, but close direct draft-image access
+-- to deferred grocery partners. Only approved marketplace suppliers and restaurants
+-- may upload or update draft images; administrators may moderate only those same
+-- launch-scope partner objects, never legacy grocery objects.
 DROP POLICY IF EXISTS "WISAL approved suppliers upload own draft product images" ON storage.objects;
 CREATE POLICY "WISAL approved suppliers upload own draft product images"
 ON storage.objects
@@ -8,8 +10,7 @@ TO authenticated
 WITH CHECK (
   bucket_id = 'product-drafts'
   AND EXISTS (
-    SELECT 1
-    FROM public.suppliers s
+    SELECT 1 FROM public.suppliers s
     WHERE s.id::text = (storage.foldername(name))[1]
       AND s.user_id = (SELECT auth.uid())
       AND s.status = 'approved'
@@ -24,35 +25,33 @@ FOR UPDATE
 TO authenticated
 USING (
   bucket_id = 'product-drafts'
-  AND (
-    EXISTS (
-      SELECT 1
-      FROM public.suppliers s
-      WHERE s.id::text = (storage.foldername(name))[1]
-        AND s.user_id = (SELECT auth.uid())
-        AND s.status = 'approved'
-        AND s.business_type IN ('marketplace_supplier', 'restaurant')
-    )
-    OR EXISTS (
-      SELECT 1 FROM public.profiles p
-      WHERE p.id = (SELECT auth.uid()) AND p.role = 'admin'
-    )
+  AND EXISTS (
+    SELECT 1 FROM public.suppliers s
+    WHERE s.id::text = (storage.foldername(name))[1]
+      AND s.status = 'approved'
+      AND s.business_type IN ('marketplace_supplier', 'restaurant')
+      AND (
+        s.user_id = (SELECT auth.uid())
+        OR EXISTS (
+          SELECT 1 FROM public.profiles p
+          WHERE p.id = (SELECT auth.uid()) AND p.role = 'admin'
+        )
+      )
   )
 )
 WITH CHECK (
   bucket_id = 'product-drafts'
-  AND (
-    EXISTS (
-      SELECT 1
-      FROM public.suppliers s
-      WHERE s.id::text = (storage.foldername(name))[1]
-        AND s.user_id = (SELECT auth.uid())
-        AND s.status = 'approved'
-        AND s.business_type IN ('marketplace_supplier', 'restaurant')
-    )
-    OR EXISTS (
-      SELECT 1 FROM public.profiles p
-      WHERE p.id = (SELECT auth.uid()) AND p.role = 'admin'
-    )
+  AND EXISTS (
+    SELECT 1 FROM public.suppliers s
+    WHERE s.id::text = (storage.foldername(name))[1]
+      AND s.status = 'approved'
+      AND s.business_type IN ('marketplace_supplier', 'restaurant')
+      AND (
+        s.user_id = (SELECT auth.uid())
+        OR EXISTS (
+          SELECT 1 FROM public.profiles p
+          WHERE p.id = (SELECT auth.uid()) AND p.role = 'admin'
+        )
+      )
   )
 );
