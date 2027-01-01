@@ -43,6 +43,7 @@ test("Tap checkout remains sandbox-only and binds the charge to the authenticate
 
 test("Tap webhook requires signature, provider-side retrieval and exact payment-intent matching", async () => {
   const route = await read("../app/api/payments/tap/webhook/route.ts");
+  assert.match(route, /WISAL_CHECKOUT_MODE !== "sandbox"/);
   assert.match(route, /verifyTapChargeWebhook\(charge, hashstring, config\.secretKey\)/);
   assert.match(route, /retrieveTapSandboxCharge\(\{ chargeId: charge\.id \}\)/);
   assert.match(route, /verifiedReference\?\.order !== orderId/);
