@@ -8,29 +8,39 @@ truncate public.order_item_fulfillment_history, public.order_status_history,
 insert into auth.users(id) values
   ('11111111-1111-4111-8111-111111111111'),
   ('44444444-4444-4444-8444-444444444444'),
-  ('55555555-5555-4555-8555-555555555555');
+  ('55555555-5555-4555-8555-555555555555'),
+  ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa');
 
 insert into public.profiles(id, role) values
   ('11111111-1111-4111-8111-111111111111','customer'),
   ('44444444-4444-4444-8444-444444444444','admin'),
-  ('55555555-5555-4555-8555-555555555555','supplier');
+  ('55555555-5555-4555-8555-555555555555','supplier'),
+  ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','supplier');
 
 insert into public.suppliers(id, user_id, status)
 values ('22222222-2222-4222-8222-222222222222',
-        '55555555-5555-4555-8555-555555555555','approved');
+        '55555555-5555-4555-8555-555555555555','approved'),
+       ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+        'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','approved');
 
 insert into public.products(id,supplier_id,is_active,customer_price,stock,storefront_name,name)
 values ('33333333-3333-4333-8333-333333333333',
         '22222222-2222-4222-8222-222222222222',true,10,10,'Integration product','Integration product');
 
+insert into public.products(id,supplier_id,is_active,customer_price,stock,storefront_name,name)
+values ('cccccccc-cccc-4ccc-8ccc-cccccccccccc',
+        'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',true,10,10,'Other supplier product','Other supplier product');
+
 insert into public.orders(id,customer_id,total_amount,status,payment_status)
 values
+  ('dddddddd-dddd-4ddd-8ddd-dddddddddddd','11111111-1111-4111-8111-111111111111',10,'pending','paid'),
   ('66666666-6666-4666-8666-666666666666','11111111-1111-4111-8111-111111111111',10,'pending','paid'),
   ('77777777-7777-4777-8777-777777777777','11111111-1111-4111-8111-111111111111',10,'pending','paid'),
   ('88888888-8888-4888-8888-888888888888','11111111-1111-4111-8111-111111111111',10,'pending','unpaid');
 
 insert into public.order_items(id,order_id,product_id,supplier_id,quantity,unit_price,fulfillment_status)
 values
+  ('eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee','dddddddd-dddd-4ddd-8ddd-dddddddddddd','cccccccc-cccc-4ccc-8ccc-cccccccccccc','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',1,10,'pending'),
   ('99999999-9999-4999-8999-999999999991','66666666-6666-4666-8666-666666666666','33333333-3333-4333-8333-333333333333','22222222-2222-4222-8222-222222222222',1,10,'pending'),
   ('99999999-9999-4999-8999-999999999992','77777777-7777-4777-8777-777777777777','33333333-3333-4333-8333-333333333333','22222222-2222-4222-8222-222222222222',1,10,'pending'),
   ('99999999-9999-4999-8999-999999999993','88888888-8888-4888-8888-888888888888','33333333-3333-4333-8333-333333333333','22222222-2222-4222-8222-222222222222',1,10,'pending');
@@ -160,5 +170,77 @@ begin
 end;
 $$;
 reset role;
+
+
+-- Privileged RPCs must not be callable by browser roles.
+do $
+begin
+  if has_function_privilege('anon','public.wisal_admin_update_order_status_atomic(uuid,uuid,text,text)','EXECUTE')
+     or has_function_privilege('authenticated','public.wisal_admin_update_order_status_atomic(uuid,uuid,text,text)','EXECUTE')
+     or has_function_privilege('anon','public.wisal_supplier_update_fulfillment_atomic(uuid,uuid,text)','EXECUTE')
+     or has_function_privilege('authenticated','public.wisal_supplier_update_fulfillment_atomic(uuid,uuid,text)','EXECUTE') then
+    raise exception 'Privileged order RPC is executable by a browser role';
+  end if;
+  if not has_function_privilege('service_role','public.wisal_admin_update_order_status_atomic(uuid,uuid,text,text)','EXECUTE')
+     or not has_function_privilege('service_role','public.wisal_supplier_update_fulfillment_atomic(uuid,uuid,text)','EXECUTE') then
+    raise exception 'Service role is missing expected order RPC execution';
+  end if;
+end;
+$;
+
+-- A service-role caller cannot use a customer profile as the asserted admin identity.
+set role service_role;
+do $
+begin
+  begin
+    perform public.wisal_admin_update_order_status_atomic(
+      '77777777-7777-4777-8777-777777777777',
+      '11111111-1111-4111-8111-111111111111',
+      'confirmed',
+      'negative non-admin identity test'
+    );
+    raise exception 'Expected non-admin identity rejection was not raised';
+  exception when others then
+    if sqlerrm = 'Expected non-admin identity rejection was not raised' then raise; end if;
+  end;
+
+  begin
+    perform public.wisal_supplier_update_fulfillment_atomic(
+      'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee',
+      '55555555-5555-4555-8555-555555555555',
+      'accepted'
+    );
+    raise exception 'Expected cross-supplier ownership rejection was not raised';
+  exception when others then
+    if sqlerrm = 'Expected cross-supplier ownership rejection was not raised' then raise; end if;
+  end;
+
+  begin
+    perform public.wisal_supplier_update_fulfillment_atomic(
+      '99999999-9999-4999-8999-999999999992',
+      '11111111-1111-4111-8111-111111111111',
+      'accepted'
+    );
+    raise exception 'Expected customer-as-supplier rejection was not raised';
+  exception when others then
+    if sqlerrm = 'Expected customer-as-supplier rejection was not raised' then raise; end if;
+  end;
+end;
+$;
+reset role;
+
+do $
+begin
+  if (select status from public.orders where id='77777777-7777-4777-8777-777777777777') <> 'pending' then
+    raise exception 'Non-admin identity unexpectedly changed order status';
+  end if;
+  if (select fulfillment_status from public.order_items where id='eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee') <> 'pending' then
+    raise exception 'Cross-supplier call unexpectedly changed another supplier line';
+  end if;
+  if (select fulfillment_status from public.order_items where id='99999999-9999-4999-8999-999999999992') <> 'pending' then
+    raise exception 'Customer identity unexpectedly changed supplier fulfillment';
+  end if;
+end;
+$;
 
 select 'PASS: atomic admin/supplier transitions, rollback, unpaid guard, and immutable audit history' as result;
