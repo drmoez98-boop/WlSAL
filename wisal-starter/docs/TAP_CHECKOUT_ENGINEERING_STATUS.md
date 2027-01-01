@@ -96,3 +96,21 @@ This section supersedes older statements above that the journal, refund, cost-sn
 - [ ] Delivery quotes, delivery-partner integration/contracts, Saudi tax/VAT calculation and invoice rules remain unconfigured. Checkout rejects an order whose total is not backed by verified item, delivery, and tax amounts.
 - [ ] Customer order intake remains closed unless both `WISAL_LAUNCH_APPROVED=true` and `WISAL_ORDER_INTAKE_ENABLED=true`; local service requests have their own second flag. Do not enable either before legal and operational sign-off.
 - [ ] The complete clean-room migration-chain rehearsal and hosted auth/role acceptance remain outstanding.
+
+
+## Current verified state — 2027-01-01 (main CI #597 and live recheck)
+
+This addendum supersedes earlier historical statements above where they conflict with the live observations below.
+
+- [x] Current main commit is `9398df93952125ee28007d76ffc887d0ac4fc35b074fbb4075a8b1635eb09d76`. Main push CI run #597 (`53094286994`) completed successfully in all three jobs: build (migration-version validation, ESLint, regression tests, delivery tests, Next.js build), disposable PostgreSQL multi-session checkout/restore integration, and full clean local Supabase migration replay.
+- [x] Production Supabase is `ACTIVE_HEALTHY`, PostgreSQL 17.12.0.002, eu-central-1. Live migration ledger currently ends at `20270101033243_index_order_cost_snapshot_foreign_keys`; do not treat repository migration filenames as a direct production pending list because historical migration versions have been reconciled/aliased.
+- [x] Production has the payment-intent/event/refund, double-entry journal, and private order-cost snapshot foundations. Read-only counts remain zero for `orders` and `order_items`; no production order/payment/refund/payout was created.
+- [x] Current private finance/history tables remain RLS-enabled with no browser policies; the ten RLS/no-policy INFO notices are expected for service-role-only tables. The one Auth warning remains leaked-password protection disabled.
+- [x] Current RLS policy inspection confirms authenticated SELECT policies on `orders` (customer's own order or admin) and `order_items` (customer's own order lines, admin, or supplier-owned line). These are read policies only; do not describe the entire order tables as having no policies.
+- [x] Current direct grants inspection confirms authenticated has SELECT and INSERT column grants on raw `products` fields including supplier_id/name/description/price/image_url. The migration `20270101090000_restrict_authenticated_raw_product_columns.sql` remains intentionally unapplied in production until the deployed SupplierDashboard is verified; its server API reads products through the service-role client after validating the bearer session and exact supplier ownership. Customer storefront reads the security-invoker privacy-safe view.
+- [x] Current inspected SECURITY DEFINER routines use an empty search_path and are not executable by anon or authenticated. This is a catalog/ACL check, not a substitute for adversarial role testing.
+- [ ] Checkout is still hard-disabled by `checkoutPricingReady() === false` before Tap configuration or provider calls. Verified delivery quotes and Saudi tax calculation are not integrated; do not enable checkout based on environment flags alone.
+- [ ] No Tap sandbox credentials/merchant ID have been supplied and no end-to-end provider transaction has been performed. Supplier/WISAL/delivery/tax/provider-fee allocations, settlement reconciliation, chargebacks, and payout reporting remain incomplete.
+- [ ] Vercel deployment/preview and hosted customer/supplier/admin acceptance are not verified. GitHub CI success is not deployment proof. Do not apply the raw product-column revocation migration until the currently deployed supplier UI is confirmed using the new owner-scoped API.
+
+No production schema, Auth settings, Vercel environment variables, secrets, billing, launch flags, or transaction settings were changed during this audit. Keep live collection, order intake, refunds, payouts, and courier dispatch disabled.
