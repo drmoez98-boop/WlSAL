@@ -6,6 +6,7 @@ DECLARE
   policy_row record;
   policy_count integer;
   policy_expr text;
+  storefront_definition text;
 BEGIN
   FOREACH col IN ARRAY ARRAY['supplier_id','name','description','price','image_url'] LOOP
     IF has_column_privilege('authenticated', 'public.products', col, 'SELECT') THEN
@@ -61,8 +62,6 @@ BEGIN
     END IF;
   END LOOP;
 
-  -- The read policy must remain limited to the private draft bucket and
-  -- the owning supplier folder (or the administrator role).
   SELECT count(*) INTO policy_count
   FROM pg_policies
   WHERE schemaname = 'storage'
@@ -90,6 +89,19 @@ BEGIN
     RAISE EXCEPTION 'Expected all three hardened draft-image policies, found %', policy_count;
   END IF;
 
-  RAISE NOTICE 'WISAL launch ACL assertions passed: raw product column grants, supplier INSERT RLS, and draft-image INSERT/UPDATE/DELETE policies.';
+  SELECT pg_get_viewdef('public.wisal_storefront_products'::regclass, true)
+  INTO storefront_definition;
+  IF storefront_definition NOT ILIKE '%wisal_supplier_is_approved%'
+     OR storefront_definition NOT ILIKE '%storefront_name%'
+     OR storefront_definition NOT ILIKE '%customer_price%' THEN
+    RAISE EXCEPTION 'Public storefront view does not enforce approved suppliers and complete customer-facing fields';
+  END IF;
+
+  IF NOT has_function_privilege('anon', 'public.wisal_supplier_is_approved(uuid)', 'EXECUTE')
+     OR NOT has_function_privilege('authenticated', 'public.wisal_supplier_is_approved(uuid)', 'EXECUTE') THEN
+    RAISE EXCEPTION 'Public storefront approval helper is not executable by storefront roles';
+  END IF;
+
+  RAISE NOTICE 'WISAL launch ACL assertions passed: raw product grants, supplier INSERT RLS, draft-image Storage RLS, and approved-supplier storefront visibility.';
 END
 $$;
