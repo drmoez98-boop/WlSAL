@@ -250,7 +250,7 @@ export default function SupplierDashboard({
             {supplier.status === "approved" ? "معتمد" : supplier.status === "rejected" ? "غير معتمد" : "قيد المراجعة"}
           </span>
         </div>
-        {supplier.status !== "approved" && <p className="mt-2 text-sm leading-6 text-[#68766f]">يمكنك متابعة بيانات المتجر، لكن إضافة المنتجات والنشر غير متاحين حتى اعتماد الإدارة.</p>}{(supplier.business_type === "cafe" || supplier.business_type === "grocery") && <p className="mt-2 text-sm leading-6 text-[#68766f]">هذا النشاط غير متاح حاليًا ضمن خدمات وِصال. تم الاحتفاظ ببيانات الحساب السابقة دون إتاحة إضافة أصناف جديدة.</p>}
+        {supplier.status !== "approved" && <p className="mt-2 text-sm leading-6 text-[#68766f]">يمكنك متابعة بيانات المتجر، لكن إضافة المنتجات والنشر غير متاحين حتى اعتماد الإدارة.</p>}{(supplier.business_type === "cafe" || supplier.business_type === "grocery") && <p className="mt-2 text-sm leading-6 text-[#68766f]">هذا النشاط مؤجل حاليًا خارج نطاق إطلاق وِصال. تم الاحتفاظ ببيانات الحساب السابقة دون إتاحة إضافة أصناف جديدة.</p>}
       </div>
 
       {supplier.status === "approved" && supplier.business_type !== "cafe" && supplier.business_type !== "grocery" && (
