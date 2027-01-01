@@ -22,7 +22,7 @@
 
 ## 3. Partner onboarding
 
-1. Direct the partner to `/supplier?type=marketplace_supplier`, `/supplier?type=restaurant`, or `/supplier?type=grocery`.
+1. Direct the partner to `/supplier?type=marketplace_supplier` or `/supplier?type=restaurant`. Standalone grocery onboarding is deferred and must not be offered.
 2. Partner creates an account, confirms email if required by the Auth configuration, and submits business name, phone, country/city, and description.
 3. Administrator opens `/admin`, authenticates with the approved administrator account, and checks the application details.
 4. Verify legal identity, commercial eligibility, authority to sell, relevant permits, contact details, and signed partner terms outside the application.
