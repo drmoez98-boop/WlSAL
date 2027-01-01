@@ -110,3 +110,11 @@ For restaurant partners, the current application uses the shared partner/catalog
 - [x] Real customer orders, local intake, payment collection, refunds, payouts, and courier dispatch remain disabled.
 
 This refresh supersedes earlier PR #202 validation notes above where they cite older heads or run numbers. CI success is repository/local-environment evidence only; it is not hosted acceptance, production migration, or launch authorization.
+
+## 11. Preview availability update — 2027-01-01
+
+- [x] Vercel successfully deployed documentation head `e316ea8bbb594020802b0836e61eb09799c5376cc756b1f1690b1252e508d9a9`; commit status is `success` with description `Deployment has completed`.
+- Preview URL: `https://wisal-marketplace-git-feature-remove-standalone-grocery-wisal9.vercel.app`.
+- This supersedes the earlier rate-limit status recorded for the preceding PR head. A successful provider deployment status confirms the Preview artifact was deployed; it does not by itself prove interactive route, authentication, or role-isolation acceptance.
+- [ ] Open the Preview and complete the four-role acceptance matrix (customer, approved marketplace supplier, approved restaurant, admin). Do not use production credentials in shared logs or chat.
+- [ ] GitHub Actions run #731 is currently validating this documentation-only head; record its final result only after all three jobs finish.
