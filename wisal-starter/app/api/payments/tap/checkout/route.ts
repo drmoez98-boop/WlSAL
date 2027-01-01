@@ -7,6 +7,12 @@ import { getTapSandboxConfig } from "../../../../../lib/payments/tap-webhook.mjs
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
+// Hard fail closed until verified server-side delivery and tax pricing is implemented.
+// Keep this independent of environment flags so configuration cannot enable incomplete charges.
+function checkoutPricingReady(): boolean {
+  return false;
+}
+
 const MAX_BODY_BYTES = 8192;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
@@ -64,6 +70,9 @@ function toMinorUnits(value: unknown): number {
 
 export async function POST(request: NextRequest) {
   try {
+    if (!checkoutPricingReady()) {
+      return fail("إتمام الطلب متوقف حتى اعتماد احتساب التوصيل والضرائب وإظهار الإجمالي النهائي.", 503);
+    }
     if (process.env.WISAL_CHECKOUT_MODE !== "sandbox") {
       return fail("WISAL checkout is disabled until sandbox mode is explicitly configured.", 503);
     }
