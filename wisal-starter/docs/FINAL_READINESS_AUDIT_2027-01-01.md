@@ -346,3 +346,38 @@ No production database, Auth, Vercel environment, credentials, billing, or trans
 - [ ] Delivery/tax total calculation, licensed courier integration, Saudi legal/banking/provider onboarding, customer disclosures, support and operational acceptance remain prerequisites to real launch.
 
 No production schema, Auth settings, Vercel environment variables, billing, secrets, launch flags, or transaction settings were changed in this refresh. Real order intake, payment collection, refunds, supplier payouts, and courier dispatch remain disabled.
+
+
+## Current live acceptance refresh — main CI #597 (2027-01-01)
+
+This addendum supersedes older snapshots above where the live facts have since changed.
+
+### GitHub and build evidence
+
+- [x] Current main commit: `9398df93952125ee28007d76ffc887d0ac4fc35b074fbb4075a8b1635eb09d76` (PR #182 merge).
+- [x] Main push CI run #597 (`53094286994`) completed successfully in all three jobs: build (migration version validation, ESLint, automated regression tests, delivery core tests, Next.js production build), disposable PostgreSQL multi-session checkout/restore integration, and full clean local Supabase migration replay.
+- [ ] This does not prove Vercel deployment or hosted route/auth acceptance. Do not claim the production domain is running this SHA until a successful Vercel deployment and live verification are available.
+
+### Production Supabase — read-only verification
+
+- [x] Project `morcqcrhfpwrmmrrmhoa` is `ACTIVE_HEALTHY`, PostgreSQL 17.12.0.002, eu-central-1.
+- [x] Live migration ledger ends at `20270101033243_index_order_cost_snapshot_foreign_keys`. Repository migration filenames and production history use reconciled aliases; do not bulk-apply the apparent filename/version differences.
+- [x] `orders` and `order_items` counts are both zero. Payment and finance foundations are present; no production payment or order transaction was executed.
+- [x] Current RLS policies permit authenticated customers to read only their own orders/order lines, admins to read them, and suppliers to read their own order-item lines through the supplier predicate. These are SELECT policies; no customer/supplier write lifecycle is thereby authorized.
+- [x] Payment/refund/journal/cost/history tables remain RLS-enabled and without browser policies. The ten RLS-enabled/no-policy INFO notices are expected for service-role-only records. Do not add browser policies merely to silence lint.
+- [x] Inspected SECURITY DEFINER functions have an empty search_path and no EXECUTE privilege for anon/authenticated.
+- [x] Authenticated still has direct raw product-column SELECT grants and INSERT column grants. Migration `20270101090000_restrict_authenticated_raw_product_columns.sql` remains intentionally unapplied until the current supplier dashboard is verified on a hosted deployment. Supplier product API now verifies the bearer token and supplier ownership, then uses the server-only service-role client; the customer storefront reads the safe security-invoker view.
+- [ ] One Supabase security warning remains: leaked-password protection disabled. No Auth setting or plan/billing change was made.
+
+### Checkout, payment and commercial gates
+
+- [x] Tap checkout endpoint is hard-disabled by a code-level readiness predicate returning false before provider configuration or network calls. Environment flags alone cannot enable incomplete checkout.
+- [ ] Delivery quote integration and Saudi tax calculation/invoice treatment are not complete; checkout must remain blocked until the full server-calculated total is verified.
+- [ ] No Tap sandbox merchant credentials or merchant ID are configured/provided; no end-to-end Tap sandbox capture/refund has been accepted.
+- [ ] Supplier payable, WISAL margin, delivery, tax, provider-fee journal allocations, settlement reconciliation, chargebacks, and payout reporting remain incomplete pending approved commercial/accounting rules.
+- [ ] Saudi entity/authority, business bank account, Tap merchant/Marketplace eligibility, supplier KYC/destination IDs, licensed delivery contracts, customer/supplier terms, tax/invoice review, and support/complaints operations remain outstanding or unverified.
+- [ ] Vercel preview/production SHA, actual environment flags, server-only secret scope, and hosted customer/supplier/admin login and role-isolation tests remain unverified. The Free deployment rate-limit has previously blocked new deploys; do not purchase an upgrade without owner approval.
+
+### Non-negotiable safety boundary
+
+No production schema, Auth settings, Vercel environment variables, secrets, billing, launch flags, live payment mode, order intake, refunds, payouts, or courier dispatch settings were changed in this refresh. Real order intake, collection, refunds, supplier payouts, and dispatch remain disabled. The current customer service order remains restaurants/meals, electronic marketplace, grocery/daily essentials; cafes and pharmacies are excluded from the current UI.
