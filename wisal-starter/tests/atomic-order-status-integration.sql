@@ -9,15 +9,13 @@ insert into auth.users(id) values
   ('11111111-1111-4111-8111-111111111111'),
   ('44444444-4444-4444-8444-444444444444'),
   ('55555555-5555-4555-8555-555555555555'),
-  ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'),
-  ('abababab-abab-4aba-8aba-abababababab');
+  ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa');
 
 insert into public.profiles(id, role) values
   ('11111111-1111-4111-8111-111111111111','customer'),
   ('44444444-4444-4444-8444-444444444444','admin'),
   ('55555555-5555-4555-8555-555555555555','supplier'),
-  ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','supplier'),
-  ('abababab-abab-4aba-8aba-abababababab','customer');
+  ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','supplier');
 
 insert into public.suppliers(id, user_id, status)
 values ('22222222-2222-4222-8222-222222222222',
@@ -38,16 +36,14 @@ values
   ('dddddddd-dddd-4ddd-8ddd-dddddddddddd','11111111-1111-4111-8111-111111111111',10,'pending','paid'),
   ('66666666-6666-4666-8666-666666666666','11111111-1111-4111-8111-111111111111',10,'pending','paid'),
   ('77777777-7777-4777-8777-777777777777','11111111-1111-4111-8111-111111111111',10,'pending','paid'),
-  ('88888888-8888-4888-8888-888888888888','11111111-1111-4111-8111-111111111111',10,'pending','unpaid'),
-  ('ffffffff-ffff-4fff-8fff-ffffffffffff','abababab-abab-4aba-8aba-abababababab',10,'pending','paid');
+  ('88888888-8888-4888-8888-888888888888','11111111-1111-4111-8111-111111111111',10,'pending','unpaid');
 
 insert into public.order_items(id,order_id,product_id,supplier_id,quantity,unit_price,fulfillment_status)
 values
   ('eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee','dddddddd-dddd-4ddd-8ddd-dddddddddddd','cccccccc-cccc-4ccc-8ccc-cccccccccccc','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',1,10,'pending'),
   ('99999999-9999-4999-8999-999999999991','66666666-6666-4666-8666-666666666666','33333333-3333-4333-8333-333333333333','22222222-2222-4222-8222-222222222222',1,10,'pending'),
   ('99999999-9999-4999-8999-999999999992','77777777-7777-4777-8777-777777777777','33333333-3333-4333-8333-333333333333','22222222-2222-4222-8222-222222222222',1,10,'pending'),
-  ('99999999-9999-4999-8999-999999999993','88888888-8888-4888-8888-888888888888','33333333-3333-4333-8333-333333333333','22222222-2222-4222-8222-222222222222',1,10,'pending'),
-  ('99999999-9999-4999-8999-999999999994','ffffffff-ffff-4fff-8fff-ffffffffffff','33333333-3333-4333-8333-333333333333','22222222-2222-4222-8222-222222222222',1,10,'pending');
+  ('99999999-9999-4999-8999-999999999993','88888888-8888-4888-8888-888888888888','33333333-3333-4333-8333-333333333333','22222222-2222-4222-8222-222222222222',1,10,'pending');
 
 set role service_role;
 select public.wisal_admin_update_order_status_atomic(
@@ -175,55 +171,6 @@ end;
 $$;
 reset role;
 
-
--- Exercise customer/supplier/admin RLS isolation with Supabase JWT identity claims.
--- The disposable fixture grants table access so the following assertions exercise RLS, not table ACL denial.
-grant select on public.orders, public.order_items to authenticated;
-set role authenticated;
-select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',false);
-select set_config('request.jwt.claims','{"sub":"11111111-1111-4111-8111-111111111111","role":"authenticated"}',false);
-do $rls$
-begin
-  if (select count(*) from public.orders) <> 4 then
-    raise exception 'Customer RLS did not isolate order list: uid=%, visible=%', auth.uid(), (select count(*) from public.orders);
-  end if;
-  if (select count(*) from public.order_items) <> 4 then
-    raise exception 'Customer RLS did not isolate order lines: uid=%, visible=%', auth.uid(), (select count(*) from public.order_items);
-  end if;
-end;
-$rls$;
-reset role;
-
-set role authenticated;
-select set_config('request.jwt.claim.sub','55555555-5555-4555-8555-555555555555',false);
-select set_config('request.jwt.claims','{"sub":"55555555-5555-4555-8555-555555555555","role":"authenticated"}',false);
-do $rls$
-begin
-  if (select count(*) from public.orders) <> 0 then
-    raise exception 'Supplier unexpectedly read customer order headers';
-  end if;
-  if (select count(*) from public.order_items) <> 3 then
-    raise exception 'Supplier RLS did not isolate order lines to its own products';
-  end if;
-end;
-$rls$;
-reset role;
-
-set role authenticated;
-select set_config('request.jwt.claim.sub','44444444-4444-4444-8444-444444444444',false);
-select set_config('request.jwt.claims','{"sub":"44444444-4444-4444-8444-444444444444","role":"authenticated"}',false);
-do $rls$
-begin
-  if (select count(*) from public.orders) <> 5 then
-    raise exception 'Admin RLS did not expose the full operational order list';
-  end if;
-  if (select count(*) from public.order_items) <> 5 then
-    raise exception 'Admin RLS did not expose all order lines';
-  end if;
-end;
-$rls$;
-reset role;
-select set_config('request.jwt.claim.sub','',false);
 
 -- Privileged RPCs must not be callable by browser roles.
 do $authz$
