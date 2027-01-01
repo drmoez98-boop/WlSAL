@@ -258,7 +258,8 @@ No production DDL, data, RLS grants, Auth settings, environment flags, secrets, 
 - [x] Production migration ledger still contains 49 applied entries. Historical repository migration names/versions have drifted; do not bulk apply the clean-install baseline or attempt to reconcile the ledger by count alone.
 - [ ] Supabase Auth leaked-password protection remains disabled. Supabase advisor still reports this as a warning; enabling it requires an eligible plan (the existing audit identified Pro or above). No upgrade or billing change was made.
 - [ ] Raw authenticated product-column revocation remains gated on hosted SupplierDashboard acceptance; do not apply it until the currently deployed supplier UI is confirmed to use the owner-scoped server API.
-- [ ] Latest main Vercel deployment and hosted customer/supplier/admin acceptance remain unverified. GitHub CI success and clean local migration replay do not prove hosted route, callback, or environment correctness.
+- [x] GitHub combined status for PR #177 merge commit reports Vercel `success` and links to deployment `4Dv62AwWSzZ47DHNBTz119hAYwv8`. This confirms a successful Vercel check/deployment signal for that commit.
+- [ ] Public domain fetch was not accessible through the review session; hosted customer/supplier/admin route, callback, and role-isolation acceptance remain unverified. A successful Vercel check and clean local migration replay do not prove every hosted flow.
 - [ ] Delivery provider onboarding/quotes, VAT/e-invoice configuration, provider settlement/reconciliation, supplier/WISAL/delivery allocations, chargebacks, and commercial/legal partner onboarding remain incomplete or unverified.
 
 No production DDL, production migration ledger, Auth settings, Vercel environment variables, secrets, billing, live payment mode, order intake, refunds, payouts, or courier dispatch settings were changed during this refresh.
