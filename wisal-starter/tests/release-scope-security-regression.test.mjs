@@ -30,7 +30,9 @@ test("only approved marketplace suppliers and restaurants can upload draft image
 test("local request intake stays hard-locked regardless of environment flags", () => {
   assert.match(localRequestRoute, /function localRequestIntakeReady\(\): boolean\s*\{\s*return false;\s*\}/);
   assert.match(localRequestRoute, /localRequestIntakeReady\(\)\s*&&\s*process\.env\.WISAL_LAUNCH_APPROVED === "true"\s*&&\s*process\.env\.WISAL_LOCAL_REQUEST_INTAKE_ENABLED === "true"/);
-  assert.ok(localRequestRoute.indexOf("if (!LOCAL_REQUEST_INTAKE_ENABLED)") < localRequestRoute.indexOf("export async function POST"));
+  const postIndex = localRequestRoute.indexOf("export async function POST");
+  const gateIndex = localRequestRoute.indexOf("if (!LOCAL_REQUEST_INTAKE_ENABLED)", postIndex);
+  assert.ok(postIndex >= 0 && gateIndex > postIndex);
 });
 
 test("local request endpoint accepts only restaurant and generic marketplace sourcing requests", () => {
