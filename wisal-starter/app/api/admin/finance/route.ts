@@ -70,7 +70,7 @@ export async function GET(request: NextRequest) {
         .select("id,account_code,account_name,account_type,normal_balance,is_active")
         .order("account_code", { ascending: true }).limit(100),
       auth.admin.from("wisal_order_item_cost_snapshots")
-        .select("id,order_item_id,order_id,supplier_id,product_id,quantity,supplier_supply_price,shipping_cost,customs_cost,other_costs,wisal_margin,customer_price,currency,created_at")
+        .select("order_item_id,order_id,supplier_id,product_id,quantity,supplier_supply_price,shipping_cost,customs_cost,other_costs,wisal_margin,customer_price,currency,created_at")
         .order("created_at", { ascending: false }).limit(500),
     ]);
 

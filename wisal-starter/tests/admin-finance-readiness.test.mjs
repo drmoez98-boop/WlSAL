@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const route = await readFile(new URL("../app/api/admin/finance/route.ts", import.meta.url), "utf8");
+const costSnapshotMigration = await readFile(new URL("../supabase/migrations/20270101020000_wisal_private_order_cost_snapshots.sql", import.meta.url), "utf8");
 const panel = await readFile(new URL("../components/AdminFinancePanel.tsx", import.meta.url), "utf8");
 const dashboard = await readFile(new URL("../components/AdminDashboard.tsx", import.meta.url), "utf8");
 
@@ -51,4 +52,12 @@ test("admin finance panel reads private order cost snapshots and keeps them out 
   assert.match(route, /costSnapshotSchemaMissing/);
   assert.match(panel, /لقطات التكلفة الداخلية للطلبات/);
   assert.match(panel, /لا تظهر للعملاء أو الموردين/);
+});
+
+
+test("admin finance cost snapshot query selects the real immutable snapshot key", () => {
+  assert.ok(costSnapshotMigration.includes("order_item_id uuid primary key"));
+  assert.ok(!costSnapshotMigration.includes("\n  id uuid primary key"));
+  assert.ok(route.includes('.from("wisal_order_item_cost_snapshots")\n        .select("order_item_id,order_id,supplier_id,product_id,quantity,'));
+  assert.ok(!route.includes('.from("wisal_order_item_cost_snapshots")\n        .select("id,order_item_id,'));
 });
