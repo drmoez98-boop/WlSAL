@@ -73,3 +73,26 @@ No live payment, collection, refund, supplier payout, or customer order processi
 - [ ] Supplier payable, deferred WISAL margin, and operational-cost allocation journals are not yet posted automatically. The snapshots preserve the basis, but allocation and refund reversals after fulfillment still require a complete approved lifecycle.
 - [ ] Delivery quotes, delivery partner settlement, VAT/tax calculation, invoice rules, provider fees, and payout reconciliation remain unimplemented or unconfigured. No rates, provider costs, or legal tax treatment are assumed.
 - [ ] The new migrations remain repository-only and have not been applied to production. No production payment, refund, order, or payout operation was performed.
+
+
+## Verified production database update — 2027-01-01
+
+This section supersedes older statements above that the journal, refund, cost-snapshot, and checkout-idempotency migrations were repository-only.
+
+- [x] Production Supabase now has the balanced double-entry journal tables, chart of accounts, immutable journal triggers, and service-role-only posting RPC.
+- [x] The Tap capture processor posts a balanced capture journal to Tap clearing / customer collections awaiting allocation. No supplier, WISAL, delivery, tax, or provider-fee allocation is guessed or automatically paid.
+- [x] Production has the sandbox refund reservation and verified provider-state workflow, plus a refund state guard that prevents immutable request fields and completed refund outcomes from being rewritten.
+- [x] Production has private immutable order-item cost snapshots and a cost-aware atomic order creator wrapped with same-key retry idempotency.
+- [x] Production has monotonic Tap charge-event handling; stale charge events cannot downgrade captured, partially refunded, refunded, or disputed states.
+- [x] Read-after-write checks confirmed all internal payment/refund/journal/cost tables have RLS enabled, no table privileges for anon/authenticated, and service-role-only access. The new sensitive RPC entry points are not executable by browser roles.
+- [x] PR #166 and main push CI run #544 passed. The PR's disposable PostgreSQL tests include capture journaling, partial/full refunds, refund-overrun protection, immutable journals, and the new refund monotonicity guard.
+
+### Still not enabled or externally accepted
+
+- [ ] No Tap sandbox API transaction has been performed; Tap sandbox merchant credentials and merchant ID have not been supplied. Provider calls remain unverified end-to-end against Tap.
+- [ ] The Next.js checkout/refund/webhook routes are sandbox-only. They require explicit sandbox environment flags and test credentials; actual Vercel environment values have not been inspected. The repository example leaves checkout mode and credentials blank.
+- [ ] No live Tap mode or live merchant credential path is implemented. No real collection, refund, supplier payout, split settlement, or courier dispatch is active.
+- [ ] The journal intentionally holds captured funds in an unallocated customer-funds liability. Supplier/WISAL/delivery/tax/provider-fee allocation, settlement reconciliation, chargeback handling, and payout reporting still require approved commercial and accounting rules.
+- [ ] Delivery quotes, delivery-partner integration/contracts, Saudi tax/VAT calculation and invoice rules remain unconfigured. Checkout rejects an order whose total is not backed by verified item, delivery, and tax amounts.
+- [ ] Customer order intake remains closed unless both `WISAL_LAUNCH_APPROVED=true` and `WISAL_ORDER_INTAKE_ENABLED=true`; local service requests have their own second flag. Do not enable either before legal and operational sign-off.
+- [ ] The complete clean-room migration-chain rehearsal and hosted auth/role acceptance remain outstanding.

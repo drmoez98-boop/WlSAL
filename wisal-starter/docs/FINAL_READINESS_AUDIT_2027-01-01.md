@@ -164,9 +164,27 @@ The checkout wrapper is an internal retry-safety improvement only. It does not e
 - [x] Applied immutable private order cost snapshots under `wisal_private_order_cost_snapshots` (version `20270101023138`) and restored same-key retry idempotency around the cost-aware order creator under `wisal_restore_checkout_idempotency` (version `20270101023143`).
 - [x] Applied Tap charge event monotonicity under `wisal_tap_charge_monotonicity` (version `20270101023150`). The prior event processor is retained as a private implementation with no direct execution rights.
 - [x] Read-after-write verification: all new internal financial tables have RLS enabled; journal, refund, and cost-snapshot RPCs are not executable by `anon` or `authenticated`; the intended service-role entry points are executable only by `service_role`. No payment, refund, or journal rows existed at verification time.
-- [x] The live migration ledger now contains 48 entries. The repository contains 49 migration files. The apparent filename mismatch is not 8 missing migrations: several older migrations are recorded under timestamp-suffixed historical aliases, the old `20261231120000_payment_ledger_sandbox_foundation.sql` is a duplicate of the later private payment foundation, and the public storefront/admin read migration's resulting view/RPC exist but must not be replayed because later privacy migrations narrowed direct table access.
+- [x] The live migration ledger now contains 48 entries. The repository contains 50 migration files (including the exact versioned refund-state guard merged in PR #166). The apparent filename mismatch is not 8 missing migrations: several older migrations are recorded under timestamp-suffixed historical aliases, the old `20261231120000_payment_ledger_sandbox_foundation.sql` is a duplicate of the later private payment foundation, and the public storefront/admin read migration's resulting view/RPC exist but must not be replayed because later privacy migrations narrowed direct table access.
 - [ ] A complete clean-room migration-chain rehearsal is still outstanding. The repository currently has no complete baseline schema migration, so a blank-database replay is not yet a valid acceptance test. Build a faithful disposable baseline/fixture before claiming chain replay.
 - [ ] Supabase Auth leaked-password protection remains disabled. Supabase documents that this feature requires Pro plan or above; no plan upgrade or billing change was made.
 - [ ] Hosted production acceptance (customer, supplier, admin login and role separation) remains unverified. The repository contains Next.js Tap checkout and webhook routes, but they are sandbox-only and fail closed unless `WISAL_CHECKOUT_MODE=sandbox`, `TAP_ENV=sandbox`, and valid test credentials are configured. Vercel environment values were not inspectable in this session; do not assume sandbox endpoints are enabled or disabled in the hosted project. No live-mode Tap route is implemented.
 
 The newly applied financial structures are internal, sandbox-only foundations. They do not activate checkout, real payment collection, refunds, supplier settlements, payouts, or courier dispatch. All real transaction and launch gates remain closed.
+
+
+## Operator refresh — main verification after financial hardening (2027-01-01)
+
+- [x] PR #166 merged to `main` as `8725e933a5d2ab09c35af795c2134da84a1715123ad9c4b54bf84a6b8a3de034`.
+- [x] PR #166 validation run #543 passed both jobs: lint, automated tests, delivery tests, Next.js production build, and disposable PostgreSQL concurrency/backup-restore/financial refund integration.
+- [x] Main push CI run #544 for the merge commit completed successfully in both `build` and `concurrency-integration`.
+- [x] Vercel reported the PR #166 preview deployment as Ready. This is a preview result only; production deployment and hosted authentication acceptance remain unverified.
+- [x] Supabase migration ledger remains at 48 applied entries after the versioned migration was merged; no further database migration was run by PR #166 because the matching guard had already been applied and verified in production.
+- [ ] Vercel environment variables cannot be inspected through the available connection. The repository's `.env.example` keeps launch flags false and Tap secrets blank; confirm actual hosted values through the Vercel owner console without exposing secrets.
+
+
+## Operator refresh — unpaid reservation cron and zero-transaction check (2027-01-01)
+
+- [x] Verified pg_cron job `wisal-expire-unpaid-reservations` is active on `*/5 * * * *`, executing `public.wisal_expire_unpaid_orders(100)`.
+- [x] The five latest recorded cron executions all succeeded.
+- [x] Rechecked production row counts: orders 0, order_items 0, local_order_requests 0, payment_intents 0, payment_events 0, payment_refunds 0, payment_ledger_entries 0, journal_entries 0, journal_lines 0.
+- [x] The expiry job is cleanup of unpaid reservations only; it does not accept orders, initiate payments, issue refunds, or dispatch delivery.
