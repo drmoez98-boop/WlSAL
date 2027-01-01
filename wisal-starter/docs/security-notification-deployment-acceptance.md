@@ -39,3 +39,14 @@ Vercel's last reported blocker was the Free-plan daily deployment cap (`api-depl
 - responsive layout and server logs, with no secrets in browser bundles.
 
 A successful build is not proof that Supabase migrations, authentication callbacks, or real user flows work in the hosted environment.
+
+## Engineering refresh — 2027-01-01
+
+- [x] PR #177 and PR #179 each passed the full clean local Supabase migration replay; PR #179 CI run #580 also passed disposable PostgreSQL multi-session checkout and backup/restore smoke tests.
+- [x] Production read-only privilege review confirms the private payment, refund, journal, order-history, and cost-snapshot tables have no table-level SELECT/INSERT/UPDATE/DELETE grants for `anon` or `authenticated`; service-role backend access remains.
+- [x] Production RLS policy review confirms customer order reads are customer/admin scoped, supplier order-item reads are supplier-owned, and supplier financial entries are owner/admin scoped.
+- [x] Production transaction tables remain empty: orders, order items, local requests, payment intents/events/refunds, payment ledger entries, and journal entries/lines all currently have zero rows.
+- [x] Unpaid-reservation expiry cron remains active every five minutes; the five latest recorded executions succeeded.
+- [ ] The full multi-identity acceptance matrix above (customer A/B, supplier A/B, admin) has not yet been executed end-to-end against a disposable Supabase project. The PostgreSQL concurrency/restore harness covers only its defined test scenarios and is not a substitute for every RLS/user-flow case.
+- [ ] Hosted customer/supplier/admin route and Auth acceptance remain blocked by the Vercel Free-plan deployment cap. PR #179 code is merged but its Vercel check failed with the daily deployment limit; the previous successful Vercel check on PR #177 does not prove the newer code deployed.
+- [ ] The production raw authenticated product-column revocation remains gated until hosted SupplierDashboard acceptance is confirmed. Do not revoke the grants before that check.
