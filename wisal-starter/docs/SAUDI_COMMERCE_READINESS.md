@@ -76,7 +76,7 @@ The following is an engineering status snapshot, not legal approval or permissio
 - [x] Latest merged-main GitHub Actions run #335 passed ESLint, automated tests, delivery tests, and the Next.js production build.
 
 ### Remaining technical / platform blockers
-- [ ] Supabase leaked-password protection remains disabled. Supabase documents this feature as available on the Pro plan and above; it must be enabled in Authentication settings after the project plan is upgraded. Do not treat a successful code build as a substitute.
+- [ ] Supabase leaked-password protection remains disabled because the project is on the Free plan; Supabase documents the control as Pro and above. No plan upgrade or billing change is authorized. Keep this limitation documented and apply the available compensating controls.
 - [ ] Vercel Preview/Production deployment is blocked by the Free-plan daily deployment cap (`api-deployments-free-per-day`). Do not repeatedly retry or upgrade without owner approval. Hosted auth, customer, supplier, and admin flows remain unverified.
 - [ ] Complete live signup, email confirmation, login, password recovery, logout, and role-isolation tests when a Preview deployment is available.
 - [ ] Complete a disposable-database end-to-end matrix for customer A/B, supplier A/B, and admin, including concurrent last-unit stock reservation, idempotent retries, expiry, and notification isolation.
