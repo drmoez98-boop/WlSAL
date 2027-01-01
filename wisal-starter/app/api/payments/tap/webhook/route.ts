@@ -48,6 +48,9 @@ function fail(message: string, status: number) {
 
 export async function POST(request: NextRequest) {
   try {
+    if (process.env.WISAL_CHECKOUT_MODE !== "sandbox") {
+      return fail("Tap charge webhook is disabled.", 503);
+    }
     if (!/^application\/json(?:\s*;|$)/i.test(request.headers.get("content-type") ?? "")) {
       return fail("Unsupported webhook content type.", 415);
     }
