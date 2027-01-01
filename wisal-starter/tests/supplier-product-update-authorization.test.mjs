@@ -37,7 +37,7 @@ test("supplier edits reset moderation and never return internal financial fields
   assert.match(updateRoute, /customer_price: null, is_active: false/);
   assert.match(updateRoute, /storefront_name: null, storefront_description: null, storefront_image_url: null/);
   assert.match(updateRoute, /\.select\("id,name,description,price,stock,image_url,is_active,created_at"\)/);
-  assert.doesNotMatch(updateRoute, /\.select\([^\n]*(?:supplier_supply_price|customer_price|w isa l_margin)/i);
+  assert.doesNotMatch(updateRoute, /\.select\([^\n]*(?:supplier_supply_price|customer_price|wisal_margin)/i);
 });
 
 test("supplier product listing is scoped to the supplier associated with the bearer identity", () => {
