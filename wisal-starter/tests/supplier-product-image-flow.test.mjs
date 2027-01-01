@@ -36,11 +36,15 @@ test("admin image publication requires admin role and copies validated bytes to 
   const source = await readFile(publishRouteUrl, "utf8");
   const authIndex = source.indexOf("authClient.auth.getUser(token)");
   const roleIndex = source.indexOf('profile?.role !== "admin"');
+  const supplierIndex = source.indexOf('.from("suppliers")');
+  const launchScopeIndex = source.indexOf('["marketplace_supplier", "restaurant"].includes(supplier.business_type)');
   const downloadIndex = source.indexOf('.from("product-drafts").download(path)');
   const publishIndex = source.indexOf('.from("product-images").upload(publicPath');
   const updateIndex = source.indexOf("storefront_image_url: publicData.publicUrl");
-  assert.ok(authIndex >= 0 && roleIndex > authIndex && downloadIndex > roleIndex);
+  assert.ok(authIndex >= 0 && roleIndex > authIndex && supplierIndex > roleIndex && launchScopeIndex > supplierIndex && downloadIndex > launchScopeIndex);
   assert.ok(publishIndex > downloadIndex && updateIndex > publishIndex);
+  assert.match(source, /supplier.status !== "approved"/);
+  assert.match(source, /\["marketplace_supplier", "restaurant"\]\.includes\(supplier.business_type\)/);
   assert.match(source, /validImage\(bytes, mime\)/);
   assert.match(source, /draft_image_path: null/);
   assert.match(source, /لا يعني ذلك نشر المنتج أو تفعيل البيع/);
