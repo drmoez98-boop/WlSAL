@@ -54,10 +54,28 @@ BEGIN
 
     IF policy_expr NOT ILIKE '%marketplace_supplier%'
        OR policy_expr NOT ILIKE '%restaurant%'
-       OR policy_expr ILIKE '%grocery%' THEN
-      RAISE EXCEPTION 'Storage policy % does not enforce marketplace/restaurant-only access', policy_row.policyname;
+       OR policy_expr ILIKE '%grocery%'
+       OR policy_expr NOT ILIKE '%product-drafts%'
+       OR policy_expr NOT ILIKE '%foldername%' THEN
+      RAISE EXCEPTION 'Storage policy % does not enforce launch partner, bucket, and supplier-folder restrictions', policy_row.policyname;
     END IF;
   END LOOP;
+
+  -- The read policy must remain limited to the private draft bucket and
+  -- the owning supplier folder (or the administrator role).
+  SELECT count(*) INTO policy_count
+  FROM pg_policies
+  WHERE schemaname = 'storage'
+    AND tablename = 'objects'
+    AND policyname = 'WISAL suppliers read own draft product images'
+    AND cmd = 'SELECT'
+    AND qual ILIKE '%product-drafts%'
+    AND qual ILIKE '%foldername%'
+    AND qual ILIKE '%auth.uid%'
+    AND qual ILIKE '%admin%';
+  IF policy_count <> 1 THEN
+    RAISE EXCEPTION 'Draft-image SELECT policy is missing or not owner/admin scoped';
+  END IF;
 
   SELECT count(*) INTO policy_count
   FROM pg_policies
