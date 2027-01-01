@@ -52,25 +52,36 @@ export default function SupplierDashboard({
       return;
     }
     setLoading(true);
-    const [productResult, categoryResult] = await Promise.all([
-      supabase
-        .from("products")
-        .select("id,name,description,price,stock,image_url,category_id,is_active,created_at")
-        .eq("supplier_id", supplier.id)
-        .order("created_at", { ascending: false }),
-      supabase.from("categories").select("id,name").eq("is_active", true).order("name"),
-    ]);
-    if (productResult.error) {
-      setMessage("تعذر تحميل المنتجات: " + productResult.error.message);
-    } else {
-      setProducts((productResult.data ?? []) as Product[]);
+    try {
+      const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+      const accessToken = sessionData.session?.access_token;
+      if (sessionError || !accessToken) {
+        setMessage("انتهت جلسة الدخول. سجّل الدخول مرة أخرى.");
+        return;
+      }
+      const [productResponse, categoryResult] = await Promise.all([
+        fetch("/api/supplier/products", {
+          headers: { Authorization: "Bearer " + accessToken },
+          cache: "no-store",
+        }),
+        supabase.from("categories").select("id,name").eq("is_active", true).order("name"),
+      ]);
+      const productPayload = await productResponse.json().catch(() => ({}));
+      if (!productResponse.ok) {
+        setMessage(typeof productPayload.error === "string" ? productPayload.error : "تعذر تحميل المنتجات.");
+      } else {
+        setProducts((Array.isArray(productPayload.products) ? productPayload.products : []) as Product[]);
+      }
+      if (categoryResult.error) {
+        setMessage((current) => current || "تعذر تحميل التصنيفات: " + categoryResult.error.message);
+      } else {
+        setCategories((categoryResult.data ?? []) as Category[]);
+      }
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "تعذر تحميل بيانات المتجر حاليًا.");
+    } finally {
+      setLoading(false);
     }
-    if (categoryResult.error) {
-      setMessage((current) => current || "تعذر تحميل التصنيفات: " + categoryResult.error.message);
-    } else {
-      setCategories((categoryResult.data ?? []) as Category[]);
-    }
-    setLoading(false);
   }, [supplier.id]);
 
   useEffect(() => {

@@ -59,6 +59,58 @@ async function readLimitedJson(request: NextRequest): Promise<unknown | null | "
   }
 }
 
+
+export async function GET(request: NextRequest) {
+  try {
+    const authorization = request.headers.get("authorization") ?? "";
+    const token = authorization.startsWith("Bearer ") ? authorization.slice(7).trim() : "";
+    if (!token) return fail("سجّل الدخول لعرض منتجات متجرك.", 401);
+
+    const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    if (!url || !anonKey) return fail("الخدمة غير متاحة مؤقتًا.", 503);
+
+    const authClient = createClient(url, anonKey, {
+      auth: { autoRefreshToken: false, persistSession: false },
+      global: { headers: { Authorization: `Bearer ${token}` } },
+    });
+    const { data: authData, error: authError } = await authClient.auth.getUser(token);
+    if (authError || !authData.user) return fail("جلسة الدخول غير صالحة.", 401);
+
+    const admin = createSupabaseAdminClient();
+    const { data: profile, error: profileError } = await admin
+      .from("profiles").select("role").eq("id", authData.user.id).maybeSingle();
+    if (profileError) return fail("تعذر التحقق من صلاحية الحساب حاليًا.", 503);
+    if (!profile || !["customer", "supplier"].includes(profile.role)) {
+      return fail("هذه الخدمة متاحة لحسابات الشركاء فقط.", 403);
+    }
+
+    const { data: supplier, error: supplierError } = await admin
+      .from("suppliers").select("id").eq("user_id", authData.user.id).maybeSingle();
+    if (supplierError) return fail("تعذر التحقق من ملكية المتجر حاليًا.", 503);
+    if (!supplier) return fail("لم نعثر على متجر مرتبط بهذا الحساب.", 403);
+
+    const { data: products, error: productsError } = await admin
+      .from("products")
+      .select("id,name,description,price,stock,image_url,category_id,is_active,created_at")
+      .eq("supplier_id", supplier.id)
+      .order("created_at", { ascending: false })
+      .limit(200);
+    if (productsError) {
+      console.error("WISAL supplier product list failed", productsError);
+      return fail("تعذر تحميل منتجات متجرك حاليًا.", 503);
+    }
+
+    return NextResponse.json(
+      { products: products ?? [] },
+      { headers: { "Cache-Control": "no-store" } },
+    );
+  } catch (error) {
+    console.error("WISAL supplier product list unexpected error", error);
+    return fail("حدث خطأ غير متوقع.", 500);
+  }
+}
+
 export async function POST(request: NextRequest) {
   try {
     const contentType = request.headers.get("content-type") ?? "";
