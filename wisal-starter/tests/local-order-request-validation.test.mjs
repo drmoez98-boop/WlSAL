@@ -45,3 +45,17 @@ test("local customer request intake requires launch approval and its dedicated s
   assert.match(source, /استقبال الطلبات المحلية غير مفعّل قبل الإطلاق الرسمي/);
   assert.ok(source.indexOf("LOCAL_REQUEST_INTAKE_ENABLED") < source.indexOf("authClient.auth.getUser(token)"));
 });
+
+
+test("local request intake enforces a private atomic per-customer hourly quota before insert", async () => {
+  const source = await readFile(routeUrl, "utf8");
+  const quotaIndex = source.indexOf('admin.rpc("wisal_consume_local_request_quota"');
+  const insertIndex = source.indexOf('.from("local_order_requests").insert');
+  assert.ok(quotaIndex >= 0 && insertIndex > quotaIndex, "quota must be consumed before request insertion");
+  assert.match(source, /p_limit: 5/);
+  assert.match(source, /p_window_seconds: 3600/);
+  assert.match(source, /quotaError/);
+  assert.match(source, /withinQuota !== true/);
+  assert.match(source, /status: 429/);
+  assert.match(source, /Retry-After/);
+});
