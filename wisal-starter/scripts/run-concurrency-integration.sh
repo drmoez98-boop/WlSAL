@@ -91,3 +91,26 @@ psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$MIGRATIONS/20270101050000_wisal_tap
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$MIGRATIONS/20270101010000_wisal_tap_refund_workflow.sql"
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$MIGRATIONS/20270101023132_wisal_refund_state_monotonicity_guard.sql"
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$ROOT/tests/finance-journal-refund-integration.sql"
+
+# Verify the server-only per-customer local-request quota.
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$MIGRATIONS/20270101110000_local_request_rate_limit.sql"
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$ROOT/tests/local-request-rate-limit-integration.sql"
+
+# Race eight independent sessions against a five-request quota. Exactly five
+# requests must consume an allowed slot; the atomic upsert serializes the rest.
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "delete from public.wisal_local_request_rate_limits where user_id='abababab-abab-4aba-8aba-abababababab'"
+rm -f /tmp/wisal-quota-*.out
+for i in $(seq 1 8); do
+  psql "$DATABASE_URL" -X -q -A -t -v ON_ERROR_STOP=1 \
+    -c "set role service_role; select public.wisal_consume_local_request_quota('abababab-abab-4aba-8aba-abababababab',5,3600)" \
+    > "/tmp/wisal-quota-$i.out" &
+done
+wait
+ALLOWED="$(grep -hxc 't' /tmp/wisal-quota-*.out | awk '{sum += $1} END {print sum+0}')"
+DENIED="$(grep -hxc 'f' /tmp/wisal-quota-*.out | awk '{sum += $1} END {print sum+0}')"
+[[ "$ALLOWED" == "5" && "$DENIED" == "3" ]] || {
+  echo "Atomic local request quota race failed: allowed=$ALLOWED denied=$DENIED"
+  cat /tmp/wisal-quota-*.out
+  exit 1
+}
+echo "PASS: eight concurrent local requests produced exactly five allowed and three denied."
