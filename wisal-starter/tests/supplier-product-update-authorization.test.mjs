@@ -21,7 +21,9 @@ test("supplier product update authenticates the bearer token before privileged d
 test("supplier product update requires an approved supplier linked to the authenticated user", () => {
   assert.match(updateRoute, /\.from\("suppliers"\)[\s\S]*?\.eq\("user_id", userData\.user\.id\)/);
   assert.match(updateRoute, /supplier\.status !== "approved"/);
-  assert.match(updateRoute, /\["marketplace_supplier","restaurant","grocery"\]\.includes\(supplier\.business_type\)/);
+  assert.match(updateRoute, /\["marketplace_supplier","restaurant"\]\.includes\(supplier\.business_type\)/);
+  assert.doesNotMatch(updateRoute, /grocery/i, "legacy grocery partners must not create or update active catalog drafts");
+  assert.match(productsRoute, /allowedBusinessTypes = \["marketplace_supplier", "restaurant"\]/);
 });
 
 test("supplier product update checks ownership on both lookup and mutation", () => {
