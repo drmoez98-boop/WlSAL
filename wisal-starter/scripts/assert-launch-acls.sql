@@ -114,3 +114,14 @@ BEGIN
   RAISE NOTICE 'WISAL launch ACL assertions passed: raw product grants, supplier INSERT RLS, draft-image Storage RLS, and approved-supplier storefront visibility without supplier_id exposure.';
 END
 $$;
+
+-- Exercise the actual security-invoker view as both storefront roles. LIMIT 0
+-- still forces PostgreSQL to validate underlying column privileges.
+BEGIN;
+SET LOCAL ROLE anon;
+SELECT * FROM public.wisal_storefront_products LIMIT 0;
+RESET ROLE;
+SET LOCAL ROLE authenticated;
+SELECT * FROM public.wisal_storefront_products LIMIT 0;
+RESET ROLE;
+COMMIT;
