@@ -49,14 +49,22 @@ async function readBody(request: NextRequest, maxBytes = 16_384): Promise<unknow
   return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
 }
 
+// Permanent source-level release lock: even accidental Vercel environment changes
+// cannot create unpaid orders or reserve inventory before the complete legal and
+// operational launch review explicitly removes this guard in a reviewed code change.
+function orderIntakeReady(): boolean {
+  return false;
+}
+
 export async function POST(request: NextRequest) {
-  // Two independent approvals are required before customer intake can open.
-  // Keep both values false/unset until legal, delivery, pricing, support, and launch readiness are signed off.
+  // Keep both environment approvals as additional controls, but never let them
+  // override the source-level release lock above.
   const CUSTOMER_ORDER_INTAKE_ENABLED =
+    orderIntakeReady() &&
     process.env.WISAL_LAUNCH_APPROVED === "true" &&
     process.env.WISAL_ORDER_INTAKE_ENABLED === "true";
   if (!CUSTOMER_ORDER_INTAKE_ENABLED) {
-    return fail("استقبال الطلبات غير مفعّل حاليًا.", 503);
+    return fail("إنشاء الطلبات متوقف حتى اكتمال الاعتماد القانوني والتشغيلي والتسعير والدفع.", 503);
   }
   const auth = await authenticate(request);
   if ("response" in auth) return auth.response;
