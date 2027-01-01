@@ -1,0 +1,39 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const imageRoute = await readFile(
+  new URL("../app/api/supplier/products/image/route.ts", import.meta.url),
+  "utf8",
+);
+const localRequestRoute = await readFile(
+  new URL("../app/api/local-order-requests/route.ts", import.meta.url),
+  "utf8",
+);
+
+test("supplier draft-image upload authenticates before privileged access", () => {
+  const authIndex = imageRoute.indexOf("authClient.auth.getUser(token)");
+  const adminIndex = imageRoute.indexOf("createSupabaseAdminClient()");
+  assert.ok(authIndex >= 0 && adminIndex > authIndex);
+  assert.match(imageRoute, /!authData\.user/);
+});
+
+test("only approved marketplace suppliers and restaurants can upload draft images", () => {
+  assert.match(imageRoute, /supplier\.status !== "approved"/);
+  assert.match(imageRoute, /\["marketplace_supplier", "restaurant"\]\.includes\(supplier\.business_type\)/);
+  assert.match(imageRoute, /\.eq\("user_id", authData\.user\.id\)/);
+  assert.match(imageRoute, /\.eq\("id", productId\)\.eq\("supplier_id", supplier\.id\)/);
+  assert.match(imageRoute, /MAX_IMAGE_BYTES = 5 \* 1024 \* 1024/);
+  assert.match(imageRoute, /detectImage\(bytes\)/);
+});
+
+test("local request intake stays hard-locked regardless of environment flags", () => {
+  assert.match(localRequestRoute, /function localRequestIntakeReady\(\): boolean\s*\{\s*return false;\s*\}/);
+  assert.match(localRequestRoute, /localRequestIntakeReady\(\)\s*&&\s*process\.env\.WISAL_LAUNCH_APPROVED === "true"\s*&&\s*process\.env\.WISAL_LOCAL_REQUEST_INTAKE_ENABLED === "true"/);
+  assert.ok(localRequestRoute.indexOf("if (!LOCAL_REQUEST_INTAKE_ENABLED)") < localRequestRoute.indexOf("export async function POST"));
+});
+
+test("local request endpoint accepts only restaurant and generic marketplace sourcing requests", () => {
+  assert.match(localRequestRoute, /!\["restaurant", "other"\]\.includes\(requestType\)/);
+  assert.doesNotMatch(localRequestRoute, /\["restaurant", "grocery", "other"\]\.includes\(requestType\)/);
+});
