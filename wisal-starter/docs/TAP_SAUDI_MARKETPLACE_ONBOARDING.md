@@ -39,7 +39,7 @@ WISAL requests a Saudi Marketplace account (not only a standard single-merchant 
 | Customer support email / phone | Confirm before submission |
 | Expected monthly volume / average ticket / peak ticket | Provide realistic forecast; do not invent |
 | Refund / delivery / complaint policy URLs | Review and publish before application |
-| Product and service categories | Restaurants and meals; grocery and daily essentials; WISAL electronic marketplace |
+| Product and service categories | Restaurants and meals; WISAL electronic marketplace |
 | Fulfilment | Merchant/supplier fulfilment and licensed third-party delivery providers, according to signed agreements |
 
 ## 3. Document collection checklist
