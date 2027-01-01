@@ -41,7 +41,7 @@ async function readLimitedFormData(request: NextRequest): Promise<FormData | "to
   if (!/^multipart\/form-data\s*;\s*boundary=/i.test(contentType)) return null;
   const declaredLength = request.headers.get("content-length");
   if (declaredLength) {
-    if (!/^\\d+$/.test(declaredLength)) return null;
+    if (!/^\d+$/.test(declaredLength)) return null;
     if (Number(declaredLength) > MAX_MULTIPART_BODY_BYTES) return "too_large";
   }
 
