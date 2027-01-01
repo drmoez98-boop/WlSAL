@@ -70,7 +70,6 @@ export default function NearbyRequestPage() {
                 <div className="grid grid-cols-2 gap-2">
                   {([
                     ["restaurant", "🍗 مطعم"],
-                    ["grocery", "🛒 بقالة"],
                     ["other", "📦 شيء آخر"],
                   ] as const).map(([value, label]) => (
                     <button key={value} type="button" onClick={() => setRequestType(value)}
