@@ -94,3 +94,19 @@ For restaurant partners, the current application uses the shared partner/catalog
 - [ ] Owner gives explicit approval for the official launch date and only the relevant route-specific intake gates.
 
 **Until every applicable item is checked and launch is approved, WISAL remains in internal preparation mode.**
+
+## 10. Latest evidence refresh — 2027-01-01, PR #202
+
+- [x] PR head `be7eb61204db0ba9e2df0cc5ac57b609d4f5c8d720a441a1ac8ceba148890253` passed GitHub Actions run #730: `build`, `concurrency-integration`, and `migration-replay` all completed successfully.
+- [x] The build job includes the automated regression suite and production build. The concurrency job passed disposable PostgreSQL multi-session tests. The migration job replayed the complete repository migration chain from a clean local Supabase stack and ran `scripts/assert-launch-acls.sql`; the assertion output confirms raw product grants, supplier INSERT RLS, draft-image Storage RLS, and approved-supplier storefront visibility.
+- [x] The latest image-moderation API now checks the supplier's current approval status and launch business type (`marketplace_supplier` or `restaurant`) before the privileged service-role download/publication step. This closes the gap where a service-role route could bypass Storage RLS.
+- [ ] PR #202 remains Draft/Open/Unmerged. Do not merge before a successful hosted Preview deployment and interactive acceptance for customer, approved marketplace supplier, approved restaurant, and admin roles.
+- [ ] Vercel check on this head reports `Deployment rate limited — retry in 24 hours` (recorded 2027-01-01 20:20:20 UTC). This is a provider build-rate limit, not an application build failure. Retry only after the full 24-hour interval; a retry is not proof of deployment until Vercel returns a successful Preview URL/status.
+- [x] Fresh read-only production Supabase check: project `ACTIVE_HEALTHY`, PostgreSQL 17.12, current migration ledger still ends at `20270101054512 local_request_rate_limit`. No PR #202 migrations were applied.
+- [ ] Production raw product column privileges still include authenticated SELECT/INSERT on `products.supplier_id`, `name`, `description`, and `price`; anon/authenticated can SELECT `customer_price`. The revocation migration remains pending until hosted supplier API/dashboard acceptance.
+- [ ] Production supplier INSERT policy still permits legacy `grocery` business type, and production draft-image Storage INSERT/UPDATE/DELETE/SELECT policies still include legacy grocery or unscoped admin access. The launch-scope migrations in PR #202 are not live yet. Do not imply the production ACL is fixed until the migrations are applied and the post-migration privilege/policy probe passes.
+- [x] Read-only production counts remain zero for `orders`, `order_items`, `payment_intents`, `payment_events`, `payment_refunds`, and `local_order_requests`.
+- [ ] Security Advisor warning `auth_leaked_password_protection` remains open. The project is on the Free plan; no upgrade, billing change, or Auth setting change was made.
+- [x] Real customer orders, local intake, payment collection, refunds, payouts, and courier dispatch remain disabled.
+
+This refresh supersedes earlier PR #202 validation notes above where they cite older heads or run numbers. CI success is repository/local-environment evidence only; it is not hosted acceptance, production migration, or launch authorization.
