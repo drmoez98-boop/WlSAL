@@ -79,7 +79,7 @@ For restaurant partners, the current application uses the shared partner/catalog
 
 - [ ] Saudi entity, authorized signatory, business bank account, tax position, and legal role confirmed.
 - [ ] Merchant/payment-provider approval and live account credentials received through official channels.
-- [ ] Supplier/restaurant/grocery contracts, permits, product authenticity and service-area checks completed.
+- [ ] Supplier/restaurant contracts, permits, product authenticity and service-area checks completed.
 - [ ] Licensed delivery provider contract and operational exception process approved.
 - [ ] Customer terms, privacy notice, complaints, returns/refunds/cancellation disclosures, invoice and support procedures approved.
 - [ ] Supabase leaked-password protection remains disabled on the current Free plan; enable it only after an eligible plan is approved. Production ACL review confirms service-only financial/history tables are not accessible to anon/authenticated, but hosted customer/supplier/admin role-isolation acceptance remains outstanding.
