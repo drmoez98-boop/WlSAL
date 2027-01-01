@@ -137,3 +137,19 @@ No production schema, migration ledger, environment variables, launch gates, pay
 - [ ] Vercel deployment and hosted acceptance remain unverified because the daily deployment cap was previously reported and current environment gate values/secret scope cannot be inspected through the available connections.
 
 This migration only strengthens referential integrity for internal notification recipients. It does not enable customer order intake, payments, refunds, supplier payouts, or courier dispatch.
+
+
+## Operator refresh — checkout retry idempotency applied and verified (2027-01-01)
+
+- [x] Reconciled the live Supabase migration ledger after PR #164: 41 applied entries are present. The repository has 49 migration files; the live ledger's migration names/timestamps include historical aliases, so filename-to-ledger matching must use reviewed SQL content and resulting objects, not filename equality alone.
+- [x] Applied the reviewed same-customer/same-key checkout retry wrapper as migration `wisal_checkout_concurrency_idempotency_guard` (live ledger version `20270101022852`). The migration renames the existing atomic order implementation to a private implementation function and installs a wrapper that returns the already-created order ID after a concurrent unique-key race, while re-raising unrelated unique violations.
+- [x] Read-after-write verification confirms both implementation and public wrapper exist with the expected seven-argument signature. Both remain non-executable by `anon` and `authenticated`; only `service_role` can execute either function.
+- [x] Verified the unique partial index `orders_checkout_request_key_uidx` exists, protecting checkout request keys at the database level.
+- [x] Main push CI run #538 for merge commit `64caae570ca4ff2b0ececef9b377b3dbfefaa2fbe07c3934f44cad7f17ad67c1` passed both `build` and `concurrency-integration`, including multi-session checkout and restore tests.
+- [x] The earlier repository migration `20261231235900_wisal_concurrent_checkout_idempotency.sql` is now reconciled to the live wrapper behavior; the production migration was applied under the guarded live name above.
+- [ ] Eight repository migration files remain absent from the live ledger after this reconciliation. Some are superseded/overlapping with live objects; the remaining journal/refund/cost-snapshot/monotonicity work is not production-deployed and must not be inferred from CI fixtures.
+- [ ] A complete ordered migration-chain rehearsal against a faithful disposable Supabase-compatible baseline remains outstanding. No bulk replay is approved.
+- [ ] Supabase Auth leaked-password protection remains disabled (one WARN); five RLS/no-policy INFO findings remain intentional service-role-only controls.
+- [ ] Vercel preview for PR #164 reported Ready, but the merged main commit's production deployment and hosted auth/role acceptance remain unverified.
+
+The checkout wrapper is an internal retry-safety improvement only. It does not enable real order intake, payment collection, refunds, supplier payouts, or courier dispatch. All release gates remain closed.
