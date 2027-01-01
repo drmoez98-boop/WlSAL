@@ -11,11 +11,10 @@ test("homepage service cards keep the approved WISAL order and exclude cafes", (
   const expected = [
     "المطاعم والوجبات",
     "السوق الإلكتروني",
-    "البقالة والاحتياجات اليومية",
-  ];
+      ];
   const positions = expected.map((label) => services.indexOf(label));
-  assert.ok(positions.every((position) => position >= 0), "all three approved services must exist");
+  assert.ok(positions.every((position) => position >= 0), "both launch services must exist");
   assert.deepEqual([...positions].sort((a, b) => a - b), positions, "service cards must keep the approved order");
-  assert.doesNotMatch(services, /مقاه|كافيه|cafe/i, "cafes must not return to homepage services");
-  assert.doesNotMatch(page.match(/type View=[^;]+;/)?.[0] ?? "", /cafe/i, "cafes must not be a customer navigation view");
+  assert.doesNotMatch(services, /بقالة|grocery|مقاه|كافيه|cafe/i, "deferred grocery and cafes must not return to homepage services");
+  assert.doesNotMatch(page.match(/type View=[^;]+;/)?.[0] ?? "", /grocery|cafe/i, "deferred grocery and cafes must not be customer navigation views");
 });
