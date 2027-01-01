@@ -10,6 +10,10 @@ const productsRoute = await readFile(
   new URL("../app/api/supplier/products/route.ts", import.meta.url),
   "utf8",
 );
+const supplierDashboard = await readFile(
+  new URL("../components/SupplierDashboard.tsx", import.meta.url),
+  "utf8",
+);
 
 test("supplier product update authenticates the bearer token before privileged database access", () => {
   const authIndex = updateRoute.indexOf("auth.auth.getUser(token)");
@@ -48,4 +52,10 @@ test("supplier product listing is scoped to the supplier associated with the bea
   const productsIndex = productsRoute.indexOf('.from("products")', getIndex);
   assert.ok(getIndex >= 0 && authIndex > getIndex && supplierIndex > authIndex && productsIndex > supplierIndex);
   assert.match(productsRoute.slice(productsIndex), /\.eq\("supplier_id", supplier\.id\)/);
+});
+
+test("legacy grocery supplier dashboard remains readable but cannot edit or add catalog items", () => {
+  assert.match(supplierDashboard, /supplier\.business_type !== "grocery"/);
+  assert.match(supplierDashboard, /grocery: "بقالة \\(سجل سابق\\)"/);
+  assert.match(supplierDashboard, /supplier\.business_type !== "grocery" && supplier\.business_type !== "cafe"/);
 });
