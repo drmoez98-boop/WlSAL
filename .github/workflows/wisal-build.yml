@@ -160,11 +160,8 @@ jobs:
       - name: Initialize an isolated local Supabase project
         run: cd "$WISAL_ROOT" && supabase init
 
-      - name: Start local Supabase services
+      - name: Start local Supabase and replay all migrations from a clean database
         run: cd "$WISAL_ROOT" && supabase start
-
-      - name: Replay the complete migration chain from a clean local database
-        run: cd "$WISAL_ROOT" && supabase db reset --local --no-seed
 
       - name: Stop local Supabase services
         if: always()
