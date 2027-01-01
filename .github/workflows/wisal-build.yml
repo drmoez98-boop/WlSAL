@@ -9,6 +9,7 @@ on:
     branches:
       - main
       - feature/wisal-reference-homepage-final
+      - feature/remove-standalone-grocery
     paths:
       - "wisal-starter/**"
       - ".github/workflows/wisal-build.yml"
@@ -184,7 +185,7 @@ jobs:
 
   preview-smoke:
     name: Preview deployment and unauthenticated access smoke tests
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/feature/remove-standalone-grocery'
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 18
@@ -192,13 +193,13 @@ jobs:
       - name: Check out the immutable PR head
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
 
       - name: Wait for successful Vercel Preview deployment
         env:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
-          SOURCE_SHA: ${{ github.event.pull_request.head.sha }}
+          SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           set -euo pipefail
           for attempt in $(seq 1 36); do
