@@ -39,3 +39,14 @@ test("local request endpoint accepts only restaurant and generic marketplace sou
   assert.match(localRequestRoute, /!\["restaurant", "other"\]\.includes\(requestType\)/);
   assert.doesNotMatch(localRequestRoute, /\["restaurant", "grocery", "other"\]\.includes\(requestType\)/);
 });
+
+
+test("authenticated clients cannot read or directly write internal raw product fields", async () => {
+  const migration = await readFile(
+    new URL("../supabase/migrations/20270101090000_restrict_authenticated_raw_product_columns.sql", import.meta.url),
+    "utf8",
+  );
+  assert.match(migration, /REVOKE SELECT \(supplier_id, name, description, price, image_url\)[\s\S]*?ON TABLE public\.products FROM authenticated/i);
+  assert.match(migration, /REVOKE INSERT \(category_id, description, image_url, is_active, name, price, stock, supplier_id\)[\s\S]*?ON TABLE public\.products FROM authenticated/i);
+  assert.match(migration, /owner-scoped server API/i);
+});
