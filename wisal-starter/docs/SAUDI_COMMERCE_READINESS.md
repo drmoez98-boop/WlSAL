@@ -251,3 +251,13 @@ Customer order intake and local service-request intake remain behind independent
 ### Additional operational verification — 2027-01-01
 - [x] The unpaid-order reservation expiry job is active every five minutes; the five most recent cron runs succeeded.
 - [x] Production still has zero customer orders, order items, local service requests, payment intents/events/refunds, payment-ledger entries, and double-entry journal rows.
+
+
+## 21. Supplier product privacy deployment gate — 2027-01-01
+
+- [x] PR #168 merged to main; supplier product listing now uses an authenticated server endpoint scoped to the exact supplier owner. GitHub Actions PR run #553 and main run #554 both passed build and PostgreSQL integration jobs.
+- [x] A migration was added to revoke authenticated browser access to raw supplier product identifiers, source names/descriptions/prices/images, while preserving the safe storefront view.
+- [ ] The migration is **not yet applied to production** because Vercel preview for PR #168 failed with the Free-plan daily deployment limit. The currently hosted supplier dashboard may still depend on the existing raw-column grants; do not revoke them before the new app deployment is verified.
+- [x] Production read-only check found zero active, priced products at the time of verification. The raw authenticated column grants remain present until the deployment-gated migration is applied.
+- [ ] Once Vercel deployment is available: deploy main, verify the supplier's own product list and customer storefront, apply the privacy migration, then verify authenticated raw-column denial and storefront-view access.
+- [ ] Repository migration inventory is 51 files; live Supabase ledger is 48 entries until this one gated migration is applied. No bulk migration replay.
