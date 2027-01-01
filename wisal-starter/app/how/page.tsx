@@ -25,7 +25,7 @@ export default function HowPage() {
             </article>
             <article className="rounded-2xl bg-white p-6">
               <span className="inline-flex rounded-full bg-[#fff3d9] px-3 py-1 text-xs font-bold text-[#8a641c]">مسارات التوسع</span>
-              <h2 className="mt-3 text-xl font-black">المطاعم والبقالة</h2>
+              <h2 className="mt-3 text-xl font-black">المطاعم والوجبات</h2>
               <p className="mt-3 leading-8 text-[#64736c]">تربط الشبكة العملاء بالتجار، وتنسق تنفيذ الطلبات مع شركات توصيل مرخصة. صفحات هذه الأنشطة الحالية تعريفية، وليست نظام طلبات أو توصيل مباشرًا مكتملًا.</p>
             </article>
           </div>
@@ -39,7 +39,7 @@ export default function HowPage() {
               </div>
               <div className="rounded-xl bg-[#fff7e8] p-4">
                 <h3 className="font-black text-[#8a641c]">قيد التجهيز</h3>
-                <p className="mt-2 text-sm leading-7 text-[#64736c]">اعتماد الموردين ومراجعة المنتجات، واستكمال مسارات استقبال طلبات المطاعم والبقالة وتشغيلها إداريًا.</p>
+                <p className="mt-2 text-sm leading-7 text-[#64736c]">اعتماد الموردين ومراجعة المنتجات، واستكمال مسارات استقبال طلبات المطاعم وتشغيلها إداريًا.</p>
               </div>
               <div className="rounded-xl bg-[#f3f3f1] p-4">
                 <h3 className="font-black text-[#59645e]">غير مفعّل بعد</h3>
