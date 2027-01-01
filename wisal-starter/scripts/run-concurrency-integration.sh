@@ -93,7 +93,7 @@ psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$MIGRATIONS/20270101023132_wisal_ref
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$ROOT/tests/finance-journal-refund-integration.sql"
 
 # Verify the server-only per-customer local-request quota.
-psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$MIGRATIONS/20270101110000_local_request_rate_limit.sql"
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$MIGRATIONS/20270101054512_local_request_rate_limit.sql"
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$ROOT/tests/local-request-rate-limit-integration.sql"
 
 # Race eight independent sessions against a five-request quota. Exactly five
