@@ -37,7 +37,7 @@ test("published images are publicly readable but not browser-writable", async ()
 
 test("deferred grocery partners cannot upload or update draft product images", async () => {
   const sql = await readFile(
-    new URL("../supabase/migrations/20270101100000_restrict_grocery_draft_image_access.sql", import.meta.url),
+    new URL("../supabase/migrations/20270101110000_restrict_grocery_draft_image_access.sql", import.meta.url),
     "utf8",
   );
   assert.match(sql, /FOR INSERT[\s\S]*?business_type IN \('marketplace_supplier', 'restaurant'\)/i);
