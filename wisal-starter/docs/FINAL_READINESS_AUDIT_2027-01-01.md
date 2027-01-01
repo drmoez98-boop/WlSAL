@@ -231,3 +231,18 @@ All launch and transaction gates remain closed. No production migration, Vercel 
 - [ ] Delivery quotes, Saudi VAT/tax/invoice configuration, provider settlement/reconciliation, supplier/WISAL/delivery allocation, chargebacks, and commercial/legal partner onboarding remain incomplete or unverified. All real order, payment, refund, payout, and dispatch gates remain closed.
 
 No production database migration, Vercel environment setting, secret, live payment mode, order-intake flag, refund, payout, or courier dispatch setting was changed by PR #174.
+
+
+## Operator refresh — live Supabase and deployment re-check after PR #175 (2027-01-01)
+
+- [x] PR #175 documentation refresh merged to `main` as `b1eede5b8948c4d8482e9c552576a1bb975d33ef8f8fd5a9268b4dfafb569661`; PR CI #567 passed both build and disposable PostgreSQL concurrency/restore jobs.
+- [x] Supabase project read-only status: `ACTIVE_HEALTHY`, PostgreSQL 17.12.0.002, region `eu-central-1`.
+- [x] Supabase issue checks completed for security/performance/health. No critical findings. One warning remains: `auth_leaked_password_protection` (leaked password protection disabled). Supabase documentation states this feature is available on Pro and above; no upgrade or billing change was made.
+- [x] Live Supabase migration ledger currently reports 49 applied entries. Repository currently contains 52 migration files. Historical migration filenames/names have been renamed/re-versioned over time, so a simple filename/version set difference is not proof that all unmatched files are pending or that the schema is missing. Do not bulk replay migrations or infer a clean baseline from counts alone.
+- [x] The raw product-column revocation migration `20270101090000_restrict_authenticated_raw_product_columns.sql` remains deliberately deployment-gated. Prior live ACL checks show authenticated raw product column SELECT grants still present; retain them until the deployed supplier dashboard is confirmed using the owner-scoped server API, then apply this one migration and verify both raw denial and safe storefront access.
+- [x] Supabase has only its default `main` branch; no disposable development branch exists. A new branch quote is USD 0.01344/hour. No branch was created because this creates recurring usage cost and no cost approval was provided. A full clean migration rehearsal therefore remains outstanding.
+- [x] Main push CI run #568 has started after PR #175 merge; at the time of this audit its jobs were still running.
+- [ ] Vercel combined status for the PR #175 merge commit reports `failure` with the upgrade/rate-limit destination. This supersedes the earlier successful status on PR #174's merge commit; do not claim the latest main commit is deployed. No Vercel plan upgrade was made.
+- [ ] Hosted end-to-end customer, supplier, and admin authentication/role-isolation acceptance remains unverified. Public domain fetch was not accessible in this review session.
+
+No production DDL, data, RLS grants, Auth settings, environment flags, secrets, payment mode, order intake, refund, payout, or delivery dispatch settings were changed during this read-only re-check.
