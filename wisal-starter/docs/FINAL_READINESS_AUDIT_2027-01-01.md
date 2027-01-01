@@ -275,3 +275,20 @@ No production DDL, production migration ledger, Auth settings, Vercel environmen
 - [ ] Hosted supplier image upload and sandbox checkout acceptance remain unverified until a Vercel deployment becomes available.
 
 No production database, Auth settings, secrets, billing, live payment mode, order intake, refunds, payouts, or courier dispatch settings were changed during this refresh.
+
+
+## Operator refresh — main CI run #585 and open-branch disposition (2027-01-01)
+
+- [x] Current main commit at this review: `a9474a002b38d35dca71b3f88a76d604b5325ef702d066e00ae697a831c7fc1c`.
+- [x] Main push CI run #585 (`53087075017`) completed successfully: build job, disposable PostgreSQL concurrency/restore integration, and full clean local Supabase migration replay all passed.
+- [x] Linked production Supabase project remains `ACTIVE_HEALTHY` on PostgreSQL 17.12.0.002. Security Advisor continues to report one warning: leaked-password protection disabled.
+- [x] Reviewed open checkout safety PR #23. Its fail-closed principle remains required because checkout lacks verified server-side delivery and tax totals. The PR targets obsolete branch `feature/wisal-customer-checkout-ui-v1`, not current `main`; it was deliberately not merged or retargeted blindly. Reconcile its two-file change against current main checkout routes, then implement and validate the guard on the current code lineage.
+- [x] Reviewed open architecture PR #22: documentation-only, but includes pharmacy as a future vertical. Pharmacy remains outside current launch scope and must not be presented as an enabled service.
+- [ ] Reconcile remaining open PRs #3, #7, #15, #16, #20, #21, #23, #30, #45, #46, #52 against current main. Several are stacked on obsolete feature branches; do not merge wholesale or duplicate integrated code.
+- [ ] Customer/supplier/admin hosted acceptance, Vercel environment gate values and server-only secret scope remain unverified.
+- [ ] Full customer A/B, supplier A/B, admin isolation acceptance remains outstanding.
+- [ ] Supabase Auth leaked-password protection remains disabled; enable only if plan eligibility and owner-approved billing allow it.
+- [ ] No evidence yet that current production homepage matches the latest approved reference or that latest code is deployed to the production domain.
+- [ ] Keep order intake, payment collection, refunds, supplier payouts, and courier dispatch disabled. No real-money or live-order action was taken in this review.
+
+This refresh records CI and repository evidence only. It does not change production schema, secrets, environment gates, Auth settings, billing, or transaction state.
