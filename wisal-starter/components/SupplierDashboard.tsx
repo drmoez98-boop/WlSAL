@@ -215,7 +215,7 @@ export default function SupplierDashboard({
         <div>
           <p className="text-sm font-bold text-[#28745d]">لوحة المورد</p>
           <h3 className="mt-1 text-2xl font-black">{profileName}</h3>
-          <p className="mt-2 text-sm text-[#71817a]">{({ marketplace_supplier: "مورد منتجات", restaurant: "مطعم ووجبات", cafe: "نشاط سابق غير متاح", grocery: "بقالة واحتياجات يومية" } as Record<string, string>)[supplier.business_type] ?? "شريك وِصال"} · {[profileCity, profileCountry].filter(Boolean).join("، ")}</p>
+          <p className="mt-2 text-sm text-[#71817a]">{({ marketplace_supplier: "مورد منتجات", restaurant: "مطعم ووجبات", cafe: "نشاط سابق غير متاح", grocery: "بقالة (سجل سابق)" } as Record<string, string>)[supplier.business_type] ?? "شريك وِصال"} · {[profileCity, profileCountry].filter(Boolean).join("، ")}</p>
         </div>
         <button type="button" onClick={onSignOut} className="rounded-xl border border-[#dce4de] px-4 py-2 text-sm font-bold">تسجيل الخروج</button>
       </div>
@@ -304,7 +304,7 @@ export default function SupplierDashboard({
                     <div className="min-w-0 flex-1">
                       <p className="truncate font-bold">{product.name}</p>
                       <p className="mt-1 text-sm text-[#68766f]">{Number(product.price).toFixed(2)} · المخزون: {product.stock ?? 0}</p>
-                      <button type="button" onClick={() => { setEditingProductId(product.id); setName(product.name); setDescription(product.description ?? ""); setPrice(String(product.price)); setStock(String(product.stock ?? 0)); setImageUrl(product.image_url ?? ""); setCategoryId(product.category_id ?? ""); setImageFile(null); setMessage("عدّل البيانات ثم احفظها؛ سيعود المنتج للمراجعة ولن يبقى منشورًا أثناء مراجعة التعديل."); window.scrollTo({ top: 0, behavior: "smooth" }); }} className="mt-2 rounded-lg border border-[#28745d] px-3 py-1 text-xs font-bold text-[#28745d]">تعديل وإعادة للمراجعة</button>
+                      {supplier.business_type !== "grocery" && supplier.business_type !== "cafe" && <button type="button" onClick={() => { setEditingProductId(product.id); setName(product.name); setDescription(product.description ?? ""); setPrice(String(product.price)); setStock(String(product.stock ?? 0)); setImageUrl(product.image_url ?? ""); setCategoryId(product.category_id ?? ""); setImageFile(null); setMessage("عدّل البيانات ثم احفظها؛ سيعود المنتج للمراجعة ولن يبقى منشورًا أثناء مراجعة التعديل."); window.scrollTo({ top: 0, behavior: "smooth" }); }} className="mt-2 rounded-lg border border-[#28745d] px-3 py-1 text-xs font-bold text-[#28745d]">تعديل وإعادة للمراجعة</button>}
                       <span className={product.is_active ? "mt-2 inline-block rounded-full bg-[#e4f3e9] px-2 py-1 text-xs font-bold text-[#28745d]" : "mt-2 inline-block rounded-full bg-[#fff3d9] px-2 py-1 text-xs font-bold text-[#8a641c]"}>
                         {product.is_active ? "منشور" : "مسودة"}
                       </span>
