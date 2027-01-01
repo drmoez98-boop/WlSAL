@@ -15,6 +15,7 @@ on:
 
 permissions:
   contents: read
+  statuses: read
 
 concurrency:
   group: wisal-build-${{ github.ref }}
@@ -177,3 +178,42 @@ jobs:
             cd "$WISAL_ROOT"
             supabase stop || true
           fi
+
+  preview-smoke:
+    name: Preview deployment and unauthenticated access smoke tests
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - name: Check out the immutable PR head
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+
+      - name: Wait for successful Vercel Preview deployment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          SOURCE_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 36); do
+            response="$(curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+              "https://api.github.com/repos/$REPOSITORY/commits/$SOURCE_SHA/status")"
+            state="$(printf '%s' "$response" | jq -r '[.statuses[] | select(.context == "Vercel")] | first | .state // "pending"')"
+            description="$(printf '%s' "$response" | jq -r '[.statuses[] | select(.context == "Vercel")] | first | .description // "Waiting for Vercel"')"
+            echo "Vercel Preview status: $state — $description (attempt $attempt/36)"
+            if [ "$state" = "success" ]; then exit 0; fi
+            if [ "$state" = "failure" ] || [ "$state" = "error" ]; then
+              echo "Vercel Preview deployment failed."
+              exit 1
+            fi
+            sleep 20
+          done
+          echo "Timed out waiting for Vercel Preview deployment."
+          exit 1
+
+      - name: Run read-only Preview route and access-control smoke tests
+        env:
+          WISAL_PREVIEW_URL: https://wisal-marketplace-git-feature-remove-standalone-grocery-wisal9.vercel.app
+        run: bash wisal-starter/scripts/smoke-preview-acceptance.sh
