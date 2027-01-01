@@ -246,3 +246,8 @@ This update supersedes the older repository-only financial migration statements 
 
 ### Transaction boundary remains unchanged
 Customer order intake and local service-request intake remain behind independent dual flags and must stay closed. Tap application routes are sandbox-only and require explicit sandbox configuration; no live Tap mode is implemented. No real collection, refund, supplier payout, split settlement, or courier dispatch is enabled.
+
+
+### Additional operational verification — 2027-01-01
+- [x] The unpaid-order reservation expiry job is active every five minutes; the five most recent cron runs succeeded.
+- [x] Production still has zero customer orders, order items, local service requests, payment intents/events/refunds, payment-ledger entries, and double-entry journal rows.
