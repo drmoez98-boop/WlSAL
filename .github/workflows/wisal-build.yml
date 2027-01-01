@@ -126,3 +126,50 @@ jobs:
           cd "$WISAL_ROOT"
           bash scripts/run-concurrency-integration.sh
           bash scripts/run-backup-restore-smoke.sh
+
+  migration-replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Download immutable PR-head or push source archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WISAL_SOURCE_REF: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          curl -fsSL \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/zipball/$WISAL_SOURCE_REF" \
+            -o source.zip
+          unzip -q source.zip -d source
+          ROOT="$(find source -mindepth 1 -maxdepth 1 -type d -print -quit)"
+          test -n "$ROOT"
+          test -d "$ROOT/wisal-starter/supabase/migrations"
+          echo "WISAL_ROOT=$ROOT/wisal-starter" >> "$GITHUB_ENV"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Install Supabase CLI v3
+        uses: supabase/setup-cli@v3
+        with:
+          version: ^3
+
+      - name: Initialize an isolated local Supabase project
+        run: cd "$WISAL_ROOT" && supabase init
+
+      - name: Start local Supabase services
+        run: cd "$WISAL_ROOT" && supabase start
+
+      - name: Replay the complete migration chain from a clean local database
+        run: cd "$WISAL_ROOT" && supabase db reset --local --no-seed
+
+      - name: Stop local Supabase services
+        if: always()
+        run: |
+          if [ -n "${WISAL_ROOT:-}" ] && [ -d "$WISAL_ROOT/supabase" ]; then
+            cd "$WISAL_ROOT"
+            supabase stop || true
+          fi
