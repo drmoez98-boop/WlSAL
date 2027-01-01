@@ -163,6 +163,13 @@ jobs:
       - name: Start local Supabase and replay all migrations from a clean database
         run: cd "$WISAL_ROOT" && supabase start
 
+      - name: Assert launch-scope database ACLs and RLS policies
+        run: |
+          cd "$WISAL_ROOT"
+          DB_CONTAINER="$(docker ps --format '{{.Names}}' | grep '^supabase_db_' | head -n 1)"
+          test -n "$DB_CONTAINER"
+          docker exec -i "$DB_CONTAINER" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < scripts/assert-launch-acls.sql
+
       - name: Stop local Supabase services
         if: always()
         run: |
