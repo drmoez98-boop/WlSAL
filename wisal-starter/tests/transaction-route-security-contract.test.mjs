@@ -68,3 +68,37 @@ test("Tap refund webhook validates numeric Content-Length before reading the bod
   assert.ok(route.includes('declaredLength && /^\\d+$/.test(declaredLength)'));
   assert.match(route, /total > 64 \* 1024/);
 });
+
+
+test("order history API scopes customer reads and strips private customer data from supplier responses", async () => {
+  const route = await read("../app/api/orders/route.ts");
+  const getIndex = route.indexOf("export async function GET");
+  assert.ok(getIndex >= 0);
+  const getRoute = route.slice(getIndex);
+
+  // Every read requires a verified bearer token and a server-checked profile.
+  assert.match(route, /auth\.auth\.getUser\(token\)/);
+  assert.match(route, /\.from\("profiles"\)\.select\("role"\)/);
+
+  // Customers can read only their own orders.
+  assert.match(getRoute, /auth\.role === "customer"[\s\S]*?query = query\.eq\("customer_id", auth\.user\.id\)/);
+
+  // Suppliers must be approved, and see only paid orders containing their own lines.
+  assert.match(getRoute, /supplier\.status !== "approved"/);
+  assert.match(getRoute, /query = query\.eq\("payment_status", "paid"\)/);
+  assert.match(getRoute, /\.from\("order_items"\)\.select\("order_id"\)\.eq\("supplier_id", supplier\.id\)/);
+  assert.match(getRoute, /query = query\.in\("id", orderIds\)/);
+  assert.match(getRoute, /order\.order_items\.filter\(\(line:[\s\S]*?line\.supplier_id === supplierId\)/);
+
+  // Supplier response is an explicit allowlist; customer address, phone, and totals never leave the server.
+  const supplierResponseStart = getRoute.indexOf('if (auth.role === "supplier") {\n        return {');
+  const supplierResponseEnd = getRoute.indexOf('\n      }\n      return {', supplierResponseStart);
+  assert.ok(supplierResponseStart >= 0 && supplierResponseEnd > supplierResponseStart);
+  const supplierResponse = getRoute.slice(supplierResponseStart, supplierResponseEnd);
+  assert.match(supplierResponse, /id: order\.id/);
+  assert.match(supplierResponse, /order_items: ownLines\.map/);
+  assert.doesNotMatch(supplierResponse, /customer_id|delivery_address|delivery_city|delivery_district|customer_phone|total_amount|items_subtotal|delivery_amount|tax_amount/);
+
+  // Admin is the only remaining role allowed to read the complete operational record.
+  assert.match(getRoute, /auth\.role !== "admin"/);
+});
