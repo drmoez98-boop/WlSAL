@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { createSupabaseAdminClient } from "../../../../lib/supabase-admin";
+import { formatMinorUnits, parseNonNegativeMoneyToMinorUnits } from "../../../../lib/money-minor-units.mjs";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -144,8 +145,9 @@ export async function PATCH(request: NextRequest) {
       const id = typeof input.productId === "string" ? input.productId : "";
       const fields = ["shippingCost", "customsCost", "otherCosts", "wisalMargin"] as const;
       const amounts = fields.map((field) => input[field]);
-      if (!UUID.test(id) || amounts.some((value) => typeof value !== "number" || !Number.isFinite(value) || value < 0 || value > 1_000_000_000)) {
-        return fail("قيم التكاليف والهامش غير صالحة.", 400);
+      const amountMinorUnits = amounts.map(parseNonNegativeMoneyToMinorUnits);
+      if (!UUID.test(id) || amounts.some((value) => typeof value !== "number") || amountMinorUnits.some((value) => value === null)) {
+        return fail("قيم التكاليف والهامش غير صالحة. استخدم مبلغًا لا يتجاوز منزلتين عشريتين.", 400);
       }
       const storefrontName = typeof input.storefrontName === "string" ? input.storefrontName.trim() : "";
       const storefrontDescription = input.storefrontDescription === null ? null
@@ -166,17 +168,18 @@ export async function PATCH(request: NextRequest) {
       const { data: current, error: currentError } = await auth.admin.from("products")
         .select("id,supplier_supply_price").eq("id", id).maybeSingle();
       if (currentError) return fail("تعذر تحميل سعر التوريد الداخلي.", 503);
-      if (!current || current.supplier_supply_price === null) return fail("سعر توريد المنتج غير مسجل.", 409);
-      const [shippingCost, customsCost, otherCosts, wisalMargin] = amounts as number[];
-      const customerPrice = Math.round((Number(current.supplier_supply_price) + shippingCost + customsCost + otherCosts + wisalMargin) * 100) / 100;
-      if (!Number.isFinite(customerPrice) || customerPrice <= 0) return fail("سعر البيع الناتج غير صالح.", 400);
+      const supplierSupplyMinor = parseNonNegativeMoneyToMinorUnits(current?.supplier_supply_price);
+      if (!current || supplierSupplyMinor === null || supplierSupplyMinor <= 0) return fail("سعر توريد المنتج غير مسجل أو غير صالح.", 409);
+      const [shippingCostMinor, customsCostMinor, otherCostsMinor, wisalMarginMinor] = amountMinorUnits as number[];
+      const customerPriceMinor = supplierSupplyMinor + shippingCostMinor + customsCostMinor + otherCostsMinor + wisalMarginMinor;
+      if (!Number.isSafeInteger(customerPriceMinor) || customerPriceMinor <= 0) return fail("سعر البيع الناتج غير صالح.", 400);
 
       const { data, error } = await auth.admin.from("products").update({
-        shipping_cost: shippingCost,
-        customs_cost: customsCost,
-        other_costs: otherCosts,
-        wisal_margin: wisalMargin,
-        customer_price: customerPrice,
+        shipping_cost: formatMinorUnits(shippingCostMinor),
+        customs_cost: formatMinorUnits(customsCostMinor),
+        other_costs: formatMinorUnits(otherCostsMinor),
+        wisal_margin: formatMinorUnits(wisalMarginMinor),
+        customer_price: formatMinorUnits(customerPriceMinor),
         storefront_name: storefrontName,
         storefront_description: storefrontDescription || null,
         storefront_image_url: imageUrl,
