@@ -422,3 +422,6 @@ No production schema, Auth settings, Vercel environment variables, secrets, bill
 - [x] Checkout and all real order/payment/refund/payout/dispatch flows remain disabled.
 
 All launch gates remain closed pending hosted acceptance, production ACL migration validation, full migration-chain rehearsal, legal/commercial approval, and explicit launch authorization.
+
+- [x] Read-only production ACL probe after PR #191 confirms the new revocation migration has not been applied: `authenticated` still has raw `products.supplier_id/name` SELECT and INSERT column privileges. This remains a deployment-gated production issue; do not apply the migration until the deployed supplier dashboard is verified to use the authenticated server API.
+- [x] Supabase organization plan was read and confirmed as `free`; leaked-password protection is therefore not available under the documented Pro-or-above requirement. No upgrade or billing action was taken. Keep strong password policy, email confirmation, MFA for privileged operators where available, and incident/session revocation controls as compensating safeguards; the advisor warning remains open.
