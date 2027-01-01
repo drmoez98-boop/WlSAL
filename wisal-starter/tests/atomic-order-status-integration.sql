@@ -173,7 +173,8 @@ reset role;
 
 
 -- Privileged RPCs must not be callable by browser roles.
-do $authz$\1begin
+do $authz$
+begin
   if has_function_privilege('anon','public.wisal_admin_update_order_status_atomic(uuid,uuid,text,text)','EXECUTE')
      or has_function_privilege('authenticated','public.wisal_admin_update_order_status_atomic(uuid,uuid,text,text)','EXECUTE')
      or has_function_privilege('anon','public.wisal_supplier_update_fulfillment_atomic(uuid,uuid,text)','EXECUTE')
@@ -185,10 +186,12 @@ do $authz$\1begin
     raise exception 'Service role is missing expected order RPC execution';
   end if;
 end;
-$authz$\1
+$authz$;
+
 -- A service-role caller cannot use a customer profile as the asserted admin identity.
 set role service_role;
-do $authz$\1begin
+do $authz$
+begin
   begin
     perform public.wisal_admin_update_order_status_atomic(
       '77777777-7777-4777-8777-777777777777',
@@ -223,9 +226,11 @@ do $authz$\1begin
     if sqlerrm = 'Expected customer-as-supplier rejection was not raised' then raise; end if;
   end;
 end;
-$authz$\1reset role;
+$authz$;
+reset role;
 
-do $authz$\1begin
+do $authz$
+begin
   if (select status from public.orders where id='77777777-7777-4777-8777-777777777777') <> 'pending' then
     raise exception 'Non-admin identity unexpectedly changed order status';
   end if;
@@ -236,5 +241,6 @@ do $authz$\1begin
     raise exception 'Customer identity unexpectedly changed supplier fulfillment';
   end if;
 end;
-$authz$\1
+$authz$;
+
 select 'PASS: atomic admin/supplier transitions, rollback, unpaid guard, and immutable audit history' as result;
