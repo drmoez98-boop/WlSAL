@@ -75,5 +75,5 @@ test("draft-image reads, including administrator moderation reads, are restricte
   assert.match(sql, /s\\.id::text = \\(storage\\.foldername\\(name\\)\\)\\[1\\]/i);
   assert.match(sql, /s\\.user_id = \\(SELECT auth\\.uid\\(\\)\\)/i);
   assert.match(sql, /p\\.role = 'admin'/i);
-  assert.doesNotMatch(sql, /business_type IN \\([^)]*grocery/i);
+  assert.doesNotMatch(sql, /business_type IN \([^)]*grocery/i);
 });
