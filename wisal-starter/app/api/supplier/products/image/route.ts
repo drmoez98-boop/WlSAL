@@ -38,7 +38,7 @@ const MAX_MULTIPART_BODY_BYTES = MAX_IMAGE_BYTES + 64 * 1024;
 
 async function readLimitedFormData(request: NextRequest): Promise<FormData | "too_large" | null> {
   const contentType = request.headers.get("content-type") ?? "";
-  if (!/^multipart\\/form-data\\s*;\\s*boundary=/i.test(contentType)) return null;
+  if (!/^multipart\/form-data\s*;\s*boundary=/i.test(contentType)) return null;
   const declaredLength = request.headers.get("content-length");
   if (declaredLength) {
     if (!/^\\d+$/.test(declaredLength)) return null;
