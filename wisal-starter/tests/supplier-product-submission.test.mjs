@@ -73,3 +73,10 @@ test("supplier product reads are server-side and scoped to the authenticated sup
   assert.match(dashboard, /fetch\("\/api\/supplier\/products"/);
   assert.doesNotMatch(dashboard, /supabase\s*\.from\("products"\)/);
 });
+
+
+test("authenticated browser roles cannot read raw supplier product columns", async () => {
+  const migration = await readFile(new URL("../supabase/migrations/20270101090000_restrict_authenticated_raw_product_columns.sql", import.meta.url), "utf8");
+  assert.match(migration, /revoke select \(supplier_id, name, description, price, image_url\)/i);
+  assert.match(migration, /from authenticated/i);
+});
