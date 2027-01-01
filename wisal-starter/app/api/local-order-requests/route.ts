@@ -137,6 +137,24 @@ export async function POST(request: NextRequest) {
       return errorResponse("هذه الخدمة متاحة لحسابات العملاء فقط.", 403);
     }
 
+    // Atomic per-customer quota: 5 supervised requests per fixed one-hour window.
+    // Fail closed if the private limiter cannot be reached; never bypass the quota.
+    const { data: withinQuota, error: quotaError } = await admin.rpc("wisal_consume_local_request_quota", {
+      p_user_id: authData.user.id,
+      p_limit: 5,
+      p_window_seconds: 3600,
+    });
+    if (quotaError) {
+      console.error("WISAL local request: rate-limit check failed", quotaError);
+      return errorResponse("تعذر التحقق من حد الطلبات حاليًا. حاول لاحقًا.", 503);
+    }
+    if (withinQuota !== true) {
+      return NextResponse.json(
+        { error: "وصلت إلى الحد المسموح من الطلبات خلال الساعة. حاول مرة أخرى لاحقًا." },
+        { status: 429, headers: { "Retry-After": "3600", "Cache-Control": "no-store" } },
+      );
+    }
+
     const { data, error } = await admin.from("local_order_requests").insert({
       customer_id: authData.user.id,
       request_type: requestType,
