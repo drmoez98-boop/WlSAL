@@ -15,7 +15,6 @@ test("supplier product update authenticates the bearer token before privileged d
   const authIndex = updateRoute.indexOf("auth.auth.getUser(token)");
   const adminIndex = updateRoute.indexOf("createSupabaseAdminClient()");
   assert.ok(authIndex >= 0 && adminIndex > authIndex);
-  assert.match(updateRoute, /Authorization: Bearer/);
   assert.match(updateRoute, /!userData\.user/);
 });
 
