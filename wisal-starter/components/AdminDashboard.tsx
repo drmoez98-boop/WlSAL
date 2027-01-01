@@ -368,7 +368,7 @@ export default function AdminDashboard() {
 
   const pendingCount = suppliers.filter((item) => item.status === "pending").length;
   const visibleSuppliers = partnerTypeFilter === "all" ? suppliers : suppliers.filter((item) => item.business_type === partnerTypeFilter);
-  const partnerTypeName = (type: Supplier["business_type"]) => ({ marketplace_supplier: "مورد منتجات", restaurant: "مطعم ووجبات", cafe: "نشاط سابق غير متاح", grocery: "بقالة واحتياجات" })[type] ?? "مورد منتجات";
+  const partnerTypeName = (type: Supplier["business_type"]) => ({ marketplace_supplier: "مورد منتجات", restaurant: "مطعم ووجبات", cafe: "نشاط سابق غير متاح", grocery: "بقالة (سجل سابق)" })[type] ?? "مورد منتجات";
   const activeCount = products.filter((item) => item.is_active).length;
 
   return (
