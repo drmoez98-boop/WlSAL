@@ -23,6 +23,17 @@ test("authenticated users cannot insert raw supplier-owned product fields direct
 
 test("raw product ACL restriction is limited to authenticated browser access", () => {
   assert.match(migration, /from\s+authenticated/i);
-  assert.doesNotMatch(migration, /grant\s+(?:select|insert)\s*\([^)]*\)\s*on\s+table\s+public\.products\s+to\s+authenticated/i);
+  assert.match(
+    migration,
+    /revoke\s+select\s*,\s*insert\s+on\s+table\s+public\.products\s+from\s+authenticated/i,
+  );
+  assert.match(
+    migration,
+    /grant\s+select\s*\(\s*id\s*,\s*category_id\s*,\s*customer_price\s*,\s*stock\s*,\s*storefront_name\s*,\s*storefront_description\s*,\s*storefront_image_url\s*,\s*is_active\s*,\s*created_at\s*\)\s*on\s+table\s+public\.products\s+to\s+authenticated/i,
+  );
+  assert.doesNotMatch(
+    migration,
+    /grant\s+select\s*\([^)]*(?:supplier_id|\bname\b|\bdescription\b|\bprice\b|image_url)[^)]*\)\s*on\s+table\s+public\.products\s+to\s+authenticated/i,
+  );
   assert.match(migration, /privacy-safe storefront view/i);
 });
