@@ -31,9 +31,11 @@ test("raw product ACL restriction is limited to authenticated browser access", (
     migration,
     /grant\s+select\s*\(\s*id\s*,\s*category_id\s*,\s*customer_price\s*,\s*stock\s*,\s*storefront_name\s*,\s*storefront_description\s*,\s*storefront_image_url\s*,\s*is_active\s*,\s*created_at\s*\)\s*on\s+table\s+public\.products\s+to\s+authenticated/i,
   );
-  assert.doesNotMatch(
-    migration,
-    /grant\s+select\s*\([^)]*(?:supplier_id|\bname\b|\bdescription\b|\bprice\b|image_url)[^)]*\)\s*on\s+table\s+public\.products\s+to\s+authenticated/i,
-  );
+  const grantedColumns = migration.match(
+    /grant\s+select\s*\(([^)]*)\)\s*on\s+table\s+public\.products\s+to\s+authenticated/i,
+  )?.[1].split(",").map((column) => column.trim().toLowerCase()) ?? [];
+  for (const forbiddenColumn of ["supplier_id", "name", "description", "price", "image_url"]) {
+    assert.equal(grantedColumns.includes(forbiddenColumn), false, `unexpected raw column grant: ${forbiddenColumn}`);
+  }
   assert.match(migration, /privacy-safe storefront view/i);
 });
