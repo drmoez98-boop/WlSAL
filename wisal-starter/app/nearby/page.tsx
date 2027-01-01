@@ -67,7 +67,7 @@ export default function NearbyRequestPage() {
             <form onSubmit={submit} className="mt-6 space-y-4">
               <fieldset>
                 <legend className="mb-2 text-sm font-bold">ماذا تريد أن تطلب؟</legend>
-                <div className="grid grid-cols-3 gap-2">
+                <div className="grid grid-cols-2 gap-2">
                   {([
                     ["restaurant", "🍗 مطعم"],
                     ["grocery", "🛒 بقالة"],
