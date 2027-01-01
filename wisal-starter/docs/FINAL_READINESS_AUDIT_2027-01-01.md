@@ -263,3 +263,15 @@ No production DDL, data, RLS grants, Auth settings, environment flags, secrets, 
 - [ ] Delivery provider onboarding/quotes, VAT/e-invoice configuration, provider settlement/reconciliation, supplier/WISAL/delivery allocations, chargebacks, and commercial/legal partner onboarding remain incomplete or unverified.
 
 No production DDL, production migration ledger, Auth settings, Vercel environment variables, secrets, billing, live payment mode, order intake, refunds, payouts, or courier dispatch settings were changed during this refresh.
+
+## Operator refresh — streamed request-body hardening (2027-01-01)
+
+- [x] PR #178 merged to `main` as `8aa658e7ae3721c59ec4de23e1ffde57b940ed9873794e0991c8a5123172f2a1`; it records PR #177's successful full clean migration replay and production read-only access review.
+- [x] PR #179 merged to `main` as `7f1007e058e03d92547b2b14f42315edbe32a79f03bd861071d4f7174939c45d`.
+- [x] Supplier multipart image uploads now enforce a 5 MiB + 64 KiB total request ceiling while streaming, cancel over-limit streams before FormData parsing, and retain MIME/signature, file-size, authenticated supplier approval, and product ownership checks.
+- [x] Tap sandbox checkout now enforces its 8 KiB ceiling while streaming, cancels over-limit streams, and rejects malformed UTF-8 before JSON parsing. The sandbox-only mode gate remains first; live checkout is not enabled.
+- [x] PR #179 CI run #580 passed all three jobs: ESLint, automated regression tests (including the new body-limit contracts), delivery tests, Next.js build, disposable PostgreSQL concurrency/restore integration, and full clean local Supabase migration replay.
+- [ ] Vercel check for PR #179 reports `api-deployments-free-per-day` / upgrade-rate-limit failure. The code is merged but this change is not confirmed deployed. Do not purchase a plan upgrade without owner approval.
+- [ ] Hosted supplier image upload and sandbox checkout acceptance remain unverified until a Vercel deployment becomes available.
+
+No production database, Auth settings, secrets, billing, live payment mode, order intake, refunds, payouts, or courier dispatch settings were changed during this refresh.
