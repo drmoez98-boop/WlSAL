@@ -21,7 +21,7 @@ button,a{-webkit-tap-highlight-color:transparent}button{font:inherit;cursor:poin
 .hero-description{font-size:clamp(10px,1.1vw,16px);line-height:1.6;font-weight:700;color:#201c25;max-width:690px;margin:9px 0 12px}
 .hero-actions{display:flex;justify-content:flex-start;gap:10px;flex-wrap:wrap}.hero-actions button{border:0;border-radius:30px;padding:10px 17px;font-size:clamp(10px,1vw,14px);font-weight:900}
 .hero-primary{background:#ec1260;color:#fff}.hero-secondary{background:#fff4d6;color:#4c1687;border:2px solid #6410a5!important}
-.service-grid{height:100%;min-height:0;flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.service-grid{height:100%;min-height:0;flex:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
 .service-card{height:100%;min-height:0;border:0;border-radius:17px;display:flex;align-items:center;justify-content:space-between;overflow:hidden;padding:9px 12px;color:#fff;text-align:right;box-shadow:0 6px 14px #38205c19}
 .service-card.restaurant{background:linear-gradient(115deg,#ff466b,#df0754)}.service-card.grocery{background:linear-gradient(115deg,#ffc500,#ff9400)}.service-card.market{background:linear-gradient(115deg,#7d16d4,#5000a9)}
 .service-copy{min-width:0;z-index:1}.service-copy h2{font-size:clamp(12px,1.5vw,22px);font-weight:950;margin:0 0 5px;white-space:nowrap}.service-copy p{font-size:clamp(9px,.9vw,13px);font-weight:700;margin:0 0 8px}.service-copy>span{display:inline-block;background:#fff;color:#211b46;border-radius:24px;padding:6px 10px;font-size:clamp(9px,.85vw,12px);font-weight:900;white-space:nowrap}
@@ -52,7 +52,7 @@ button,a{-webkit-tap-highlight-color:transparent}button{font:inherit;cursor:poin
 .supplier-panel{padding:14px}.supplier-panel h1{font-size:21px}.supplier-panel p{font-size:10px}.supplier-panel a,.supplier-panel button{font-size:9px;padding:7px 9px}
 .wisal-footer{height:34px;padding:3px 6px;font-size:7px}.footer-brand{font-size:9px}.footer-brand img{width:18px;height:18px}
 }
-@media(max-width:430px) and (orientation:portrait){.wisal-header nav button{font-size:7px;padding:5px 2px}.reference-hero{height:28vh}.hero-art{width:36%}.hero-copy{width:62%;margin-right:36%}.service-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.service-card{height:clamp(65px,11vh,90px)}.service-copy p{display:none}.product-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr))}.product-image{height:48%}}
+@media(max-width:430px) and (orientation:portrait){.wisal-header nav button{font-size:7px;padding:5px 2px}.reference-hero{height:28vh}.hero-art{width:36%}.hero-copy{width:62%;margin-right:36%}.service-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.service-card{height:clamp(65px,11vh,90px)}.service-copy p{display:none}.product-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr))}.product-image{height:48%}}
 @media(orientation:landscape) and (max-height:500px){.wisal-header{height:46px}.development-notice{height:23px;padding:4px}.reference-hero{height:31vh}.hero-copy h1{font-size:24px}.hero-description{font-size:9px;margin:3px auto}.service-card{height:88px}.home-view{gap:4px}.home-shortcuts button{padding:4px 9px}.category-tile{height:68px}.how-steps article{min-height:115px}.wisal-footer{height:30px}}
 
 
@@ -112,7 +112,7 @@ button,a{-webkit-tap-highlight-color:transparent}button{font:inherit;cursor:poin
   .home-how{gap:0;padding-block:1px}
 }
 
-/* Final WISAL home layout: three approved service cards, reference-led proportions. */
+/* Final WISAL home layout: two equal primary activities, reference-led proportions. */
 .home-view{
   display:grid;
   grid-template-rows:minmax(0, 1.72fr) 28px minmax(104px, .92fr) minmax(0, .88fr) minmax(0, .9fr);
@@ -125,7 +125,7 @@ button,a{-webkit-tap-highlight-color:transparent}button{font:inherit;cursor:poin
 .home-view>.home-categories,
 .home-view>.home-how{min-width:0;margin:0}
 .reference-hero{width:100%;min-height:0;max-height:none;border-radius:20px}
-.service-grid{width:100%;height:100%;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.service-grid{width:100%;height:100%;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .service-card{min-width:0;height:100%;padding:10px 14px;border-radius:17px}
 .service-card.restaurant{background:linear-gradient(115deg,#ff5572 0%,#df0754 100%)}
 .service-card.market{background:linear-gradient(115deg,#8526dc 0%,#5100a9 100%)}
@@ -136,7 +136,7 @@ button,a{-webkit-tap-highlight-color:transparent}button{font:inherit;cursor:poin
 @media(max-width:760px){
  .home-view{grid-template-rows:minmax(0,1.55fr) 24px minmax(88px,.9fr) minmax(0,.85fr) minmax(0,.8fr);gap:5px}
  .reference-hero{border-radius:13px}
- .service-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+ .service-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
  .service-card{padding:5px;border-radius:10px}
  .service-copy h2{font-size:clamp(8px,2vw,12px);line-height:1.25}
  .service-copy p{font-size:clamp(7px,1.35vw,9px)}
@@ -144,7 +144,7 @@ button,a{-webkit-tap-highlight-color:transparent}button{font:inherit;cursor:poin
 }
 @media(max-width:430px) and (orientation:portrait){
  .home-view{grid-template-rows:minmax(0,1.35fr) 24px minmax(76px,.82fr) minmax(0,.8fr) minmax(0,.75fr)}
- .service-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .service-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
  .service-card img{width:30%}
 }
 @media(orientation:landscape) and (max-height:500px){
