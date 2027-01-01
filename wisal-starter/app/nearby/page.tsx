@@ -7,7 +7,7 @@ import { supabase } from "../../lib/supabase";
 
 export default function NearbyRequestPage() {
   const router = useRouter();
-  const [requestType, setRequestType] = useState<"restaurant" | "grocery" | "other">("restaurant");
+  const [requestType, setRequestType] = useState<"restaurant" | "other">("restaurant");
   const [description, setDescription] = useState("");
   const [quantity, setQuantity] = useState("1");
   const [preferredMerchant, setPreferredMerchant] = useState("");
