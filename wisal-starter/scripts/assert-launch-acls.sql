@@ -95,17 +95,22 @@ BEGIN
 
   SELECT pg_get_viewdef('public.wisal_storefront_products'::regclass, true)
   INTO storefront_definition;
-  IF storefront_definition NOT ILIKE '%wisal_supplier_is_approved%'
+  IF storefront_definition NOT ILIKE '%wisal_product_supplier_is_approved%'
      OR storefront_definition NOT ILIKE '%storefront_name%'
      OR storefront_definition NOT ILIKE '%customer_price%' THEN
     RAISE EXCEPTION 'Public storefront view does not enforce approved suppliers and complete customer-facing fields';
   END IF;
-
-  IF NOT has_function_privilege('anon', 'public.wisal_supplier_is_approved(uuid)', 'EXECUTE')
-     OR NOT has_function_privilege('authenticated', 'public.wisal_supplier_is_approved(uuid)', 'EXECUTE') THEN
-    RAISE EXCEPTION 'Public storefront approval helper is not executable by storefront roles';
+  IF storefront_definition ILIKE '%supplier_id%' THEN
+    RAISE EXCEPTION 'Privacy-safe invoker storefront view references private supplier_id';
   END IF;
 
-  RAISE NOTICE 'WISAL launch ACL assertions passed: raw product grants, supplier INSERT RLS, draft-image Storage RLS, and approved-supplier storefront visibility.';
+  IF NOT has_function_privilege('anon', 'public.wisal_supplier_is_approved(uuid)', 'EXECUTE')
+     OR NOT has_function_privilege('authenticated', 'public.wisal_supplier_is_approved(uuid)', 'EXECUTE')
+     OR NOT has_function_privilege('anon', 'public.wisal_product_supplier_is_approved(uuid)', 'EXECUTE')
+     OR NOT has_function_privilege('authenticated', 'public.wisal_product_supplier_is_approved(uuid)', 'EXECUTE') THEN
+    RAISE EXCEPTION 'Public storefront approval helpers are not executable by storefront roles';
+  END IF;
+
+  RAISE NOTICE 'WISAL launch ACL assertions passed: raw product grants, supplier INSERT RLS, draft-image Storage RLS, and approved-supplier storefront visibility without supplier_id exposure.';
 END
 $$;
