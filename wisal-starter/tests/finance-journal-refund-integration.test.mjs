@@ -8,6 +8,7 @@ test("CI runs the sandbox journal and refund migrations only against disposable 
   assert.match(script, /20261231240001_wisal_double_entry_journal_foundation\.sql/);
   assert.match(script, /20270101000000_wisal_tap_capture_double_entry_posting\.sql/);
   assert.match(script, /20270101010000_wisal_tap_refund_workflow\.sql/);
+  assert.match(script, /20270101023132_wisal_refund_state_monotonicity_guard\.sql/);
   assert.match(script, /finance-journal-refund-integration\.sql/);
   assert.match(integration, /wisal_apply_tap_charge_event/);
   assert.match(integration, /wisal_reserve_tap_refund/);
@@ -15,4 +16,6 @@ test("CI runs the sandbox journal and refund migrations only against disposable 
   assert.match(integration, /Expected over-refund reservation to fail/);
   assert.match(integration, /Expected unbalanced journal to fail/);
   assert.match(integration, /Expected immutable journal entry rejection/);
+  assert.match(integration, /Expected completed refund state to be immutable/);
+  assert.match(integration, /Expected refund amount snapshot to be immutable/);
 });
