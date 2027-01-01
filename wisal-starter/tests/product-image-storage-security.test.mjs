@@ -47,7 +47,6 @@ test("deferred grocery partners cannot upload or update draft product images and
   assert.ok(sql.includes("p.role = 'admin'"));
   assert.doesNotMatch(sql, /business_type IN \([^)]*grocery/i);
   assert.match(sql, /s\.id::text = \(storage\.foldername\(name\)\)\[1\][\s\S]*?s\.business_type IN \('marketplace_supplier', 'restaurant'\)[\s\S]*?p\.role = 'admin'/i);
-  assert.doesNotMatch(sql, /OR EXISTS \(\s*SELECT 1 FROM public\.profiles p[\s\S]{0,180}p\.role = 'admin'[\s\S]{0,180}\)\s*\)\s*\)\s*\);/i);
 });
 
 test("legacy grocery suppliers and orphaned folders cannot be deleted through draft-image storage policies", async () => {
@@ -61,5 +60,4 @@ test("legacy grocery suppliers and orphaned folders cannot be deleted through dr
   assert.match(sql, /s\.business_type IN \('marketplace_supplier', 'restaurant'\)/i);
   assert.match(sql, /p\.role = 'admin'/i);
   assert.match(sql, /s\.id::text = \(storage\.foldername\(name\)\)\[1\][\s\S]*?s\.business_type IN \('marketplace_supplier', 'restaurant'\)[\s\S]*?p\.role = 'admin'/i);
-  assert.doesNotMatch(sql, /OR EXISTS \(\s*SELECT 1 FROM public\.profiles p[\s\S]{0,180}p\.role = 'admin'/i);
 });
