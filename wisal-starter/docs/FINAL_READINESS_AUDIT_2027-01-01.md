@@ -180,3 +180,11 @@ The newly applied financial structures are internal, sandbox-only foundations. T
 - [x] Vercel reported the PR #166 preview deployment as Ready. This is a preview result only; production deployment and hosted authentication acceptance remain unverified.
 - [x] Supabase migration ledger remains at 48 applied entries after the versioned migration was merged; no further database migration was run by PR #166 because the matching guard had already been applied and verified in production.
 - [ ] Vercel environment variables cannot be inspected through the available connection. The repository's `.env.example` keeps launch flags false and Tap secrets blank; confirm actual hosted values through the Vercel owner console without exposing secrets.
+
+
+## Operator refresh — unpaid reservation cron and zero-transaction check (2027-01-01)
+
+- [x] Verified pg_cron job `wisal-expire-unpaid-reservations` is active on `*/5 * * * *`, executing `public.wisal_expire_unpaid_orders(100)`.
+- [x] The five latest recorded cron executions all succeeded.
+- [x] Rechecked production row counts: orders 0, order_items 0, local_order_requests 0, payment_intents 0, payment_events 0, payment_refunds 0, payment_ledger_entries 0, journal_entries 0, journal_lines 0.
+- [x] The expiry job is cleanup of unpaid reservations only; it does not accept orders, initiate payments, issue refunds, or dispatch delivery.
