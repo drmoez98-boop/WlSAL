@@ -216,3 +216,33 @@ This section supersedes older deployment/test snapshots above where they conflic
 - Local service-request intake requires both `WISAL_LAUNCH_APPROVED=true` and `WISAL_LOCAL_REQUEST_INTAKE_ENABLED=true`.
 - The example environment file keeps all three flags false. Do not enable them for production until legal entity, banking, merchant approval, supplier/merchant contracts, delivery coverage, customer terms/privacy/refund policies, support procedures, and explicit owner launch approval are all confirmed.
 - Real collection, refunds, supplier payouts, split settlement, and courier dispatch remain disabled. Internal dashboard availability does not authorize customer transactions.
+
+
+## 20. Verified financial hardening and main CI — 2027-01-01
+
+This update supersedes the older repository-only financial migration statements in Sections 16 and 19 where they conflict. It remains an engineering status record, not authorization to trade.
+
+### Production database work completed and verified
+- [x] Applied the balanced double-entry journal foundation, with immutable posted journals and a balanced posting RPC.
+- [x] Applied sandbox Tap capture journal posting. Captured funds are held in a customer-funds-awaiting-allocation liability; supplier/WISAL/delivery/tax allocations and payouts are not automated.
+- [x] Applied sandbox refund reservation and provider-state processing, plus a guard that makes refund snapshots immutable and prevents completed refund states from moving backwards.
+- [x] Applied immutable private order-item cost snapshots and restored idempotent same-key checkout around the cost-aware order creator.
+- [x] Applied monotonic Tap charge-event handling so stale provider events cannot downgrade captured, partially refunded, refunded, or disputed states.
+- [x] Read-after-write verification confirmed RLS on all internal financial tables, no table privileges for anon/authenticated, service-role-only table access, and intended service-role-only RPC entry points. No payment, refund, or journal rows existed during verification.
+- [x] The live migration ledger contains 48 entries. Repository migration inventory is 50 files; historical aliases and a superseded storefront-read migration explain filename-only differences. Do not replay old files by name or bulk-apply the directory.
+
+### Automated evidence
+- [x] PR #166 merged to main as `8725e933a5d2ab09c35af795c2134da84a1715123ad9c4b54bf84a6b8a3de034`.
+- [x] PR validation run #543 passed build/lint/regression/delivery tests and the disposable PostgreSQL concurrency, backup/restore, capture/journal/refund integration checks.
+- [x] Main push CI run #544 passed both build and concurrency-integration jobs.
+- [x] Vercel preview for PR #166 was Ready; this does not prove the production domain is deployed or that hosted sign-in/role flows work.
+
+### Remaining release blockers
+- [ ] Supabase Auth leaked-password protection remains disabled. Supabase documents this feature as Pro plan or above; no plan upgrade or billing change was made.
+- [ ] Full clean-room migration-chain rehearsal remains outstanding because the repository does not yet contain a complete baseline schema migration. Current PostgreSQL CI runs selected migration sequences against disposable fixtures, not every migration from an empty Supabase-compatible baseline.
+- [ ] Confirm actual Vercel environment flags in the owner console. Do not expose or paste secret values. The repository example keeps `WISAL_LAUNCH_APPROVED`, `WISAL_ORDER_INTAKE_ENABLED`, and `WISAL_LOCAL_REQUEST_INTAKE_ENABLED` false, with Tap sandbox credentials blank.
+- [ ] Complete hosted signup, email confirmation, login, password recovery, logout, and customer/supplier/admin role-isolation acceptance on a verified deployment.
+- [ ] Complete legal entity, bank, merchant underwriting, supplier/merchant contracts, delivery partner coverage/contracts, customer disclosures, tax, privacy, support, and operational sign-off before the owner authorizes launch.
+
+### Transaction boundary remains unchanged
+Customer order intake and local service-request intake remain behind independent dual flags and must stay closed. Tap application routes are sandbox-only and require explicit sandbox configuration; no live Tap mode is implemented. No real collection, refund, supplier payout, split settlement, or courier dispatch is enabled.
