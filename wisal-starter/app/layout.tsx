@@ -4,7 +4,7 @@ import PwaRegister from "./PwaRegister";
 
 export const metadata: Metadata = {
   title: { default: "وِصال WISAL | سوقك العربي الشامل", template: "%s | وِصال WISAL" },
-  description: "شبكة وِصال تربط العملاء بالتجار والموردين ومقدمي الخدمات عبر واجهة عربية موحدة. المطاعم والوجبات، والسوق الإلكتروني، والبقالة والاحتياجات اليومية.",
+  description: "شبكة وِصال تربط العملاء بالمطاعم وموردي المنتجات عبر واجهة عربية موحدة. المطاعم والوجبات والسوق الإلكتروني.",
   metadataBase: new URL("https://wisal-marketplace.vercel.app"),
   manifest: "/manifest.webmanifest",
   appleWebApp: { capable: true, statusBarStyle: "default", title: "وِصال" },
@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: "وِصال WISAL | سوقك العربي الشامل",
-    description: "كل ما تحتاجه، في مكان واحد. اكتشف المطاعم والوجبات والسوق الإلكتروني والبقالة والاحتياجات اليومية.",
+    description: "كل ما تحتاجه، في مكان واحد. اكتشف المطاعم والوجبات والسوق الإلكتروني من وِصال.",
     locale: "ar_SA",
     type: "website",
   },
