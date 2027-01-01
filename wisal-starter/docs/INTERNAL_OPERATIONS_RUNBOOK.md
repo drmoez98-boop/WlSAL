@@ -25,10 +25,10 @@
 1. Direct the partner to `/supplier?type=marketplace_supplier` or `/supplier?type=restaurant`. Standalone grocery onboarding is deferred and must not be offered.
 2. Partner creates an account, confirms email if required by the Auth configuration, and submits business name, phone, country/city, and description.
 3. Existing grocery partner records remain preserved for administrative history. They are not eligible for new registration or new catalog drafts. The application/API/Storage restrictions in PR #202 become effective on the live site only after the PR is approved, merged, deployed, and its migrations are applied; do not assume the current production site already enforces them.
-3. Administrator opens `/admin`, authenticates with the approved administrator account, and checks the application details.
-4. Verify legal identity, commercial eligibility, authority to sell, relevant permits, contact details, and signed partner terms outside the application.
-5. Approve or reject the partner in the admin supplier review. Approval permits draft catalog submission; it does not activate customer transactions.
-6. Retain the verification evidence and signed agreements in the approved business records system, not in public product fields.
+4. Administrator opens `/admin`, authenticates with the approved administrator account, and checks the application details.
+5. Verify legal identity, commercial eligibility, authority to sell, relevant permits, contact details, and signed partner terms outside the application.
+6. Approve or reject the partner in the admin supplier review. Approval permits draft catalog submission; it does not activate customer transactions.
+7. Retain the verification evidence and signed agreements in the approved business records system, not in public product fields.
 
 ## 4. Catalog and pricing workflow
 
