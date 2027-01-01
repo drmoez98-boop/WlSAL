@@ -381,3 +381,29 @@ This addendum supersedes older snapshots above where the live facts have since c
 ### Non-negotiable safety boundary
 
 No production schema, Auth settings, Vercel environment variables, secrets, billing, launch flags, live payment mode, order intake, refunds, payouts, or courier dispatch settings were changed in this refresh. Real order intake, collection, refunds, supplier payouts, and dispatch remain disabled. The current customer service order remains restaurants/meals, electronic marketplace, grocery/daily essentials; cafes and pharmacies are excluded from the current UI.
+
+
+## Operator refresh — after PR #189 (2027-01-01 09:04 +03:00)
+
+This addendum supersedes earlier deployment and migration snapshots above where newer evidence is available.
+
+### Repository and CI
+- [x] PR #189 merged to main as `98b9b98dd0479655e54443a417d6cd87f020fe4267bfb20df602760601d1164a`.
+- [x] Main push workflow run #621 (`53097829258`) completed successfully.
+- [x] The rate-limit migration filename now matches the production ledger version `20270101054512`; the SQL was unchanged and the production quota table/function were already applied.
+- [x] Current repository tests confirm supplier product reads are intended to use the authenticated server API, scoped by supplier ownership, and the dashboard no longer directly queries the raw products table.
+
+### Deployment evidence — conflicting signals; hosted acceptance still blocked
+- [x] GitHub combined commit status for the PR #189 merge commit reports Vercel `success` and links to deployment `EqMzYo1s9bCdmDw6s6ACeM2YosPu`.
+- [ ] The Vercel bot also posted a deployment failure on PR #189: Free-plan daily deployment cap (`api-deployments-free-per-day`, retry in 24 hours). These signals conflict; do not treat hosted deployment or SupplierDashboard acceptance as verified until the deployment is opened and the live routes are tested.
+- [ ] Actual hosted signup/login and supplier dashboard acceptance remain outstanding. Do not apply the raw product-column privilege revocation to production until this acceptance passes.
+
+### Production Supabase security
+- [x] Current live migration ledger includes `20270101054512_local_request_rate_limit`.
+- [x] Current Security Advisor scan still reports one warning: leaked-password protection disabled.
+- [ ] Enable leaked-password protection only after checking project-plan eligibility; no plan upgrade or billing change is authorized or made.
+- [ ] Production authenticated SELECT grants on raw product columns (`supplier_id`, `name`, `description`, `price`, `image_url`) remain pending the hosted supplier-dashboard acceptance gate. The corresponding migration exists on main but is not applied.
+- [x] Checkout remains code-level hard-disabled; no order, payment, refund, payout, or courier dispatch was initiated.
+
+### Release boundary
+No production schema, Auth settings, Vercel environment variables, secrets, billing, launch flags, or transaction settings were changed in this refresh. Real order intake, collection, refunds, supplier payouts, and dispatch remain disabled.
