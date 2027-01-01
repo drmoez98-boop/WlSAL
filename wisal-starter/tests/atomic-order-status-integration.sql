@@ -181,13 +181,14 @@ reset role;
 grant select on public.orders, public.order_items to authenticated;
 set role authenticated;
 select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',false);
+select set_config('request.jwt.claims','{"sub":"11111111-1111-4111-8111-111111111111","role":"authenticated"}',false);
 do $rls$
 begin
   if (select count(*) from public.orders) <> 4 then
-    raise exception 'Customer RLS did not isolate the customer order list';
+    raise exception 'Customer RLS did not isolate order list: uid=%, visible=%', auth.uid(), (select count(*) from public.orders);
   end if;
   if (select count(*) from public.order_items) <> 4 then
-    raise exception 'Customer RLS did not isolate the customer order lines';
+    raise exception 'Customer RLS did not isolate order lines: uid=%, visible=%', auth.uid(), (select count(*) from public.order_items);
   end if;
 end;
 $rls$;
@@ -195,6 +196,7 @@ reset role;
 
 set role authenticated;
 select set_config('request.jwt.claim.sub','55555555-5555-4555-8555-555555555555',false);
+select set_config('request.jwt.claims','{"sub":"55555555-5555-4555-8555-555555555555","role":"authenticated"}',false);
 do $rls$
 begin
   if (select count(*) from public.orders) <> 0 then
@@ -209,6 +211,7 @@ reset role;
 
 set role authenticated;
 select set_config('request.jwt.claim.sub','44444444-4444-4444-8444-444444444444',false);
+select set_config('request.jwt.claims','{"sub":"44444444-4444-4444-8444-444444444444","role":"authenticated"}',false);
 do $rls$
 begin
   if (select count(*) from public.orders) <> 5 then
