@@ -292,3 +292,15 @@ No production database, Auth settings, secrets, billing, live payment mode, orde
 - [ ] Keep order intake, payment collection, refunds, supplier payouts, and courier dispatch disabled. No real-money or live-order action was taken in this review.
 
 This refresh records CI and repository evidence only. It does not change production schema, secrets, environment gates, Auth settings, billing, or transaction state.
+
+
+## Operator refresh — main CI run #586 and deployment gate (2027-01-01)
+
+- [x] Documentation commit `d3cf00d5a5bd7fc165be2eafac516ef3cd18562402dc36de323b868fce7f82f5` is the latest verified main commit at this check.
+- [x] Main push CI run #586 (`53088479285`) completed successfully in all three jobs: migration-version validation, ESLint, automated regression tests, delivery tests, Next.js production build, disposable PostgreSQL multi-session checkout/restore integration, and full clean local Supabase migration replay.
+- [ ] GitHub combined status for the latest main commit still reports Vercel failure with the build-rate-limit destination. Do not claim the latest main commit is deployed; do not upgrade billing without owner approval.
+- [x] Rechecked PR #23: its hard-disabled server checkout guard is a sound safety requirement, but its base is obsolete (`feature/wisal-customer-checkout-ui-v1`). Its two changed paths are not yet proven to be the active current-main checkout implementation. Do not retarget or merge blindly; first locate current checkout/payment routes and port the fail-closed guard with regression tests if any current route can create/charge an order.
+- [ ] PR #45 remains unmergeable and draft; its previous preview was explicitly rejected by the owner as not matching the reference. Do not merge or promote it. The open design PRs #45/#46/#52 need reconciliation with the latest owner-approved service lineup and reference before visual acceptance.
+- [ ] Latest main hosted acceptance, Vercel launch-gate values, server-only service-role secret scope, and customer/supplier/admin role isolation remain unverified.
+
+All production transaction gates remain closed. No production schema, Auth setting, Vercel environment value, secret, billing, payment mode, order intake, refund, payout, or courier-dispatch setting was changed by this refresh.
