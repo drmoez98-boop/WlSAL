@@ -56,8 +56,8 @@ test("admin finance panel reads private order cost snapshots and keeps them out 
 
 
 test("admin finance cost snapshot query selects the real immutable snapshot key", () => {
-  assert.match(costSnapshotMigration, /order_item_id uuid primary key/);
-  assert.doesNotMatch(costSnapshotMigration, /\\bid uuid primary key/);
-  assert.match(route, /wisal_order_item_cost_snapshots[\\s\\S]*?\\.select\\("order_item_id,order_id,supplier_id,product_id,quantity,/);
-  assert.doesNotMatch(route, /wisal_order_item_cost_snapshots[\\s\\S]*?\\.select\\("id,order_item_id,/);
+  assert.ok(costSnapshotMigration.includes("order_item_id uuid primary key"));
+  assert.ok(!costSnapshotMigration.includes("\n  id uuid primary key"));
+  assert.ok(route.includes('.from("wisal_order_item_cost_snapshots")\n        .select("order_item_id,order_id,supplier_id,product_id,quantity,'));
+  assert.ok(!route.includes('.from("wisal_order_item_cost_snapshots")\n        .select("id,order_item_id,'));
 });
