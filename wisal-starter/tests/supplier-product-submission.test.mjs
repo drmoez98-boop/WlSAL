@@ -58,3 +58,18 @@ test("supplier product price is clearly described as a base price before WISAL c
   assert.match(source, /السعر الأساسي للصنف قبل تكاليف وِصال/);
   assert.match(source, /السعر النهائي للعميل يُحدد بعد مراجعة الإدارة وإضافة التكاليف والهامش المعتمد/);
 });
+
+
+test("supplier product reads are server-side and scoped to the authenticated supplier", async () => {
+  const route = await readFile(routeUrl, "utf8");
+  const dashboard = await readFile(dashboardUrl, "utf8");
+  const getIndex = route.indexOf("export async function GET");
+  const authIndex = route.indexOf("authClient.auth.getUser(token)", getIndex);
+  const ownerIndex = route.indexOf('.eq("user_id", authData.user.id)', getIndex);
+  const productsIndex = route.indexOf('.from("products")', getIndex);
+  assert.ok(getIndex >= 0 && authIndex > getIndex && ownerIndex > authIndex && productsIndex > ownerIndex);
+  assert.match(route.slice(getIndex), /\.eq\("supplier_id", supplier\.id\)/);
+  assert.match(route.slice(getIndex), /\.select\("id,name,description,price,stock,image_url,category_id,is_active,created_at"\)/);
+  assert.match(dashboard, /fetch\("\/api\/supplier\/products"/);
+  assert.doesNotMatch(dashboard, /supabase\s*\.from\("products"\)/);
+});
