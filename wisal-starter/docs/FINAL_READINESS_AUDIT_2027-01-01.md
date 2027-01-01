@@ -201,3 +201,17 @@ The newly applied financial structures are internal, sandbox-only foundations. T
 - [x] Read-only production check: active, priced products = 0 at this verification time. Authenticated raw product column grants still exist until the migration is applied; no active customer product rows are currently exposed by the active-product RLS condition.
 - [ ] After Vercel's deployment cap clears, deploy main, verify supplier-owned product listing and customer storefront on the hosted deployment, then apply the column-revocation migration and read-after-write verify both safe view access and denied raw-column access.
 - [ ] Repository migration inventory is now 51 files; live Supabase migration ledger remains 48 entries until the gated product-privacy migration is safely applied. Do not bulk replay migrations.
+
+
+## Operator refresh — PR #172 and security re-check (2027-01-01)
+
+- [x] PR #172 merged to `main` as `08444499f049aa08b762c17df8d85c109d3d462b45d6d0e92e58758a7bb2e669`. It adds the post-PR #171 readiness evidence addendum.
+- [x] Main CI run #560 was inspected at job level: both `build` and `concurrency-integration` completed successfully. The build job passed migration-version validation, ESLint, regression tests, delivery tests, and Next.js build; the integration job passed disposable PostgreSQL multi-session checkout and backup/restore tests.
+- [x] Reviewed the historical body-limit branches. They are substantially behind current main and must not be merged wholesale. The supplier product update body-limit implementation and its source-contract tests are already present on current main: 16 KiB streamed limit, strict UTF-8 decoding, cancellation on overflow, and 413 response.
+- [x] Current production read-only ACL re-check: authenticated still has SELECT on raw `products.supplier_id`, `products.name`, and `products.price`; authenticated can SELECT the safe storefront customer-price column; anon can SELECT `wisal_storefront_products`; anon cannot SELECT `orders`; authenticated cannot SELECT `payment_intents`.
+- [ ] Apply the raw product-column revocation only after the deployed supplier dashboard is verified on a hosted Preview/Production environment. The production grants remain intentionally unchanged to avoid breaking an older hosted client.
+- [ ] Vercel status for PR #172 again reports `api-deployments-free-per-day`; the latest merged main deployment and hosted authentication/role acceptance are not verified. Do not infer deployment from merge or GitHub CI.
+- [ ] Full ordered migration-chain rehearsal on a faithful disposable Supabase-compatible baseline remains outstanding.
+- [ ] Supabase Auth leaked-password protection remains disabled (one security warning); do not purchase/upgrade the plan without owner approval.
+
+All launch and transaction gates remain closed. No production migration, Vercel setting, secret, payment mode, order intake, refund, payout, or dispatch setting was changed during this refresh.
