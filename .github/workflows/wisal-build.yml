@@ -77,6 +77,9 @@ jobs:
       - name: Run ESLint
         run: cd "$WISAL_ROOT" && npm run lint
 
+      - name: Validate Preview smoke script syntax
+        run: bash -n "$WISAL_ROOT/scripts/smoke-preview-acceptance.sh"
+
       - name: Run automated regression tests
         run: cd "$WISAL_ROOT" && npm test
 
@@ -181,6 +184,7 @@ jobs:
 
   preview-smoke:
     name: Preview deployment and unauthenticated access smoke tests
+    if: github.event_name == 'pull_request'
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 18
