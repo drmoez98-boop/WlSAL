@@ -16,7 +16,7 @@
 | Role | Permitted preparation work | Restrictions |
 |---|---|---|
 | Administrator | Review partner applications; approve/reject partners; review and publish products; set storefront pricing; inspect requests/orders; read financial reconciliation | Must use the admin account; finance dashboard is read-only; no launch-gate changes through the UI |
-| Supplier / merchant | Maintain its own activity profile; submit product or meal/grocery catalog drafts; update stock and product details | Cannot publish its own products; must be approved first; cannot view another partner's data |
+| Supplier / merchant | Maintain its own activity profile; submit marketplace product or restaurant meal drafts; update stock and product details | Cannot publish its own products; must be approved first; cannot view another partner's data |
 | Customer | Browse public approved catalog; manage own account and, when enabled, own order history | Cannot see internal supplier/cost data; intake remains closed until launch approval |
 | Service operator | Manually review a local service enquiry and verify merchant availability outside the platform | No automatic merchant confirmation, payment, purchase order, or courier dispatch |
 
