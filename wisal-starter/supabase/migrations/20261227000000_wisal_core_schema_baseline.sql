@@ -1,11 +1,11 @@
 -- Reconstructed WISAL core schema baseline for clean Supabase migration replay.
 -- Derived from read-only production schema inventory on 2027-01-01.
--- Historical commission fields/table exist only so the immediately following
--- historical migration can set their legacy default before the next migration
--- removes them. They are not part of WISAL's current pricing model.
+-- Legacy commission compatibility is created ONLY on a genuinely empty schema,
+-- then removed by the immediately following historical removal migration.
+-- Existing production categories/commission history are never recreated here.
 --
--- Do not run this file alone against production. Review the complete ordered
--- migration chain and deploy it only as part of an approved migration release.
+-- This migration is additive and idempotent against the observed live schema.
+-- Review the complete ordered migration chain before any production deployment.
 
 create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
@@ -27,13 +27,25 @@ create table if not exists public.suppliers (
   created_at timestamptz default now()
 );
 
-create table if not exists public.categories (
-  id uuid primary key default gen_random_uuid(),
-  name text not null,
-  commission_rate numeric(5,2) default 0,
-  created_at timestamptz default now(),
-  is_active boolean not null default true
-);
+-- The legacy commission objects existed in the original blank-install schema.
+-- Production already ran the removal migration, so do not recreate them there.
+do $baseline$
+begin
+  if to_regclass('public.categories') is null then
+    create table public.categories (
+      id uuid primary key default gen_random_uuid(),
+      name text not null,
+      commission_rate numeric(5,2) default 0,
+      created_at timestamptz default now(),
+      is_active boolean not null default true
+    );
+    create table public.commissions (
+      id uuid primary key default gen_random_uuid(),
+      commission_rate numeric(5,2) not null default 0
+    );
+  end if;
+end
+$baseline$;
 
 create table if not exists public.products (
   id uuid primary key default gen_random_uuid(),
@@ -80,12 +92,6 @@ create table if not exists public.order_items (
   created_at timestamptz default now()
 );
 
--- Legacy object retained only until the historical commission-removal migration.
-create table if not exists public.commissions (
-  id uuid primary key default gen_random_uuid(),
-  commission_rate numeric(5,2) not null default 0
-);
-
 alter table public.profiles enable row level security;
 alter table public.suppliers enable row level security;
 alter table public.categories enable row level security;
@@ -93,29 +99,49 @@ alter table public.products enable row level security;
 alter table public.orders enable row level security;
 alter table public.order_items enable row level security;
 
--- The live storefront view predates the recorded migration history. Recreate its
--- exact customer-safe projection so the next migration can harden its options.
-create or replace view public.wisal_storefront_products
-with (security_barrier = true)
-as
-select
-  id,
-  category_id,
-  storefront_name as name,
-  storefront_description as description,
-  customer_price as price,
-  stock,
-  storefront_image_url as image_url,
-  created_at
-from public.products
-where is_active = true and customer_price is not null;
+-- The live storefront view predates the recorded migration history. Create it
+-- only when absent so an existing production view keeps its verified options.
+do $baseline$
+begin
+  if to_regclass('public.wisal_storefront_products') is null then
+    execute $view$
+      create view public.wisal_storefront_products
+      with (security_barrier = true)
+      as
+      select
+        id,
+        category_id,
+        storefront_name as name,
+        storefront_description as description,
+        customer_price as price,
+        stock,
+        storefront_image_url as image_url,
+        created_at
+      from public.products
+      where is_active = true and customer_price is not null
+    $view$;
+  end if;
+end
+$baseline$;
 
 grant select on public.wisal_storefront_products to anon, authenticated;
 
-drop policy if exists "Public can view active WISAL categories" on public.categories;
-create policy "Public can view active WISAL categories"
-on public.categories for select to anon, authenticated
-using (is_active = true);
+do $baseline$
+begin
+  if not exists (
+    select 1 from pg_policies
+    where schemaname = 'public'
+      and tablename = 'categories'
+      and policyname = 'Public can view active WISAL categories'
+  ) then
+    execute $policy$
+      create policy "Public can view active WISAL categories"
+      on public.categories for select to anon, authenticated
+      using (is_active = true)
+    $policy$;
+  end if;
+end
+$baseline$;
 
 create or replace function public.handle_new_user()
 returns trigger
@@ -131,10 +157,23 @@ begin
 end;
 $function$;
 
-drop trigger if exists on_auth_user_created on auth.users;
-create trigger on_auth_user_created
-after insert on auth.users
-for each row execute function public.handle_new_user();
+do $baseline$
+begin
+  if not exists (
+    select 1
+    from pg_trigger
+    where tgname = 'on_auth_user_created'
+      and tgrelid = 'auth.users'::regclass
+      and not tgisinternal
+  ) then
+    execute $trigger$
+      create trigger on_auth_user_created
+      after insert on auth.users
+      for each row execute function public.handle_new_user()
+    $trigger$;
+  end if;
+end
+$baseline$;
 
 create or replace function public.wisal_admin_save_product(
   p_product_id uuid,
