@@ -34,3 +34,13 @@ test("published images are publicly readable but not browser-writable", async ()
   assert.match(sql, /Intentionally no browser INSERT, UPDATE, or DELETE policy for product-images/i);
   assert.doesNotMatch(sql, /create policy[\s\S]{0,300}on storage\.objects[\s\S]{0,100}for (?:insert|update|delete)[\s\S]{0,100}bucket_id = 'product-images'/i);
 });
+
+test("deferred grocery partners cannot upload or update draft product images", async () => {
+  const sql = await readFile(
+    new URL("../supabase/migrations/20270101090000_restrict_grocery_draft_image_access.sql", import.meta.url),
+    "utf8",
+  );
+  assert.match(sql, /FOR INSERT[\\s\\S]*?business_type IN \\('marketplace_supplier', 'restaurant'\\)/i);
+  assert.match(sql, /FOR UPDATE[\\s\\S]*?business_type IN \\('marketplace_supplier', 'restaurant'\\)/i);
+  assert.doesNotMatch(sql, /business_type IN \\([^)]*grocery/i);
+});
