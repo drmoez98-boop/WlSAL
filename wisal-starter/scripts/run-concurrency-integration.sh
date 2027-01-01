@@ -13,6 +13,11 @@ psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "DO \$\$ BEGIN
     OR has_column_privilege('authenticated','public.products','image_url','SELECT') THEN
     RAISE EXCEPTION 'Authenticated raw product columns remain readable';
   END IF;
+  IF has_column_privilege('authenticated','public.products','supplier_id','INSERT')
+    OR has_column_privilege('authenticated','public.products','name','INSERT')
+    OR has_column_privilege('authenticated','public.products','price','INSERT') THEN
+    RAISE EXCEPTION 'Authenticated direct product inserts remain possible';
+  END IF;
   IF NOT has_column_privilege('authenticated','public.products','storefront_name','SELECT')
     OR NOT has_column_privilege('authenticated','public.products','customer_price','SELECT') THEN
     RAISE EXCEPTION 'Privacy-safe storefront columns were revoked';
