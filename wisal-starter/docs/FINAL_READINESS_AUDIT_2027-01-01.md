@@ -426,3 +426,5 @@ All launch gates remain closed pending hosted acceptance, production ACL migrati
 
 - [x] Read-only production ACL probe after PR #191 confirms the new revocation migration has not been applied: `authenticated` still has raw `products.supplier_id/name` SELECT and INSERT column privileges. This remains a deployment-gated production issue; do not apply the migration until the deployed supplier dashboard is verified to use the authenticated server API.
 - [x] Supabase organization plan was read and confirmed as `free`; leaked-password protection is therefore not available under the documented Pro-or-above requirement. No upgrade or billing action was taken. Keep strong password policy, email confirmation, MFA for privileged operators where available, and incident/session revocation controls as compensating safeguards; the advisor warning remains open.
+
+- [x] Read-only production count check: orders 0, order items 0, payment intents 0, payment events 0, payment-ledger entries 0, and local order requests 0. No transaction or intake records were created.
