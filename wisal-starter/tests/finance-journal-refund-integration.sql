@@ -310,3 +310,43 @@ end;
 $do$;
 
 select 'PASS: sandbox capture, balanced journals, refund reservation/reversal, idempotency, and immutable journal' as result;
+
+
+-- Refund snapshots and terminal outcomes cannot be rewritten or moved backwards.
+set role service_role;
+do $do$
+begin
+  begin
+    update public.payment_refunds
+    set status='pending'
+    where idempotency_key='refund-ci-600-001';
+    raise exception 'Expected completed refund state to be immutable';
+  exception when others then
+    if sqlerrm = 'Expected completed refund state to be immutable' then raise; end if;
+  end;
+
+  begin
+    update public.payment_refunds
+    set amount_minor=1
+    where idempotency_key='refund-ci-600-001';
+    raise exception 'Expected refund amount snapshot to be immutable';
+  exception when others then
+    if sqlerrm = 'Expected refund amount snapshot to be immutable' then raise; end if;
+  end;
+end;
+$do$;
+reset role;
+
+do $do$
+begin
+  if has_function_privilege('anon','public.wisal_apply_tap_refund_event(uuid,text,text,bigint,text,text,text)','EXECUTE')
+    or has_function_privilege('authenticated','public.wisal_apply_tap_refund_event(uuid,text,text,bigint,text,text,text)','EXECUTE') then
+    raise exception 'Refund event RPC is exposed to public roles';
+  end if;
+  if not has_function_privilege('service_role','public.wisal_apply_tap_refund_event(uuid,text,text,bigint,text,text,text)','EXECUTE') then
+    raise exception 'Refund event RPC is not executable by service_role';
+  end if;
+end;
+$do$;
+
+select 'PASS: refund state monotonicity and immutable refund snapshot' as result;
