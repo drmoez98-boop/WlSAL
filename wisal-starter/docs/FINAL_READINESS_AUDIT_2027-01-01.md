@@ -153,3 +153,20 @@ This migration only strengthens referential integrity for internal notification 
 - [ ] Vercel preview for PR #164 reported Ready, but the merged main commit's production deployment and hosted auth/role acceptance remain unverified.
 
 The checkout wrapper is an internal retry-safety improvement only. It does not enable real order intake, payment collection, refunds, supplier payouts, or courier dispatch. All release gates remain closed.
+
+
+## Operator refresh — financial safety migrations applied and verified (2027-01-01)
+
+- [x] Applied the balanced double-entry journal foundation to production under live migration `wisal_double_entry_journal_foundation` (version `20270101023108`). Accounts, journal-entry and journal-line tables, immutable posted-journal triggers, and the balanced posting RPC are present.
+- [x] Applied Tap capture journal posting under `wisal_tap_capture_double_entry_posting` (version `20270101023119`). Captured funds are initially credited to a customer-funds-awaiting-allocation liability; no supplier or WISAL payout allocation is automated.
+- [x] Applied the admin-controlled sandbox refund workflow under `wisal_tap_refund_workflow` (version `20270101023126`). Refund reservation, idempotency, balance caps, and provider-state confirmation are implemented.
+- [x] Added and applied `wisal_refund_state_monotonicity_guard` (version `20270101023132`) to make refund request snapshots immutable and prevent completed refund statuses from moving backwards. The exact migration SQL is now versioned in the repository as `20270101023132_wisal_refund_state_monotonicity_guard.sql`.
+- [x] Applied immutable private order cost snapshots under `wisal_private_order_cost_snapshots` (version `20270101023138`) and restored same-key retry idempotency around the cost-aware order creator under `wisal_restore_checkout_idempotency` (version `20270101023143`).
+- [x] Applied Tap charge event monotonicity under `wisal_tap_charge_monotonicity` (version `20270101023150`). The prior event processor is retained as a private implementation with no direct execution rights.
+- [x] Read-after-write verification: all new internal financial tables have RLS enabled; journal, refund, and cost-snapshot RPCs are not executable by `anon` or `authenticated`; the intended service-role entry points are executable only by `service_role`. No payment, refund, or journal rows existed at verification time.
+- [x] The live migration ledger now contains 48 entries. The repository contains 49 migration files. The apparent filename mismatch is not 8 missing migrations: several older migrations are recorded under timestamp-suffixed historical aliases, the old `20261231120000_payment_ledger_sandbox_foundation.sql` is a duplicate of the later private payment foundation, and the public storefront/admin read migration's resulting view/RPC exist but must not be replayed because later privacy migrations narrowed direct table access.
+- [ ] A complete clean-room migration-chain rehearsal is still outstanding. The repository currently has no complete baseline schema migration, so a blank-database replay is not yet a valid acceptance test. Build a faithful disposable baseline/fixture before claiming chain replay.
+- [ ] Supabase Auth leaked-password protection remains disabled. Supabase documents that this feature requires Pro plan or above; no plan upgrade or billing change was made.
+- [ ] Hosted production acceptance (customer, supplier, admin login and role separation) remains unverified. The repository contains Next.js Tap checkout and webhook routes, but they are sandbox-only and fail closed unless `WISAL_CHECKOUT_MODE=sandbox`, `TAP_ENV=sandbox`, and valid test credentials are configured. Vercel environment values were not inspectable in this session; do not assume sandbox endpoints are enabled or disabled in the hosted project. No live-mode Tap route is implemented.
+
+The newly applied financial structures are internal, sandbox-only foundations. They do not activate checkout, real payment collection, refunds, supplier settlements, payouts, or courier dispatch. All real transaction and launch gates remain closed.

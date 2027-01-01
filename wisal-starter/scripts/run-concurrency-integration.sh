@@ -73,4 +73,5 @@ psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$MIGRATIONS/20261231240001_wisal_dou
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$MIGRATIONS/20270101000000_wisal_tap_capture_double_entry_posting.sql"
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$MIGRATIONS/20270101050000_wisal_tap_charge_monotonicity.sql"
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$MIGRATIONS/20270101010000_wisal_tap_refund_workflow.sql"
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$MIGRATIONS/20270101023132_wisal_refund_state_monotonicity_guard.sql"
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$ROOT/tests/finance-journal-refund-integration.sql"
