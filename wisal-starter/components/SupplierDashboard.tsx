@@ -250,12 +250,12 @@ export default function SupplierDashboard({
             {supplier.status === "approved" ? "معتمد" : supplier.status === "rejected" ? "غير معتمد" : "قيد المراجعة"}
           </span>
         </div>
-        {supplier.status !== "approved" && <p className="mt-2 text-sm leading-6 text-[#68766f]">يمكنك متابعة بيانات المتجر، لكن إضافة المنتجات والنشر غير متاحين حتى اعتماد الإدارة.</p>}{supplier.business_type === "cafe" && <p className="mt-2 text-sm leading-6 text-[#68766f]">هذا النشاط غير متاح حاليًا ضمن خدمات وِصال. تم الاحتفاظ ببيانات الحساب السابقة دون إتاحة إضافة أصناف جديدة.</p>}
+        {supplier.status !== "approved" && <p className="mt-2 text-sm leading-6 text-[#68766f]">يمكنك متابعة بيانات المتجر، لكن إضافة المنتجات والنشر غير متاحين حتى اعتماد الإدارة.</p>}{(supplier.business_type === "cafe" || supplier.business_type === "grocery") && <p className="mt-2 text-sm leading-6 text-[#68766f]">هذا النشاط مستبعد من نطاق وِصال الحالي. تم الاحتفاظ ببيانات الحساب السابقة دون إتاحة إضافة أصناف أو تعديل كتالوج النشاط.</p>}
       </div>
 
-      {supplier.status === "approved" && supplier.business_type !== "cafe" && (
+      {supplier.status === "approved" && supplier.business_type !== "cafe" && supplier.business_type !== "grocery" && (
         <form onSubmit={handleAddProduct} className="mt-6 rounded-2xl border border-[#e6e9e4] p-4 md:p-5">
-          <h4 className="text-lg font-black">{editingProductId ? "تعديل المنتج وإرساله للمراجعة" : supplier.business_type === "restaurant" ? "إضافة صنف إلى قائمة الطعام" : supplier.business_type === "grocery" ? "إضافة صنف إلى كتالوج البقالة" : "إضافة منتج جديد"}</h4>
+          <h4 className="text-lg font-black">{editingProductId ? "تعديل المنتج وإرساله للمراجعة" : supplier.business_type === "restaurant" ? "إضافة صنف إلى قائمة الطعام" : "إضافة منتج جديد"}</h4>
           <p className="mt-1 text-xs leading-6 text-[#71817a]">هذا هو السعر الأساسي الذي يقدمه الشريك؛ السعر النهائي للعميل يُحدد بعد مراجعة الإدارة وإضافة التكاليف والهامش المعتمد. سيُحفظ الصنف كمسودة غير منشورة، ولا توجد طلبات أو مدفوعات مفعّلة.</p>
           <div className="mt-4 grid gap-3 md:grid-cols-2">
             <label className="text-sm font-bold">{supplier.business_type === "marketplace_supplier" ? "اسم المنتج" : "اسم الصنف"}
@@ -291,7 +291,7 @@ export default function SupplierDashboard({
 
       <div className="mt-6">
           <div className="flex items-center justify-between gap-3">
-              <h4 className="text-lg font-black">{supplier.business_type === "restaurant" ? "أصناف قائمة الطعام" : supplier.business_type === "grocery" ? "أصناف كتالوج البقالة" : "منتجات متجري"}</h4>
+              <h4 className="text-lg font-black">{supplier.business_type === "restaurant" ? "أصناف قائمة الطعام" : "منتجات متجري"}</h4>
               <span className="rounded-full bg-[#edf4f0] px-3 py-1 text-sm font-bold">{products.length} منتج</span>
             </div>
             {loading ? <p className="py-6 text-sm text-[#71817a]">جارٍ تحميل المنتجات...</p> : products.length === 0 ? <p className="mt-3 rounded-xl bg-[#f7f8f5] p-4 text-sm text-[#71817a]">لا توجد منتجات مسجلة في متجرك حتى الآن.</p> : (
