@@ -68,12 +68,12 @@ test("draft-image reads, including administrator moderation reads, are restricte
     "utf8",
   );
   assert.match(sql, /DROP POLICY IF EXISTS "WISAL suppliers read own draft product images"/i);
-  assert.match(sql, /ON storage\\.objects[\\s\\S]*?FOR SELECT[\\s\\S]*?TO authenticated/i);
+  assert.match(sql, /ON storage\.objects[\s\S]*?FOR SELECT[\s\S]*?TO authenticated/i);
   assert.match(sql, /bucket_id = 'product-drafts'/i);
-  assert.match(sql, /s\\.status = 'approved'/i);
-  assert.match(sql, /s\\.business_type IN \\('marketplace_supplier', 'restaurant'\\)/i);
-  assert.match(sql, /s\\.id::text = \\(storage\\.foldername\\(name\\)\\)\\[1\\]/i);
-  assert.match(sql, /s\\.user_id = \\(SELECT auth\\.uid\\(\\)\\)/i);
-  assert.match(sql, /p\\.role = 'admin'/i);
+  assert.match(sql, /s\.status = 'approved'/i);
+  assert.match(sql, /s\.business_type IN \('marketplace_supplier', 'restaurant'\)/i);
+  assert.match(sql, /s\.id::text = \(storage\.foldername\(name\)\)\[1\]/i);
+  assert.match(sql, /s\.user_id = \(SELECT auth\.uid\(\)\)/i);
+  assert.match(sql, /p\.role = 'admin'/i);
   assert.doesNotMatch(sql, /business_type IN \([^)]*grocery/i);
 });
