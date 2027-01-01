@@ -78,7 +78,7 @@ export async function PATCH(request: NextRequest) {
     const admin = createSupabaseAdminClient();
     const { data: supplier, error: supplierError } = await admin.from("suppliers").select("id,status,business_type").eq("user_id", userData.user.id).maybeSingle();
     if (supplierError) return fail("تعذر التحقق من المتجر.", 503);
-    if (!supplier || supplier.status !== "approved" || !["marketplace_supplier","restaurant","grocery"].includes(supplier.business_type)) return fail("المتجر غير معتمد أو غير متاح.", 403);
+    if (!supplier || supplier.status !== "approved" || !["marketplace_supplier","restaurant"].includes(supplier.business_type)) return fail("المتجر غير معتمد أو غير متاح.", 403);
     if (supplier.business_type === "marketplace_supplier" && typeof categoryId !== "string") return fail("تصنيف المنتج مطلوب.", 400);
     if (typeof categoryId === "string") {
       const { data: category, error } = await admin.from("categories").select("id").eq("id", categoryId).eq("is_active", true).maybeSingle();
