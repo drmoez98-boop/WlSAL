@@ -11,7 +11,6 @@ type SupplierRecord = { id: string; status: string; store_name: string; business
 const businessTypes: { value: BusinessType; label: string; icon: string; detail: string }[] = [
   { value: "marketplace_supplier", label: "مورد منتجات", icon: "🛍️", detail: "عرض منتجات متنوعة في السوق الإلكتروني" },
   { value: "restaurant", label: "مطعم ووجبات", icon: "🍽️", detail: "المطاعم والوجبات" },
-  { value: "grocery", label: "بقالة واحتياجات يومية", icon: "🛒", detail: "الاحتياجات اليومية" },
 ];
 const businessTypeLabel = (value: ExistingBusinessType | "cafe") => value === "grocery" ? "بقالة (سجل سابق)" : businessTypes.find((item) => item.value === value)?.label ?? "نشاط سابق غير متاح";
 
