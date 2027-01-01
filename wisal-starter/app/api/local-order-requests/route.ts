@@ -120,7 +120,7 @@ export async function POST(request: NextRequest) {
     const phone = body.phone.trim();
 
     if (
-      !["restaurant", "grocery", "other"].includes(requestType) ||
+      !["restaurant", "other"].includes(requestType) ||
       description.length < 3 || description.length > 1200 ||
       quantity.length < 1 || quantity.length > 120 ||
       preferredMerchant.length > 160 ||
