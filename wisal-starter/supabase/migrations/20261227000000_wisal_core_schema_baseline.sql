@@ -87,6 +87,7 @@ create table if not exists public.order_items (
   id uuid primary key default gen_random_uuid(),
   order_id uuid references public.orders(id),
   product_id uuid references public.products(id),
+  supplier_id uuid references public.suppliers(id),
   quantity integer not null check (quantity > 0),
   unit_price numeric(12,2) not null,
   created_at timestamptz default now()
