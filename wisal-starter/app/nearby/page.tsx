@@ -82,7 +82,7 @@ export default function NearbyRequestPage() {
               </fieldset>
               <label className="block text-sm font-bold">اكتب طلبك بالتفصيل
                 <textarea required minLength={3} maxLength={1200} rows={3} value={description} onChange={e => setDescription(e.target.value)}
-                  placeholder={requestType === "restaurant" ? "مثال: فرخة مشوية كاملة مع أرز وسلطة وثومية" : requestType === "grocery" ? "مثال: زجاجة زيت طعام 1.5 لتر، أي علامة متاحة" : "اكتب اسم السلعة ومواصفاتها"}
+                  placeholder={requestType === "restaurant" ? "مثال: فرخة مشوية كاملة مع أرز وسلطة وثومية" : "اكتب اسم السلعة ومواصفاتها"}
                   className="mt-2 w-full rounded-xl border border-[#dce4de] px-3 py-3 font-normal"/>
               </label>
               <label className="block text-sm font-bold">الكمية أو الحجم المطلوب
