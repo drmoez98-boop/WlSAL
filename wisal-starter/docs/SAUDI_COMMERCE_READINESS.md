@@ -197,7 +197,7 @@ This section supersedes older deployment/test snapshots above where they conflic
 ### Internal functions available in the application code
 - [x] Administrator authentication and role verification, supplier application review, supplier approval/rejection, product moderation, storefront pricing/cost review, and product image moderation.
 - [x] Supplier sign-in, profile editing, product draft creation/update, stock entry, and image submission. Product publication remains an administrator-controlled action.
-- [x] Restaurant and grocery partner types are supported by the partner registration route; restaurant/grocery catalog entries use the existing product workflow. Dedicated restaurant menu/POS integrations are not claimed.
+- [x] Restaurant partner onboarding and marketplace supplier onboarding are the only active partner types for the current launch. Standalone grocery is deferred: new grocery registration, local-request intake, product-draft creation/update, and draft-image upload are closed. Legacy grocery records remain available for administrative history and are not deleted.
 - [x] Administrator review of local customer service requests, status changes, and private internal notes. This workflow is manual; it does not confirm a merchant, create a paid order, dispatch a courier, or collect money.
 - [x] Administrator order and supplier fulfillment status panels, subject to the payment/status rules enforced by server routes.
 - [x] Read-only finance and reconciliation dashboard; it does not post, collect, refund, or pay out from the dashboard.
