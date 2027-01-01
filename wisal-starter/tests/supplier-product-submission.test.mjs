@@ -80,6 +80,6 @@ test("authenticated browser roles cannot read raw supplier product columns", asy
   assert.match(migration, /revoke select \(supplier_id, name, description, price, image_url\)/i);
   assert.match(migration, /from authenticated/i);
   const script = await readFile(new URL("../scripts/run-concurrency-integration.sh", import.meta.url), "utf8");
-  assert.match(script, /20270101090000_restrict_authenticated_raw_product_columns\\.sql/);
+  assert.ok(script.includes("20270101090000_restrict_authenticated_raw_product_columns.sql"));
   assert.match(script, /Authenticated raw product columns remain readable/);
 });
