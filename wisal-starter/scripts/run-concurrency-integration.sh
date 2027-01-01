@@ -4,6 +4,20 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 MIGRATIONS="$ROOT/supabase/migrations"
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$ROOT/tests/concurrency-fixture.sql"
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$MIGRATIONS/20270101090000_restrict_authenticated_raw_product_columns.sql"
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "DO \$\$ BEGIN
+  IF has_column_privilege('authenticated','public.products','supplier_id','SELECT')
+    OR has_column_privilege('authenticated','public.products','name','SELECT')
+    OR has_column_privilege('authenticated','public.products','description','SELECT')
+    OR has_column_privilege('authenticated','public.products','price','SELECT')
+    OR has_column_privilege('authenticated','public.products','image_url','SELECT') THEN
+    RAISE EXCEPTION 'Authenticated raw product columns remain readable';
+  END IF;
+  IF NOT has_column_privilege('authenticated','public.products','storefront_name','SELECT')
+    OR NOT has_column_privilege('authenticated','public.products','customer_price','SELECT') THEN
+    RAISE EXCEPTION 'Privacy-safe storefront columns were revoked';
+  END IF;
+END \$\$;"
 python3 - "$MIGRATIONS/20261231210000_wisal_atomic_order_creation_and_stock_reservation.sql" "$ROOT/tests/atomic-checkout-function.sql" <<'PY'
 import pathlib, re, sys
 source = pathlib.Path(sys.argv[1]).read_text()
