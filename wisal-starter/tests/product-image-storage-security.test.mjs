@@ -35,7 +35,7 @@ test("published images are publicly readable but not browser-writable", async ()
   assert.doesNotMatch(sql, /create policy[\s\S]{0,300}on storage\.objects[\s\S]{0,100}for (?:insert|update|delete)[\s\S]{0,100}bucket_id = 'product-images'/i);
 });
 
-test("deferred grocery partners cannot upload or update draft product images", async () => {
+test("deferred grocery partners cannot upload or update draft product images and admin access stays folder-scoped", async () => {
   const sql = await readFile(
     new URL("../supabase/migrations/20270101110000_restrict_grocery_draft_image_access.sql", import.meta.url),
     "utf8",
@@ -46,11 +46,11 @@ test("deferred grocery partners cannot upload or update draft product images", a
   assert.ok(sql.includes("s.user_id = (SELECT auth.uid())"));
   assert.ok(sql.includes("p.role = 'admin'"));
   assert.doesNotMatch(sql, /business_type IN \([^)]*grocery/i);
-  assert.ok(sql.indexOf("business_type IN ('marketplace_supplier', 'restaurant')") < sql.indexOf("p.role = 'admin'"));
+  assert.match(sql, /s\.id::text = \(storage\.foldername\(name\)\)\[1\][\s\S]*?s\.business_type IN \('marketplace_supplier', 'restaurant'\)[\s\S]*?p\.role = 'admin'/i);
+  assert.doesNotMatch(sql, /OR EXISTS \(\s*SELECT 1 FROM public\.profiles p[\s\S]{0,180}p\.role = 'admin'[\s\S]{0,180}\)\s*\)\s*\)\s*\);/i);
 });
 
-
-test("legacy grocery suppliers cannot delete draft product images directly", async () => {
+test("legacy grocery suppliers and orphaned folders cannot be deleted through draft-image storage policies", async () => {
   const sql = await readFile(
     new URL("../supabase/migrations/20270101130000_restrict_grocery_draft_image_deletes.sql", import.meta.url),
     "utf8",
@@ -60,5 +60,6 @@ test("legacy grocery suppliers cannot delete draft product images directly", asy
   assert.match(sql, /s\.status = 'approved'/i);
   assert.match(sql, /s\.business_type IN \('marketplace_supplier', 'restaurant'\)/i);
   assert.match(sql, /p\.role = 'admin'/i);
-  assert.doesNotMatch(sql, /s\.business_type IN \([^)]*grocery/i);
+  assert.match(sql, /s\.id::text = \(storage\.foldername\(name\)\)\[1\][\s\S]*?s\.business_type IN \('marketplace_supplier', 'restaurant'\)[\s\S]*?p\.role = 'admin'/i);
+  assert.doesNotMatch(sql, /OR EXISTS \(\s*SELECT 1 FROM public\.profiles p[\s\S]{0,180}p\.role = 'admin'/i);
 });
