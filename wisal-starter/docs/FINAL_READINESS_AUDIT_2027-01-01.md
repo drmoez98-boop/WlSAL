@@ -304,3 +304,16 @@ This refresh records CI and repository evidence only. It does not change product
 - [ ] Latest main hosted acceptance, Vercel launch-gate values, server-only service-role secret scope, and customer/supplier/admin role isolation remain unverified.
 
 All production transaction gates remain closed. No production schema, Auth setting, Vercel environment value, secret, billing, payment mode, order intake, refund, payout, or courier-dispatch setting was changed by this refresh.
+
+
+## Security recheck — Tap hard gate, CI #589, and live Supabase RLS (2027-01-01)
+
+- [x] Commit `2aab5af6eec93eec8c0b9dfae89cb62f2d77a50de939fb90f5eea681489bd98e` passed GitHub Actions run #589 (`53089118492`) in all three jobs: build/ESLint/regression/delivery tests, disposable PostgreSQL concurrency integration, and clean full migration replay.
+- [x] Tap checkout route now hard-returns HTTP 503 before reading Tap configuration or contacting the provider. Its server-side readiness predicate is deliberately hardcoded false until verified delivery and tax pricing is implemented; an automated regression test asserts the guard precedes provider configuration.
+- [x] Live Supabase RLS inspection: all 19 public base tables returned by the catalog query have RLS enabled. Sensitive payment/journal/audit tables have no direct row policies (fail-closed); the public storefront view has SELECT grants only to anon/authenticated; direct authenticated grants on base tables are limited to the inspected SELECT/INSERT privileges. No broad anon table grants were observed in the inspected role grants.
+- [x] Inspected public SECURITY DEFINER functions have an empty/locked-down search_path setting. The inspected privileged payment/admin routines do not grant EXECUTE to anon or authenticated; only the intended helper functions `wisal_is_admin` and `wisal_is_supplier_for` are executable by authenticated users.
+- [ ] This catalog inspection is not a full adversarial authorization test. Customer/supplier/admin isolation still needs authenticated end-to-end tests against a deployed preview, especially column-level exposure and the supplier UPDATE path.
+- [ ] Supabase Auth leaked-password protection remains disabled (one warning). No plan upgrade or Auth configuration change was made.
+- [ ] Vercel deployment remains blocked by the account's build-rate-limit check. CI success does not establish deployment or live-site acceptance.
+
+No production database, Auth, Vercel environment, credentials, billing, order, payment, refund, payout, or courier settings were changed during this security inspection. Keep all real transaction gates closed.
