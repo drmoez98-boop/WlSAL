@@ -11,6 +11,8 @@ create table public.suppliers (id uuid primary key, user_id uuid, status text no
 create table public.products (
   id uuid primary key, supplier_id uuid not null references public.suppliers(id),
   is_active boolean not null, customer_price numeric(12,2), stock integer not null,
+  category_id uuid, storefront_description text, storefront_image_url text,
+  created_at timestamptz not null default now(), description text, price numeric(12,2), image_url text,
   supplier_supply_price numeric(12,2) not null default 0,
   shipping_cost numeric(12,2) not null default 0,
   customs_cost numeric(12,2) not null default 0,
@@ -79,6 +81,8 @@ create table public.order_status_history (
 grant usage on schema public, auth to service_role;
 grant select, insert, update, delete on all tables in schema public to service_role;
 grant select on auth.users to service_role;
+grant select (supplier_id,name,description,price,image_url) on public.products to authenticated;
+grant select (id,category_id,customer_price,stock,storefront_name,storefront_description,storefront_image_url,is_active,created_at) on public.products to authenticated;
 
 create table public.order_notification_outbox (
   id uuid primary key default gen_random_uuid(),
