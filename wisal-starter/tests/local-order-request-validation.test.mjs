@@ -42,7 +42,9 @@ test("local customer request intake requires launch approval and its dedicated s
   const source = await readFile(routeUrl, "utf8");
   assert.match(source, /process\.env\.WISAL_LAUNCH_APPROVED === "true"/);
   assert.match(source, /process\.env\.WISAL_LOCAL_REQUEST_INTAKE_ENABLED === "true"/);
-  assert.match(source, /استقبال الطلبات المحلية غير مفعّل قبل الإطلاق الرسمي/);
+  assert.match(source, /function localRequestIntakeReady\(\): boolean\s*\{\s*return false;/);
+  assert.match(source, /localRequestIntakeReady\(\)\s*&&[\s\S]*WISAL_LAUNCH_APPROVED/);
+  assert.match(source, /استقبال الطلبات المحلية متوقف حتى اكتمال اعتماد الشركاء والتوصيل والدعم والإطلاق/);
   assert.ok(source.indexOf("LOCAL_REQUEST_INTAKE_ENABLED") < source.indexOf("authClient.auth.getUser(token)"));
 });
 
