@@ -317,3 +317,16 @@ All production transaction gates remain closed. No production schema, Auth setti
 - [ ] Vercel deployment remains blocked by the account's build-rate-limit check. CI success does not establish deployment or live-site acceptance.
 
 No production database, Auth, Vercel environment, credentials, billing, order, payment, refund, payout, or courier settings were changed during this security inspection. Keep all real transaction gates closed.
+
+
+## Latest main acceptance refresh — CI #590 (2027-01-01)
+
+- [x] Documentation refresh commit `e49183ee904025d1233c4e5dafc742751d676e0d195296d7c1c66dda8479bf8b` passed GitHub Actions run #590 (`53090054383`) in all three jobs: ESLint/regression/delivery tests/Next.js build; disposable PostgreSQL concurrency and backup/restore; full clean local Supabase migration replay.
+- [x] Rechecked current main homepage source: service cards are already limited to restaurants/meals, electronic marketplace, and grocery/daily essentials in that order. Cafes are absent from the homepage service list.
+- [x] Rechecked open PR #52: it is draft, not mergeable, and would restore a four-card list including grocery, cafes, and marketplace in an order that conflicts with the latest main homepage. Do not merge it. PR #45/#46/#52 remain subject to owner visual approval and current service-scope reconciliation.
+- [x] Rechecked customer-facing intake: `/api/orders` requires both `WISAL_LAUNCH_APPROVED=true` and `WISAL_ORDER_INTAKE_ENABLED=true`; local request intake separately requires `WISAL_LAUNCH_APPROVED=true` and `WISAL_LOCAL_REQUEST_INTAKE_ENABLED=true`. Repository example keeps all flags false. Actual Vercel values remain unverified.
+- [ ] Current main homepage is browse-only; cart/order creation is a separate authenticated `/orders` flow and remains gated. Do not represent this as live purchasing.
+- [ ] Production revocation of authenticated raw product-column grants remains deployment-gated until the updated supplier dashboard is verified on a hosted deployment. Do not apply the migration before that hosted acceptance.
+- [ ] Current Vercel combined status remains failure with the build-rate-limit destination. No deployment of the latest commit is verified.
+
+No production database, Auth, Vercel environment, credentials, billing, or transaction switches were changed in this refresh.
