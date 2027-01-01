@@ -215,3 +215,19 @@ The newly applied financial structures are internal, sandbox-only foundations. T
 - [ ] Supabase Auth leaked-password protection remains disabled (one security warning); do not purchase/upgrade the plan without owner approval.
 
 All launch and transaction gates remain closed. No production migration, Vercel setting, secret, payment mode, order intake, refund, payout, or dispatch setting was changed during this refresh.
+
+
+## Operator refresh — Tap charge webhook gate and renewed deployment signal (2027-01-01)
+
+- [x] PR #174 merged to `main` as `ce7a9b128b55ad58617b9821560b0112a08f519febc385ed53ef149a2a5e2dc8`.
+- [x] The Tap charge webhook now returns HTTP 503 before reading or processing the request unless `WISAL_CHECKOUT_MODE=sandbox`. This aligns the charge webhook with the explicit WISAL checkout gate already required by checkout and refund flows.
+- [x] Added a regression assertion requiring the explicit sandbox gate in the charge webhook security contract test.
+- [x] PR validation run #565 passed both jobs: lint, automated regression tests, delivery tests, Next.js build, and disposable PostgreSQL concurrency/restore integration.
+- [x] Main push CI run #566 passed both `build` and `concurrency-integration` after the merge.
+- [x] GitHub combined commit status for the PR #174 merge commit now reports the Vercel check as `success` and links to deployment `8fcT2Koj3kgPkw73gemFZjrAiVda`. This is a positive deployment signal, but the public site and hosted customer/supplier/admin acceptance flows were not independently verified from this session; do not treat the status alone as proof that every live route and auth callback works.
+- [ ] Verify the deployed domain and hosted customer, supplier, and admin login/role separation, including supplier product listing, before applying the production raw-product-column revocation migration.
+- [ ] The full ordered migration-chain rehearsal on a faithful disposable Supabase-compatible baseline remains outstanding; the existing CI integration harness applies a focused fixture and selected migrations, not the entire historical migration chain from a blank database.
+- [ ] Supabase Auth leaked-password protection remains disabled; no plan upgrade or billing change was made.
+- [ ] Delivery quotes, Saudi VAT/tax/invoice configuration, provider settlement/reconciliation, supplier/WISAL/delivery allocation, chargebacks, and commercial/legal partner onboarding remain incomplete or unverified. All real order, payment, refund, payout, and dispatch gates remain closed.
+
+No production database migration, Vercel environment setting, secret, live payment mode, order-intake flag, refund, payout, or courier dispatch setting was changed by PR #174.
