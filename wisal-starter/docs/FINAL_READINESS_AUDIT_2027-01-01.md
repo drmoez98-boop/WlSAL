@@ -246,3 +246,20 @@ No production database migration, Vercel environment setting, secret, live payme
 - [ ] Hosted end-to-end customer, supplier, and admin authentication/role-isolation acceptance remains unverified. Public domain fetch was not accessible in this review session.
 
 No production DDL, data, RLS grants, Auth settings, environment flags, secrets, payment mode, order intake, refund, payout, or delivery dispatch settings were changed during this read-only re-check.
+
+## Operator refresh — clean full migration replay and Supabase access review (2027-01-01)
+
+- [x] PR #177 merged to `main` as `50b6ec9d4cfd703638405b814162cb3c3b59fcbe330923b114cad0117d664f0c`.
+- [x] Added the missing WISAL core schema baseline at `20261227000000_wisal_core_schema_baseline.sql`, including the original core tables, customer-safe storefront view, auth signup profile trigger, and admin product RPC prerequisites. The baseline is idempotent against the observed live schema and only creates legacy commission compatibility on a genuinely empty schema; the subsequent historical removal migration removes it. This does not restore a commission pricing model.
+- [x] Added the missing `order_items.supplier_id` relationship to the reconstructed baseline after the first clean replay exposed the missing column.
+- [x] PR #177 validation run #576 passed all three jobs: build (migration version validation, ESLint, regression tests, delivery tests, Next.js build), disposable PostgreSQL concurrency/restore integration, and full local Supabase migration replay.
+- [x] The full replay applied every repository migration in order from a newly initialized local Supabase stack, through `20270101100000_index_order_cost_snapshot_foreign_keys.sql`; local services were stopped afterward. This validates the repository's blank-install migration chain, not production migration-ledger parity.
+- [x] Production Supabase read-only review: the project is ACTIVE_HEALTHY on PostgreSQL 17.12.0.002. All ten tables flagged as RLS-enabled-without-policy are inaccessible to both `anon` and `authenticated` for SELECT/INSERT/UPDATE/DELETE; `service_role` retains backend access. The linter result is informational for these private service-only tables, not evidence of public exposure.
+- [x] Production migration ledger still contains 49 applied entries. Historical repository migration names/versions have drifted; do not bulk apply the clean-install baseline or attempt to reconcile the ledger by count alone.
+- [ ] Supabase Auth leaked-password protection remains disabled. Supabase advisor still reports this as a warning; enabling it requires an eligible plan (the existing audit identified Pro or above). No upgrade or billing change was made.
+- [ ] Raw authenticated product-column revocation remains gated on hosted SupplierDashboard acceptance; do not apply it until the currently deployed supplier UI is confirmed to use the owner-scoped server API.
+- [x] GitHub combined status for PR #177 merge commit reports Vercel `success` and links to deployment `4Dv62AwWSzZ47DHNBTz119hAYwv8`. This confirms a successful Vercel check/deployment signal for that commit.
+- [ ] Public domain fetch was not accessible through the review session; hosted customer/supplier/admin route, callback, and role-isolation acceptance remain unverified. A successful Vercel check and clean local migration replay do not prove every hosted flow.
+- [ ] Delivery provider onboarding/quotes, VAT/e-invoice configuration, provider settlement/reconciliation, supplier/WISAL/delivery allocations, chargebacks, and commercial/legal partner onboarding remain incomplete or unverified.
+
+No production DDL, production migration ledger, Auth settings, Vercel environment variables, secrets, billing, live payment mode, order intake, refunds, payouts, or courier dispatch settings were changed during this refresh.
