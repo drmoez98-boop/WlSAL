@@ -16,7 +16,7 @@
 | Role | Permitted preparation work | Restrictions |
 |---|---|---|
 | Administrator | Review partner applications; approve/reject partners; review and publish products; set storefront pricing; inspect requests/orders; read financial reconciliation | Must use the admin account; finance dashboard is read-only; no launch-gate changes through the UI |
-| Supplier / merchant | Maintain its own activity profile; submit marketplace product or restaurant meal drafts; update stock and product details | Cannot publish its own products; must be approved first; cannot view another partner's data |
+| Supplier / merchant | Maintain its own activity profile; approved marketplace suppliers and restaurants may submit product/meal drafts and update their own catalog | Cannot publish its own products; must be approved first; cannot view another partner's data. Legacy grocery accounts are retained for history only and must not create or edit catalog entries. |
 | Customer | Browse public approved catalog; manage own account and, when enabled, own order history | Cannot see internal supplier/cost data; intake remains closed until launch approval |
 | Service operator | Manually review a local service enquiry and verify merchant availability outside the platform | No automatic merchant confirmation, payment, purchase order, or courier dispatch |
 
@@ -24,6 +24,7 @@
 
 1. Direct the partner to `/supplier?type=marketplace_supplier` or `/supplier?type=restaurant`. Standalone grocery onboarding is deferred and must not be offered.
 2. Partner creates an account, confirms email if required by the Auth configuration, and submits business name, phone, country/city, and description.
+3. Existing grocery partner records remain preserved for administrative history. They are not eligible for new registration or new catalog drafts. The application/API/Storage restrictions in PR #202 become effective on the live site only after the PR is approved, merged, deployed, and its migrations are applied; do not assume the current production site already enforces them.
 3. Administrator opens `/admin`, authenticates with the approved administrator account, and checks the application details.
 4. Verify legal identity, commercial eligibility, authority to sell, relevant permits, contact details, and signed partner terms outside the application.
 5. Approve or reject the partner in the admin supplier review. Approval permits draft catalog submission; it does not activate customer transactions.
@@ -31,13 +32,15 @@
 
 ## 4. Catalog and pricing workflow
 
-1. Partner signs in at `/supplier` and opens its dashboard.
-2. Partner creates or edits a product/catalog entry and supplies price, stock, description, category where required, and image.
+1. An approved marketplace supplier or restaurant signs in at `/supplier` and opens its dashboard.
+2. Eligible partners may create or edit a product/catalog entry and supply price, stock, description, category where required, and image.
 3. Submitted entries remain unpublished drafts. An edit returns the entry to review.
 4. Administrator reviews accuracy, category, image rights/quality, stock, restricted-product suitability, and customer-facing copy.
 5. Administrator sets internal supply price, landed costs, margin, and customer-facing name/description/image using the pricing controls.
 6. Administrator publishes only after all required information is complete and partner authorization is verified.
 7. Confirm that storefront output contains only customer-safe fields. Never copy internal cost fields or supplier/source identifiers into public descriptions.
+
+Legacy grocery partner accounts are read-only for catalog preparation: preserve their historical records, but do not accept new grocery product drafts, edits, or image uploads. Do not delete historical suppliers, products, requests, or financial records.
 
 For restaurant partners, the current application uses the shared partner/catalog foundation. Do not claim menu modifiers, POS, kitchen ticketing, delivery marketplace integrations, or live inventory synchronization unless separately implemented and accepted.
 
