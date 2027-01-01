@@ -71,9 +71,13 @@ BEGIN
     AND qual ILIKE '%product-drafts%'
     AND qual ILIKE '%foldername%'
     AND qual ILIKE '%auth.uid%'
-    AND qual ILIKE '%admin%';
+    AND qual ILIKE '%admin%'
+    AND qual ILIKE '%approved%'
+    AND qual ILIKE '%marketplace_supplier%'
+    AND qual ILIKE '%restaurant%'
+    AND qual NOT ILIKE '%grocery%';
   IF policy_count <> 1 THEN
-    RAISE EXCEPTION 'Draft-image SELECT policy is missing or not owner/admin scoped';
+    RAISE EXCEPTION 'Draft-image SELECT policy is missing or not restricted to approved launch-partner owner/admin folders';
   END IF;
 
   SELECT count(*) INTO policy_count
