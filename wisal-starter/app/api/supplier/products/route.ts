@@ -6,7 +6,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const MAX_BODY_BYTES = 16_384;
-const allowedBusinessTypes = ["marketplace_supplier", "restaurant", "grocery"] as const;
+const allowedBusinessTypes = ["marketplace_supplier", "restaurant"] as const;
 
 type ProductBody = {
   categoryId?: unknown;
