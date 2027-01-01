@@ -16,3 +16,12 @@ test("public storefront and raw product reads require an approved launch-scope s
   assert.match(migration, /public\.wisal_supplier_is_approved\(supplier_id\)/);
   assert.match(migration, /security_barrier = true, security_invoker = true/i);
 });
+
+test("security-invoker storefront checks supplier approval without exposing supplier_id", () => {
+  assert.match(migration, /CREATE OR REPLACE FUNCTION public\.wisal_product_supplier_is_approved\(p_product_id uuid\)[\s\S]*?SECURITY DEFINER[\s\S]*?SET search_path = ''/i);
+  assert.match(migration, /JOIN public\.suppliers s ON s\.id = p\.supplier_id/i);
+  assert.match(migration, /GRANT EXECUTE ON FUNCTION public\.wisal_product_supplier_is_approved\(uuid\) TO anon, authenticated/i);
+  const viewDefinition = migration.slice(migration.indexOf("CREATE OR REPLACE VIEW public.wisal_storefront_products"));
+  assert.match(viewDefinition, /public\.wisal_product_supplier_is_approved\(id\)/i);
+  assert.doesNotMatch(viewDefinition, /supplier_id/i);
+});
