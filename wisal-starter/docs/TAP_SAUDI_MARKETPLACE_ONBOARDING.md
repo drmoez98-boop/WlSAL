@@ -10,7 +10,7 @@
 WISAL requests a Saudi Marketplace account (not only a standard single-merchant gateway account) and written confirmation of:
 
 1. Eligibility of the Saudi entity and WISAL's actual operating model.
-2. Whether WISAL may onboard restaurants, grocery merchants and marketplace suppliers as separate beneficiary businesses.
+2. Whether WISAL may onboard restaurants and marketplace suppliers as separate beneficiary businesses.
 3. Whether the marketplace may accept one customer payment in SAR and allocate fixed, server-calculated amounts to eligible merchants and to the marketplace account. WISAL does not currently approve a percentage commission; supplier payable and WISAL's amount are calculated per order under the approved commercial model.
 4. Required KYC/KYB documents, destination/business account requirements, supported legal forms and prohibited/restricted activities.
 5. Supported Saudi payment methods (mada, Apple Pay, Visa, Mastercard and any other methods approved for this account).
