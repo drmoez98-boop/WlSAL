@@ -10,11 +10,10 @@ type SupplierRecord = { id: string; status: string; store_name: string; business
 const businessTypes: { value: BusinessType; label: string; icon: string; detail: string }[] = [
   { value: "marketplace_supplier", label: "مورد منتجات", icon: "🛍️", detail: "عرض منتجات متنوعة في السوق الإلكتروني" },
   { value: "restaurant", label: "مطعم ووجبات", icon: "🍽️", detail: "المطاعم والوجبات" },
-  { value: "grocery", label: "بقالة واحتياجات يومية", icon: "🛒", detail: "الاحتياجات اليومية" },
 ];
 const businessTypeLabel = (value: BusinessType | "cafe") => businessTypes.find((item) => item.value === value)?.label ?? "نشاط سابق غير متاح";
 
-export default function SupplierRegistration({ initialBusinessType = "marketplace_supplier" }: { initialBusinessType?: BusinessType }) {
+export default function SupplierRegistration({ initialBusinessType = "marketplace_supplier" }: { initialBusinessType?: Exclude<BusinessType, "grocery"> }) {
   const router = useRouter();
   const [mode, setMode] = useState<"signup" | "login" | "recovery">("signup");
   const [email, setEmail] = useState("");
