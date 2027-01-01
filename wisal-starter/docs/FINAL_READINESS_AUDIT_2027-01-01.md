@@ -428,3 +428,5 @@ All launch gates remain closed pending hosted acceptance, production ACL migrati
 - [x] Supabase organization plan was read and confirmed as `free`; leaked-password protection is therefore not available under the documented Pro-or-above requirement. No upgrade or billing action was taken. Keep strong password policy, email confirmation, MFA for privileged operators where available, and incident/session revocation controls as compensating safeguards; the advisor warning remains open.
 
 - [x] Read-only production count check: orders 0, order items 0, payment intents 0, payment events 0, payment-ledger entries 0, and local order requests 0. No transaction or intake records were created.
+
+- [x] GitHub repository read-only inspection confirms `main` is not protected and the repository has no active rulesets. The available GitHub connection has read access only for this setting; branch protection must be enabled by a repository administrator in GitHub settings. Do not treat CI checks alone as merge protection.
