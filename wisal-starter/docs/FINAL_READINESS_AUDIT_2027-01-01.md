@@ -430,3 +430,42 @@ All launch gates remain closed pending hosted acceptance, production ACL migrati
 - [x] Read-only production count check: orders 0, order items 0, payment intents 0, payment events 0, payment-ledger entries 0, and local order requests 0. No transaction or intake records were created.
 
 - [x] GitHub repository read-only inspection confirms `main` is not protected and the repository has no active rulesets. The available GitHub connection has read access only for this setting; branch protection must be enabled by a repository administrator in GitHub settings. Do not treat CI checks alone as merge protection.
+
+
+---
+
+## Evidence addendum — post-PR #194 (2027-01-01)
+
+This addendum supersedes earlier statements in this document about the PR #194 migration-chain replay and Vercel status. It does not supersede the live-production ACL or hosted supplier-acceptance gates below.
+
+### Verified repository and deployment evidence
+
+- PR #194 was merged to `main` by squash merge as commit `6a77d457bf3e5d6fc70eba202c542754e0e40765c6487796951e402b21761bed`.
+- PR #194 head `e225548822d9e6ed21825c88224023b3506caabae569f9edeec2c53e78a22226` passed all three GitHub Actions jobs: `build`, `concurrency-integration`, and `migration-replay`.
+- The build job passed migration-version validation, dependency installation, ESLint, automated regression tests, delivery-core tests, and the Next.js production build.
+- The migration-replay job completed a clean local Supabase initialization and replayed the ordered migration chain successfully.
+- The concurrency-integration job passed disposable PostgreSQL multi-session checkout and restore tests.
+- The Vercel status check on the merge commit later changed to `success`. This confirms the provider check result, not a manual hosted login/role-isolation acceptance test.
+
+### Source-level intake safety
+
+- PR #194 adds source-level hard locks to customer order intake and local service-request intake. Both readiness functions return `false`; deployment environment variables cannot override those code guards.
+- These guards keep real order intake and local request intake closed. Do not remove them until legal, commercial, delivery, support, and launch approvals are evidenced in a separately reviewed change.
+- No production payment, order, refund, payout, or courier-dispatch activation was performed as part of this work.
+
+### Live Supabase re-check (read-only)
+
+- Project remains on the Free plan and is `ACTIVE_HEALTHY` on PostgreSQL 17 in `eu-central-1`.
+- Live migration history still ends at `20270101054512 local_request_rate_limit`. The repository migration `20270101090000_restrict_authenticated_raw_product_columns.sql` is not recorded as applied in production.
+- A fresh read-only column-privilege query confirms `authenticated` still has SELECT and INSERT on raw `products.supplier_id`, `products.name`, and `products.price`; it has SELECT on `products.customer_price`. It does not have a grant on `products.supplier_supply_price`.
+- The raw-column revocation migration remains intentionally unapplied until hosted supplier dashboard/API acceptance is completed. The supplier product GET/POST/PATCH APIs use server-side authentication, supplier ownership and approval checks, and server-side privileged writes; verify the hosted flow before applying the revocation.
+- Security Advisor still reports one warning: leaked-password protection is disabled. Supabase documentation states this control is available on Pro and above; the current organization is Free. Do not upgrade or incur charges without explicit approval. Record this as a plan limitation and use compensating controls until the owner chooses a plan change.
+- Read-only table counts remain zero for `orders`, `order_items`, `payment_intents`, `payment_events`, and `local_order_requests` at the time of the check.
+
+### Remaining release gates
+
+- Complete real hosted Preview/Production acceptance for customer, supplier, and admin authentication and role isolation; browser-based acceptance has not yet been evidenced.
+- After hosted supplier acceptance, apply and verify the already-merged PR #191 raw-product-column revocation migration.
+- Verify actual Vercel environment-variable values and server-only secret scoping; the source-level hard locks remain the authoritative fail-closed protection for intake.
+- Configure GitHub main branch protection and required checks in repository settings; the repository currently reports main as unprotected and no rulesets configured.
+- Keep legal entity, Saudi commercial licensing, partner authority, bank/KYC, tax/VAT, supplier contracts, licensed courier agreement, customer policies, and Tap merchant eligibility as external launch blockers.
