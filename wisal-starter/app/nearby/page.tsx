@@ -90,7 +90,7 @@ export default function NearbyRequestPage() {
                   className="mt-2 w-full rounded-xl border border-[#dce4de] px-3 py-3 font-normal"/>
               </label>
               <label className="block text-sm font-bold">متجر تفضله (اختياري)
-                <input maxLength={160} value={preferredMerchant} onChange={e => setPreferredMerchant(e.target.value)} placeholder="اسم المطعم أو البقالة إن كنت تعرفه"
+                <input maxLength={160} value={preferredMerchant} onChange={e => setPreferredMerchant(e.target.value)} placeholder="اسم المطعم إن كنت تعرفه"
                   className="mt-2 w-full rounded-xl border border-[#dce4de] px-3 py-3 font-normal"/>
               </label>
               <div className="grid gap-3 sm:grid-cols-2">
