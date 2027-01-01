@@ -39,7 +39,7 @@
 6. Administrator publishes only after all required information is complete and partner authorization is verified.
 7. Confirm that storefront output contains only customer-safe fields. Never copy internal cost fields or supplier/source identifiers into public descriptions.
 
-For restaurants and grocery partners, the current application uses the shared partner/catalog foundation. Do not claim menu modifiers, POS, kitchen ticketing, delivery marketplace integrations, or live inventory synchronization unless separately implemented and accepted.
+For restaurant partners, the current application uses the shared partner/catalog foundation. Do not claim menu modifiers, POS, kitchen ticketing, delivery marketplace integrations, or live inventory synchronization unless separately implemented and accepted.
 
 ## 5. Local service enquiry handling
 
