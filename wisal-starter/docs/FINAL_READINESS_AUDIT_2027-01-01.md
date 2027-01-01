@@ -407,3 +407,18 @@ This addendum supersedes earlier deployment and migration snapshots above where 
 
 ### Release boundary
 No production schema, Auth settings, Vercel environment variables, secrets, billing, launch flags, or transaction settings were changed in this refresh. Real order intake, collection, refunds, supplier payouts, and dispatch remain disabled.
+
+
+## Operator refresh — after PR #191 (2027-01-01)
+
+- [x] PR #191 merged to `main`; merge commit `b2349db4f43f580386a2d00ee6a551088302665657ef52a85531cc53a4a2ffd6`.
+- [x] PR #191 CI passed all three jobs on the reviewed source commit: build, concurrency integration, and migration replay.
+- [ ] Main push workflow for merge commit `b2349db4f43f580386a2d00ee6a551088302665657ef52a85531cc53a4a2ffd6` was queued at the time of this refresh; record its final result only after completion.
+- [x] The pending migration `20270101090000_restrict_authenticated_raw_product_columns.sql` now revokes both raw product SELECT columns and direct authenticated INSERT columns. This is repository code only; it has NOT been applied to production.
+- [ ] Hosted SupplierDashboard acceptance is still blocked by the Vercel Free-plan daily deployment limit (`api-deployments-free-per-day`). Do not infer hosted acceptance from GitHub CI.
+- [x] Latest Supabase Security Advisor scan still has one warning: `auth_leaked_password_protection`. Enable via owner-level Auth dashboard only if supported by the current project plan; no plan upgrade or billing change was made.
+- [ ] Full repository migration-chain reconciliation and rehearsal on a disposable Supabase-compatible baseline remains outstanding. Do not replay repository migrations against production.
+- [x] No production database migration, Auth setting, Vercel environment variable, secret, billing setting, or launch flag was changed in this refresh.
+- [x] Checkout and all real order/payment/refund/payout/dispatch flows remain disabled.
+
+All launch gates remain closed pending hosted acceptance, production ACL migration validation, full migration-chain rehearsal, legal/commercial approval, and explicit launch authorization.
