@@ -14,6 +14,44 @@ function fail(message: string, status: number) {
   return NextResponse.json({ error: message }, { status });
 }
 
+async function readLimitedText(request: NextRequest): Promise<string | "too_large" | null> {
+  const declaredLength = request.headers.get("content-length");
+  if (declaredLength) {
+    if (!/^\\d+$/.test(declaredLength)) return null;
+    if (Number(declaredLength) > MAX_BODY_BYTES) return "too_large";
+  }
+  const reader = request.body?.getReader();
+  if (!reader) return null;
+  const chunks: Uint8Array[] = [];
+  let totalBytes = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      totalBytes += value.byteLength;
+      if (totalBytes > MAX_BODY_BYTES) {
+        await reader.cancel().catch(() => undefined);
+        return "too_large";
+      }
+      chunks.push(value);
+    }
+  } catch {
+    return null;
+  }
+  const bytes = new Uint8Array(totalBytes);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  } catch {
+    return null;
+  }
+}
+
+
 function toMinorUnits(value: unknown): number {
   if (typeof value !== "string" && typeof value !== "number") throw new TypeError("Invalid SAR amount");
   const raw = String(value).trim();
@@ -35,8 +73,9 @@ export async function POST(request: NextRequest) {
     if (!/^application\/json(?:\s*;|$)/i.test(request.headers.get("content-type") ?? "")) {
       return fail("Checkout requests must use JSON.", 415);
     }
-    const rawBody = await request.text();
-    if (!rawBody || Buffer.byteLength(rawBody, "utf8") > MAX_BODY_BYTES) return fail("Checkout request is too large.", 413);
+    const rawBody = await readLimitedText(request);
+    if (rawBody === "too_large") return fail("Checkout request is too large.", 413);
+    if (!rawBody) return fail("Invalid checkout JSON.", 400);
 
     let body: Record<string, unknown>;
     try {
