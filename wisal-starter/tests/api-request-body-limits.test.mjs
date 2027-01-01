@@ -88,3 +88,12 @@ test("customer order intake stays hard-locked even if deployment flags are accid
   assert.ok(source.indexOf("if (!CUSTOMER_ORDER_INTAKE_ENABLED)") < source.indexOf("const auth = await authenticate(request)"));
   assert.match(source, /إنشاء الطلبات متوقف حتى اكتمال الاعتماد القانوني والتشغيلي والتسعير والدفع/);
 });
+
+
+test("local service request intake stays hard-locked if deployment flags are accidentally enabled", async () => {
+  const source = await readFile(new URL("local-order-requests/route.ts", root), "utf8");
+  assert.match(source, /function localRequestIntakeReady\(\): boolean\s*\{\s*return false;/);
+  assert.match(source, /localRequestIntakeReady\(\)\s*&&[\s\S]*WISAL_LAUNCH_APPROVED/);
+  assert.ok(source.indexOf("if (!LOCAL_REQUEST_INTAKE_ENABLED)") < source.indexOf("const contentType"));
+  assert.match(source, /استقبال الطلبات المحلية متوقف حتى اكتمال اعتماد الشركاء والتوصيل والدعم والإطلاق/);
+});
