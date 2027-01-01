@@ -82,9 +82,11 @@ For restaurants and grocery partners, the current application uses the shared pa
 - [ ] Supplier/restaurant/grocery contracts, permits, product authenticity and service-area checks completed.
 - [ ] Licensed delivery provider contract and operational exception process approved.
 - [ ] Customer terms, privacy notice, complaints, returns/refunds/cancellation disclosures, invoice and support procedures approved.
-- [ ] Supabase leaked-password protection enabled where supported; role-isolation and RLS tests passed.
-- [ ] Full ordered migration-chain rehearsal, backup/restore rehearsal, and production migration review completed.
-- [ ] Vercel deployment, server-only secrets, Auth redirects/email, domain, and hosted mobile/desktop acceptance verified.
+- [ ] Supabase leaked-password protection remains disabled on the current Free plan; enable it only after an eligible plan is approved. Production ACL review confirms service-only financial/history tables are not accessible to anon/authenticated, but hosted customer/supplier/admin role-isolation acceptance remains outstanding.
+- [x] Full ordered migration-chain rehearsal completed against a newly initialized local Supabase stack in CI (PR #177 run #576 and PR #179 run #580). This proves blank-install replay, not parity with the production migration ledger.
+- [x] Disposable PostgreSQL backup/restore smoke test passed in CI run #580. This is not a production backup snapshot or production restore rehearsal.
+- [ ] Review and approve any production migration plan separately; do not bulk-replay the baseline or historical migrations onto production.
+- [ ] Latest merged code deployment, server-only hosted secrets, Auth redirects/email, domain, and hosted mobile/desktop acceptance verified. Vercel's Free-plan daily deployment limit has blocked the latest merged code deployment; CI success is not hosted acceptance.
 - [ ] Order, payment, webhook, refund, ledger, notification, and courier test matrix passed in sandbox/disposable environments.
 - [ ] Owner gives explicit approval for the official launch date and only the relevant route-specific intake gates.
 
