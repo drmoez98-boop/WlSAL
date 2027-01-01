@@ -48,3 +48,17 @@ test("deferred grocery partners cannot upload or update draft product images", a
   assert.doesNotMatch(sql, /business_type IN \([^)]*grocery/i);
   assert.ok(sql.indexOf("business_type IN ('marketplace_supplier', 'restaurant')") < sql.indexOf("p.role = 'admin'"));
 });
+
+
+test("legacy grocery suppliers cannot delete draft product images directly", async () => {
+  const sql = await readFile(
+    new URL("../supabase/migrations/20270101130000_restrict_grocery_draft_image_deletes.sql", import.meta.url),
+    "utf8",
+  );
+  assert.match(sql, /DROP POLICY IF EXISTS "WISAL suppliers delete own draft product images"/i);
+  assert.match(sql, /ON storage\.objects[\s\S]*?FOR DELETE[\s\S]*?TO authenticated/i);
+  assert.match(sql, /s\.status = 'approved'/i);
+  assert.match(sql, /s\.business_type IN \('marketplace_supplier', 'restaurant'\)/i);
+  assert.match(sql, /p\.role = 'admin'/i);
+  assert.doesNotMatch(sql, /s\.business_type IN \([^)]*grocery/i);
+});
