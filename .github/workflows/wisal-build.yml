@@ -190,10 +190,22 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 18
     steps:
-      - name: Check out the immutable PR head
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Download the immutable PR-head or push source archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WISAL_SOURCE_REF: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          curl -fsSL \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/zipball/$WISAL_SOURCE_REF" \
+            -o source.zip
+          unzip -q source.zip -d source
+          ROOT="$(find source -mindepth 1 -maxdepth 1 -type d -print -quit)"
+          test -n "$ROOT"
+          test -f "$ROOT/wisal-starter/scripts/smoke-preview-acceptance.sh"
+          echo "WISAL_ROOT=$ROOT/wisal-starter" >> "$GITHUB_ENV"
 
       - name: Wait for successful Vercel Preview deployment
         env:
@@ -221,4 +233,4 @@ jobs:
       - name: Run read-only Preview route and access-control smoke tests
         env:
           WISAL_PREVIEW_URL: https://wisal-marketplace-git-feature-remove-standalone-grocery-wisal9.vercel.app
-        run: bash wisal-starter/scripts/smoke-preview-acceptance.sh
+        run: bash "$WISAL_ROOT/scripts/smoke-preview-acceptance.sh"
