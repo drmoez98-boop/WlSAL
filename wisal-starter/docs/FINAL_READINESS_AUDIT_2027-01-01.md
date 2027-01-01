@@ -330,3 +330,19 @@ No production database, Auth, Vercel environment, credentials, billing, order, p
 - [ ] Current Vercel combined status remains failure with the build-rate-limit destination. No deployment of the latest commit is verified.
 
 No production database, Auth, Vercel environment, credentials, billing, or transaction switches were changed in this refresh.
+
+
+## Operator refresh — PR #181 merged and post-merge verification (2027-01-01)
+
+- [x] PR #181 (exact minor-unit arithmetic for admin product pricing) merged to main as commit `0b1f5f4243825bfb4753d371c0603d552f128f7259f798a23cfa54c11e867b19`.
+- [x] Main push CI run #595 (`53093370009`) passed all three jobs: build/lint/regression/delivery tests/Next.js build; disposable PostgreSQL multi-session checkout and restore tests; and clean local Supabase migration replay.
+- [x] Pricing uses integer minor units and rejects non-zero precision beyond two decimal places; canonical two-decimal strings are persisted. This is an admin catalog pricing fix, not a checkout or payment activation.
+- [x] Live Supabase project rechecked as `ACTIVE_HEALTHY` on PostgreSQL 17.12.0.002. Read-only counts remain zero for orders, order items, local order requests, payment intents, payment events, payment refunds, and payment ledger entries.
+- [x] Current Security Advisor reports ten RLS-enabled/no-policy INFO findings on internal history/payment/journal/cost-snapshot tables. These are deliberately fail-closed service-role-only tables; do not add browser policies to silence the notices.
+- [ ] Security Advisor still reports one WARN: leaked-password protection disabled. This is an Auth dashboard/plan-eligibility setting and remains unresolved; no plan upgrade or billing change was made.
+- [ ] Vercel combined status for the new main commit remains failure and points to the Free-plan build/deployment rate-limit page. GitHub CI success does not establish a fresh Vercel deployment or hosted acceptance.
+- [ ] The supplier raw-column revocation remains deployment-gated: verify the updated supplier dashboard on a hosted deployment before applying the production column-privilege migration.
+- [ ] Hosted signup, email confirmation, login, recovery, logout, customer/supplier/admin role-isolation, Vercel launch-flag values, and server-only service-role secret scope remain unverified.
+- [ ] Delivery/tax total calculation, licensed courier integration, Saudi legal/banking/provider onboarding, customer disclosures, support and operational acceptance remain prerequisites to real launch.
+
+No production schema, Auth settings, Vercel environment variables, billing, secrets, launch flags, or transaction settings were changed in this refresh. Real order intake, payment collection, refunds, supplier payouts, and courier dispatch remain disabled.
