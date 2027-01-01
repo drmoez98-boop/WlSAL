@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
-const migrationUrl = new URL("../supabase/migrations/20270101110000_local_request_rate_limit.sql", import.meta.url);
+const migrationUrl = new URL("../supabase/migrations/20270101054512_local_request_rate_limit.sql", import.meta.url);
 
 test("local request rate-limit state is private and service-role only", async () => {
   const sql = await readFile(migrationUrl, "utf8");
