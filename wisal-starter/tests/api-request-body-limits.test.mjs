@@ -51,3 +51,24 @@ test("order creation parser rejects malformed UTF-8 and bounds streamed bytes", 
   assert.match(source, /new TextDecoder\("utf-8", \{ fatal: true \}\)/);
   assert.doesNotMatch(source, /request\.json\(\)/);
 });
+
+
+test("supplier image multipart parser bounds the streamed request before FormData allocation", async () => {
+  const source = await readFile(new URL("supplier/products/image/route.ts", root), "utf8");
+  assert.match(source, /MAX_MULTIPART_BODY_BYTES = MAX_IMAGE_BYTES \+ 64 \* 1024/);
+  assert.match(source, /request\.body\?\.getReader\(\)/);
+  assert.match(source, /totalBytes > MAX_MULTIPART_BODY_BYTES/);
+  assert.match(source, /reader\.cancel\(/);
+  assert.match(source, /new Response\(bytes, \{ headers: \{ "content-type": contentType \} \}\)\.formData\(\)/);
+  assert.doesNotMatch(source, /await request\.formData\(\)/);
+});
+
+test("Tap sandbox checkout bounds streamed bytes and rejects malformed UTF-8 before JSON parsing", async () => {
+  const source = await readFile(new URL("payments/tap/checkout/route.ts", root), "utf8");
+  assert.match(source, /const MAX_BODY_BYTES = 8192/);
+  assert.match(source, /request\.body\?\.getReader\(\)/);
+  assert.match(source, /totalBytes > MAX_BODY_BYTES/);
+  assert.match(source, /reader\.cancel\(/);
+  assert.match(source, /new TextDecoder\("utf-8", \{ fatal: true \}\)/);
+  assert.doesNotMatch(source, /request\.text\(\)/);
+});
