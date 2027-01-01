@@ -291,7 +291,7 @@ export default function SupplierDashboard({
 
       <div className="mt-6">
           <div className="flex items-center justify-between gap-3">
-              <h4 className="text-lg font-black">{supplier.business_type === "restaurant" ? "أصناف قائمة الطعام" : supplier.business_type === "grocery" ? "أصناف كتالوج البقالة" : "منتجات متجري"}</h4>
+              <h4 className="text-lg font-black">{supplier.business_type === "restaurant" ? "أصناف قائمة الطعام" : "منتجات متجري"}</h4>
               <span className="rounded-full bg-[#edf4f0] px-3 py-1 text-sm font-bold">{products.length} منتج</span>
             </div>
             {loading ? <p className="py-6 text-sm text-[#71817a]">جارٍ تحميل المنتجات...</p> : products.length === 0 ? <p className="mt-3 rounded-xl bg-[#f7f8f5] p-4 text-sm text-[#71817a]">لا توجد منتجات مسجلة في متجرك حتى الآن.</p> : (
