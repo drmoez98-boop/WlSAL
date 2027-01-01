@@ -206,7 +206,7 @@ This section supersedes older deployment/test snapshots above where they conflic
 - [x] PR #155 merged to main as `e8b80b26a322a86c63f1d98c5c3d1e67800e180149a524f4119433331efc0f29`.
 - [x] PR #155 GitHub Actions run #513 succeeded: migration-version guard, ESLint, regression tests, delivery tests, Next.js build, disposable PostgreSQL concurrency tests, and backup/restore smoke test.
 - [x] Supabase project status was read as `ACTIVE_HEALTHY`; security advisor still reports one warning: leaked-password protection disabled.
-- [ ] Enable leaked-password protection from Supabase Authentication settings when supported by the project's plan; re-run the security advisor afterward.
+- [ ] The current Supabase Free plan does not include leaked-password protection (Supabase documents Pro and above). Do not upgrade or incur charges without owner approval; retain this as a documented security limitation and use strong password requirements, email verification, and administrative MFA where available.
 - [ ] Full ordered migration-chain rehearsal against a disposable Supabase-compatible baseline remains outstanding. Existing CI PostgreSQL tests apply selected migrations and do not prove every historical migration can be replayed from an empty Supabase baseline.
 - [ ] Hosted authentication and role-isolation acceptance remains outstanding because the latest Vercel deployment status is rate-limited. CI success is not a hosted deployment.
 - [ ] Vercel environment-variable values and the live production deployment have not been independently verified from the available connection.
