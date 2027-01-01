@@ -20,7 +20,7 @@ test("admin API validates each action and calculates customer price server-side"
   for (const action of ["supplier_status", "product_active", "product_pricing"]) {
     assert.ok(route.includes('action === "' + action + '"'));
   }
-  assert.match(route, /customer_price: customerPrice/);
+  assert.match(route, /customer_price: formatMinorUnits\\(customerPriceMinor\\)/);
   assert.match(route, /supplier_supply_price/);
   assert.match(route, /parsed\.protocol !== "https:"/);
 });
