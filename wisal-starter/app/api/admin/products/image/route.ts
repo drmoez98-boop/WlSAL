@@ -84,6 +84,17 @@ export async function POST(request: NextRequest) {
     if (productError) return fail("تعذر تحميل بيانات المنتج.", 503);
     if (!product?.draft_image_path) return fail("لا توجد صورة بانتظار الاعتماد لهذا المنتج.", 404);
 
+    const { data: supplier, error: supplierError } = await admin
+      .from("suppliers")
+      .select("id,status,business_type")
+      .eq("id", product.supplier_id)
+      .maybeSingle();
+    if (supplierError) return fail("تعذر التحقق من أهلية الشريك.", 503);
+    if (!supplier || supplier.status !== "approved" ||
+      !["marketplace_supplier", "restaurant"].includes(supplier.business_type)) {
+      return fail("صور الشركاء غير النشطين ضمن أنشطة الإطلاق لا يمكن نشرها.", 403);
+    }
+
     const path = product.draft_image_path;
     const segments: string[] = path.split("/");
     if (segments.length !== 3 || segments.some((segment) => !segment || segment === "." || segment === "..") ||
