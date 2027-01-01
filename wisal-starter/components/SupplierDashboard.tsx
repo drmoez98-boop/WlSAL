@@ -253,7 +253,7 @@ export default function SupplierDashboard({
         {supplier.status !== "approved" && <p className="mt-2 text-sm leading-6 text-[#68766f]">يمكنك متابعة بيانات المتجر، لكن إضافة المنتجات والنشر غير متاحين حتى اعتماد الإدارة.</p>}{supplier.business_type === "cafe" && <p className="mt-2 text-sm leading-6 text-[#68766f]">هذا النشاط غير متاح حاليًا ضمن خدمات وِصال. تم الاحتفاظ ببيانات الحساب السابقة دون إتاحة إضافة أصناف جديدة.</p>}
       </div>
 
-      {supplier.status === "approved" && supplier.business_type !== "cafe" && (
+      {supplier.status === "approved" && supplier.business_type !== "cafe" && supplier.business_type !== "grocery" && (
         <form onSubmit={handleAddProduct} className="mt-6 rounded-2xl border border-[#e6e9e4] p-4 md:p-5">
           <h4 className="text-lg font-black">{editingProductId ? "تعديل المنتج وإرساله للمراجعة" : supplier.business_type === "restaurant" ? "إضافة صنف إلى قائمة الطعام" : supplier.business_type === "grocery" ? "إضافة صنف إلى كتالوج البقالة" : "إضافة منتج جديد"}</h4>
           <p className="mt-1 text-xs leading-6 text-[#71817a]">هذا هو السعر الأساسي الذي يقدمه الشريك؛ السعر النهائي للعميل يُحدد بعد مراجعة الإدارة وإضافة التكاليف والهامش المعتمد. سيُحفظ الصنف كمسودة غير منشورة، ولا توجد طلبات أو مدفوعات مفعّلة.</p>
