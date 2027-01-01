@@ -1,7 +1,7 @@
 -- Keep legacy grocery supplier rows for history, but close direct draft-image access
 -- to deferred grocery partners. Only approved marketplace suppliers and restaurants
--- may upload or update draft images; administrators may moderate only those same
--- launch-scope partner objects, never legacy grocery objects.
+-- may upload or update draft images. Admin moderation is scoped to those same
+-- approved launch partners; legacy grocery and orphaned folders stay inaccessible.
 DROP POLICY IF EXISTS "WISAL approved suppliers upload own draft product images" ON storage.objects;
 CREATE POLICY "WISAL approved suppliers upload own draft product images"
 ON storage.objects
