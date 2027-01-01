@@ -177,6 +177,8 @@ reset role;
 
 
 -- Exercise customer/supplier/admin RLS isolation with Supabase JWT identity claims.
+-- The disposable fixture grants table access so the following assertions exercise RLS, not table ACL denial.
+grant select on public.orders, public.order_items to authenticated;
 set role authenticated;
 select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',false);
 do $rls$
