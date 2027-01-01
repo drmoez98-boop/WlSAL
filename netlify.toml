@@ -1,0 +1,10 @@
+# Netlify warm-standby configuration for the Next.js app in this monorepo.
+# The Vercel project and its domain remain the primary production deployment.
+
+[build]
+  base = "wisal-starter"
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
