@@ -5,14 +5,15 @@ import { useRouter } from "next/navigation";
 import { supabase } from "../lib/supabase";
 import SupplierDashboard from "./SupplierDashboard";
 
-type BusinessType = "marketplace_supplier" | "restaurant" | "grocery";
-type SupplierRecord = { id: string; status: string; store_name: string; business_type: BusinessType | "cafe"; city?: string | null; country?: string | null; phone?: string | null; description?: string | null }; 
+type BusinessType = "marketplace_supplier" | "restaurant";
+type ExistingBusinessType = BusinessType | "grocery";
+type SupplierRecord = { id: string; status: string; store_name: string; business_type: ExistingBusinessType | "cafe"; city?: string | null; country?: string | null; phone?: string | null; description?: string | null }; 
 const businessTypes: { value: BusinessType; label: string; icon: string; detail: string }[] = [
   { value: "marketplace_supplier", label: "مورد منتجات", icon: "🛍️", detail: "عرض منتجات متنوعة في السوق الإلكتروني" },
   { value: "restaurant", label: "مطعم ووجبات", icon: "🍽️", detail: "المطاعم والوجبات" },
   { value: "grocery", label: "بقالة واحتياجات يومية", icon: "🛒", detail: "الاحتياجات اليومية" },
 ];
-const businessTypeLabel = (value: BusinessType | "cafe") => businessTypes.find((item) => item.value === value)?.label ?? "نشاط سابق غير متاح";
+const businessTypeLabel = (value: ExistingBusinessType | "cafe") => value === "grocery" ? "بقالة (سجل سابق)" : businessTypes.find((item) => item.value === value)?.label ?? "نشاط سابق غير متاح";
 
 export default function SupplierRegistration({ initialBusinessType = "marketplace_supplier" }: { initialBusinessType?: BusinessType }) {
   const router = useRouter();
