@@ -17,7 +17,7 @@ function fail(message: string, status: number) {
 async function readLimitedText(request: NextRequest): Promise<string | "too_large" | null> {
   const declaredLength = request.headers.get("content-length");
   if (declaredLength) {
-    if (!/^\\d+$/.test(declaredLength)) return null;
+    if (!/^\d+$/.test(declaredLength)) return null;
     if (Number(declaredLength) > MAX_BODY_BYTES) return "too_large";
   }
   const reader = request.body?.getReader();
