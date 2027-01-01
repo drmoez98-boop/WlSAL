@@ -40,7 +40,7 @@ test("deferred grocery partners cannot upload or update draft product images", a
     new URL("../supabase/migrations/20270101090000_restrict_grocery_draft_image_access.sql", import.meta.url),
     "utf8",
   );
-  assert.match(sql, /FOR INSERT[\\s\\S]*?business_type IN \\('marketplace_supplier', 'restaurant'\\)/i);
-  assert.match(sql, /FOR UPDATE[\\s\\S]*?business_type IN \\('marketplace_supplier', 'restaurant'\\)/i);
-  assert.doesNotMatch(sql, /business_type IN \\([^)]*grocery/i);
+  assert.match(sql, /FOR INSERT[\s\S]*?business_type IN \('marketplace_supplier', 'restaurant'\)/i);
+  assert.match(sql, /FOR UPDATE[\s\S]*?business_type IN \('marketplace_supplier', 'restaurant'\)/i);
+  assert.doesNotMatch(sql, /business_type IN \([^)]*grocery/i);
 });
