@@ -34,13 +34,59 @@ function fail(message: string, status: number) {
   return NextResponse.json({ error: message }, { status });
 }
 
+const MAX_MULTIPART_BODY_BYTES = MAX_IMAGE_BYTES + 64 * 1024;
+
+async function readLimitedFormData(request: NextRequest): Promise<FormData | "too_large" | null> {
+  const contentType = request.headers.get("content-type") ?? "";
+  if (!/^multipart\\/form-data\\s*;\\s*boundary=/i.test(contentType)) return null;
+  const declaredLength = request.headers.get("content-length");
+  if (declaredLength) {
+    if (!/^\\d+$/.test(declaredLength)) return null;
+    if (Number(declaredLength) > MAX_MULTIPART_BODY_BYTES) return "too_large";
+  }
+
+  const reader = request.body?.getReader();
+  if (!reader) return null;
+  const chunks: Uint8Array[] = [];
+  let totalBytes = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      totalBytes += value.byteLength;
+      if (totalBytes > MAX_MULTIPART_BODY_BYTES) {
+        await reader.cancel().catch(() => undefined);
+        return "too_large";
+      }
+      chunks.push(value);
+    }
+  } catch {
+    return null;
+  }
+
+  const bytes = new Uint8Array(totalBytes);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  try {
+    return await new Response(bytes, { headers: { "content-type": contentType } }).formData();
+  } catch {
+    return null;
+  }
+}
+
+
 export async function POST(request: NextRequest) {
   try {
     const authorization = request.headers.get("authorization") ?? "";
     const token = authorization.startsWith("Bearer ") ? authorization.slice(7).trim() : "";
     if (!token) return fail("سجّل الدخول أولًا.", 401);
 
-    const form = await request.formData();
+    const form = await readLimitedFormData(request);
+    if (form === "too_large") return fail("حجم طلب الصورة أكبر من الحد المسموح.", 413);
+    if (!form) return fail("أرسل الصورة بصيغة multipart/form-data صالحة.", 400);
     const productId = form.get("productId");
     const file = form.get("image");
     if (typeof productId !== "string" || !/^[0-9a-f-]{36}$/i.test(productId) || !(file instanceof File)) {
