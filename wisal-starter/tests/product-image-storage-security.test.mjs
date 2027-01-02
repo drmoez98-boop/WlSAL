@@ -37,7 +37,7 @@ test("published images are publicly readable but not browser-writable", async ()
 
 test("deferred grocery partners cannot upload or update draft product images and admin access stays folder-scoped", async () => {
   const sql = await readFile(
-    new URL("../supabase/migrations/20270101110000_restrict_grocery_draft_image_access.sql", import.meta.url),
+    new URL("../supabase/migrations/20270102113608_restrict_grocery_draft_image_access.sql", import.meta.url),
     "utf8",
   );
   assert.ok(sql.includes("FOR INSERT"));
@@ -51,7 +51,7 @@ test("deferred grocery partners cannot upload or update draft product images and
 
 test("legacy grocery suppliers and orphaned folders cannot be deleted through draft-image storage policies", async () => {
   const sql = await readFile(
-    new URL("../supabase/migrations/20270101130000_restrict_grocery_draft_image_deletes.sql", import.meta.url),
+    new URL("../supabase/migrations/20270102113613_restrict_grocery_draft_image_deletes.sql", import.meta.url),
     "utf8",
   );
   assert.match(sql, /DROP POLICY IF EXISTS "WISAL suppliers delete own draft product images"/i);
@@ -64,7 +64,7 @@ test("legacy grocery suppliers and orphaned folders cannot be deleted through dr
 
 test("draft-image reads, including administrator moderation reads, are restricted to approved launch partner folders", async () => {
   const sql = await readFile(
-    new URL("../supabase/migrations/20270101150000_restrict_draft_image_reads.sql", import.meta.url),
+    new URL("../supabase/migrations/20270102113617_restrict_draft_image_reads.sql", import.meta.url),
     "utf8",
   );
   assert.match(sql, /DROP POLICY IF EXISTS "WISAL suppliers read own draft product images"/i);
