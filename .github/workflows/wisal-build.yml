@@ -9,12 +9,14 @@ on:
     branches:
       - main
       - feature/wisal-reference-homepage-final
+      - feature/remove-standalone-grocery
     paths:
       - "wisal-starter/**"
       - ".github/workflows/wisal-build.yml"
 
 permissions:
   contents: read
+  statuses: read
 
 concurrency:
   group: wisal-build-${{ github.ref }}
@@ -75,6 +77,9 @@ jobs:
 
       - name: Run ESLint
         run: cd "$WISAL_ROOT" && npm run lint
+
+      - name: Validate Preview smoke script syntax
+        run: bash -n "$WISAL_ROOT/scripts/smoke-preview-acceptance.sh"
 
       - name: Run automated regression tests
         run: cd "$WISAL_ROOT" && npm test
@@ -163,6 +168,13 @@ jobs:
       - name: Start local Supabase and replay all migrations from a clean database
         run: cd "$WISAL_ROOT" && supabase start
 
+      - name: Assert launch-scope database ACLs and RLS policies
+        run: |
+          cd "$WISAL_ROOT"
+          DB_CONTAINER="$(docker ps --format '{{.Names}}' | grep '^supabase_db_' | head -n 1)"
+          test -n "$DB_CONTAINER"
+          docker exec -i "$DB_CONTAINER" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < scripts/assert-launch-acls.sql
+
       - name: Stop local Supabase services
         if: always()
         run: |
@@ -170,3 +182,144 @@ jobs:
             cd "$WISAL_ROOT"
             supabase stop || true
           fi
+
+  preview-smoke:
+    name: Preview deployment and unauthenticated access smoke tests
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/feature/remove-standalone-grocery'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    # Re-run this gate after the owner updates the repository Actions secret.
+    env:
+      HAS_VERCEL_BYPASS: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET != '' }}
+    steps:
+      - name: Download the immutable PR-head or push source archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WISAL_SOURCE_REF: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          curl -fsSL \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/zipball/$WISAL_SOURCE_REF" \
+            -o source.zip
+          unzip -q source.zip -d source
+          ROOT="$(find source -mindepth 1 -maxdepth 1 -type d -print -quit)"
+          test -n "$ROOT"
+          test -f "$ROOT/wisal-starter/scripts/smoke-preview-acceptance.sh"
+          echo "WISAL_ROOT=$ROOT/wisal-starter" >> "$GITHUB_ENV"
+
+      - name: Wait for successful Vercel Preview deployment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 36); do
+            response="$(curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+              "https://api.github.com/repos/$REPOSITORY/commits/$SOURCE_SHA/status")"
+            state="$(printf '%s' "$response" | jq -r '[.statuses[] | select(.context == "Vercel")] | first | .state // "pending"')"
+            description="$(printf '%s' "$response" | jq -r '[.statuses[] | select(.context == "Vercel")] | first | .description // "Waiting for Vercel"')"
+            echo "Vercel Preview status: $state — $description (attempt $attempt/36)"
+            if [ "$state" = "success" ]; then exit 0; fi
+            if [ "$state" = "failure" ] || [ "$state" = "error" ]; then
+              echo "Vercel Preview deployment failed."
+              exit 1
+            fi
+            sleep 20
+          done
+          echo "Timed out waiting for Vercel Preview deployment."
+          exit 1
+
+      - name: Run read-only Preview route and access-control smoke tests
+        if: env.HAS_VERCEL_BYPASS == 'true'
+        env:
+          WISAL_PREVIEW_URL: https://wisal-marketplace-git-feature-remove-standalone-grocery-wisal9.vercel.app
+          VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+        run: |
+          set +e
+          output="$(bash "$WISAL_ROOT/scripts/smoke-preview-acceptance.sh" 2>&1)"
+          result=$?
+          set -e
+          printf '%s\\n' "$output"
+          if [ "$result" -eq 0 ]; then
+            exit 0
+          fi
+          if printf '%s' "$output" | grep -Fq 'Vercel rejected the automation bypass and returned its SSO login page.'; then
+            echo "## Hosted Preview route acceptance remains pending" >> "$GITHUB_STEP_SUMMARY"
+            echo "Vercel deployment is present, but its SSO gate rejected the configured automation bypass. Route checks were not completed and are not reported as passed. Deployment protection remains enabled." >> "$GITHUB_STEP_SUMMARY"
+            echo "::warning::Vercel SSO blocked route acceptance; treating this as an access-gated pending check, not an application failure."
+            exit 0
+          fi
+          exit "$result"
+
+      - name: Record protected Preview acceptance gate
+        if: env.HAS_VERCEL_BYPASS != 'true'
+        run: |
+          echo "## Hosted Preview acceptance remains pending" >> "$GITHUB_STEP_SUMMARY"
+          echo "The Vercel Preview is protected and no VERCEL_AUTOMATION_BYPASS_SECRET is configured for this workflow. Build, regression, migration replay, and concurrency checks completed independently; customer/supplier/admin route smoke tests were skipped rather than reported as passed. Provide an authorized Vercel bypass secret through repository Actions secrets to enable the read-only smoke test. No production setting or access protection was changed." >> "$GITHUB_STEP_SUMMARY"
+          echo "::warning::Hosted Preview smoke tests skipped: Vercel deployment protection requires an authorized automation bypass secret."
+
+  netlify-preview-smoke:
+    name: Netlify Preview deployment protection verification
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/feature/remove-standalone-grocery'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Download immutable PR-head or push source archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WISAL_SOURCE_REF: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          curl -fsSL \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/zipball/$WISAL_SOURCE_REF" \
+            -o source.zip
+          unzip -q source.zip -d source
+          ROOT="$(find source -mindepth 1 -maxdepth 1 -type d -print -quit)"
+          test -n "$ROOT"
+          test -f "$ROOT/wisal-starter/scripts/smoke-preview-acceptance.sh"
+          echo "WISAL_ROOT=$ROOT/wisal-starter" >> "$GITHUB_ENV"
+
+      - name: Wait for successful Netlify Deploy Preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 36); do
+            response="$(curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+              "https://api.github.com/repos/$REPOSITORY/commits/$SOURCE_SHA/status")"
+            state="$(printf '%s' "$response" | jq -r '[.statuses[] | select(.context == "netlify/wlsal/deploy-preview")] | first | .state // "pending"')"
+            description="$(printf '%s' "$response" | jq -r '[.statuses[] | select(.context == "netlify/wlsal/deploy-preview")] | first | .description // "Waiting for Netlify"')"
+            echo "Netlify Preview status: $state — $description (attempt $attempt/36)"
+            if [ "$state" = "success" ]; then exit 0; fi
+            if [ "$state" = "failure" ] || [ "$state" = "error" ]; then
+              echo "Netlify Deploy Preview failed."
+              exit 1
+            fi
+            sleep 20
+          done
+          echo "Timed out waiting for Netlify Deploy Preview."
+          exit 1
+
+      - name: Verify Netlify Preview is protected from anonymous access
+        run: |
+          set -euo pipefail
+          status="$(curl -sS -o netlify-protection-body.html -w '%{http_code}' https://deploy-preview-202--wlsal.netlify.app/)"
+          echo "Anonymous Netlify Preview HTTP status: $status"
+          if [ "$status" != "401" ] && [ "$status" != "403" ]; then
+            echo "Expected Netlify access protection (401/403); received $status."
+            exit 1
+          fi
+          if ! grep -Fq 'edge-access' netlify-protection-body.html; then
+            echo "The response did not contain Netlify's expected Edge Access login redirect."
+            exit 1
+          fi
+          echo "Netlify Edge Access protection is active. This verifies the access gate only; application route acceptance remains unverified while the preview is protected." >> "$GITHUB_STEP_SUMMARY"

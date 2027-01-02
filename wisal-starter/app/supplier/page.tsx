@@ -4,7 +4,7 @@ import SupplierRegistration from "../../components/SupplierRegistration";
 export default async function SupplierPage({ searchParams }: { searchParams: Promise<{ type?: string | string[] }> }) {
   const resolvedSearchParams = await searchParams;
   const requestedType = typeof resolvedSearchParams.type === "string" ? resolvedSearchParams.type : "";
-  const supportedTypes = ["marketplace_supplier", "restaurant", "grocery"] as const;
+  const supportedTypes = ["marketplace_supplier", "restaurant"] as const;
   const initialBusinessType = supportedTypes.includes(requestedType as (typeof supportedTypes)[number])
     ? requestedType as (typeof supportedTypes)[number]
     : "marketplace_supplier";

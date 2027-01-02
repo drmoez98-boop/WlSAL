@@ -29,7 +29,7 @@ const labels: Record<RequestStatus, string> = {
   cancelled: "ملغي",
   fulfilled: "مكتمل تشغيليًا",
 };
-const typeLabels = { restaurant: "مطاعم ووجبات", grocery: "بقالة", other: "سلع أخرى" };
+const typeLabels = { restaurant: "مطاعم ووجبات", grocery: "بقالة (سجل سابق)", other: "سلع أخرى" };
 
 export default function LocalRequestsAdmin() {
   const [items, setItems] = useState<LocalRequest[]>([]);

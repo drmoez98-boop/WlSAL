@@ -76,7 +76,7 @@ The following is an engineering status snapshot, not legal approval or permissio
 - [x] Latest merged-main GitHub Actions run #335 passed ESLint, automated tests, delivery tests, and the Next.js production build.
 
 ### Remaining technical / platform blockers
-- [ ] Supabase leaked-password protection remains disabled. Supabase documents this feature as available on the Pro plan and above; it must be enabled in Authentication settings after the project plan is upgraded. Do not treat a successful code build as a substitute.
+- [ ] Supabase leaked-password protection remains disabled because the project is on the Free plan; Supabase documents the control as Pro and above. No plan upgrade or billing change is authorized. Keep this limitation documented and apply the available compensating controls.
 - [ ] Vercel Preview/Production deployment is blocked by the Free-plan daily deployment cap (`api-deployments-free-per-day`). Do not repeatedly retry or upgrade without owner approval. Hosted auth, customer, supplier, and admin flows remain unverified.
 - [ ] Complete live signup, email confirmation, login, password recovery, logout, and role-isolation tests when a Preview deployment is available.
 - [ ] Complete a disposable-database end-to-end matrix for customer A/B, supplier A/B, and admin, including concurrent last-unit stock reservation, idempotent retries, expiry, and notification isolation.
@@ -197,7 +197,7 @@ This section supersedes older deployment/test snapshots above where they conflic
 ### Internal functions available in the application code
 - [x] Administrator authentication and role verification, supplier application review, supplier approval/rejection, product moderation, storefront pricing/cost review, and product image moderation.
 - [x] Supplier sign-in, profile editing, product draft creation/update, stock entry, and image submission. Product publication remains an administrator-controlled action.
-- [x] Restaurant and grocery partner types are supported by the partner registration route; restaurant/grocery catalog entries use the existing product workflow. Dedicated restaurant menu/POS integrations are not claimed.
+- [x] Restaurant partner onboarding and marketplace supplier onboarding are the only active partner types for the current launch. Standalone grocery is deferred: new grocery registration, local-request intake, product-draft creation/update, and draft-image upload are closed. Legacy grocery records remain available for administrative history and are not deleted.
 - [x] Administrator review of local customer service requests, status changes, and private internal notes. This workflow is manual; it does not confirm a merchant, create a paid order, dispatch a courier, or collect money.
 - [x] Administrator order and supplier fulfillment status panels, subject to the payment/status rules enforced by server routes.
 - [x] Read-only finance and reconciliation dashboard; it does not post, collect, refund, or pay out from the dashboard.
@@ -206,7 +206,7 @@ This section supersedes older deployment/test snapshots above where they conflic
 - [x] PR #155 merged to main as `e8b80b26a322a86c63f1d98c5c3d1e67800e180149a524f4119433331efc0f29`.
 - [x] PR #155 GitHub Actions run #513 succeeded: migration-version guard, ESLint, regression tests, delivery tests, Next.js build, disposable PostgreSQL concurrency tests, and backup/restore smoke test.
 - [x] Supabase project status was read as `ACTIVE_HEALTHY`; security advisor still reports one warning: leaked-password protection disabled.
-- [ ] Enable leaked-password protection from Supabase Authentication settings when supported by the project's plan; re-run the security advisor afterward.
+- [ ] The current Supabase Free plan does not include leaked-password protection (Supabase documents Pro and above). Do not upgrade or incur charges without owner approval; retain this as a documented security limitation and use strong password requirements, email verification, and administrative MFA where available.
 - [ ] Full ordered migration-chain rehearsal against a disposable Supabase-compatible baseline remains outstanding. Existing CI PostgreSQL tests apply selected migrations and do not prove every historical migration can be replayed from an empty Supabase baseline.
 - [ ] Hosted authentication and role-isolation acceptance remains outstanding because the latest Vercel deployment status is rate-limited. CI success is not a hosted deployment.
 - [ ] Vercel environment-variable values and the live production deployment have not been independently verified from the available connection.

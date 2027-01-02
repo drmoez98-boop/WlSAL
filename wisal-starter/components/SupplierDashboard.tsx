@@ -215,7 +215,7 @@ export default function SupplierDashboard({
         <div>
           <p className="text-sm font-bold text-[#28745d]">لوحة المورد</p>
           <h3 className="mt-1 text-2xl font-black">{profileName}</h3>
-          <p className="mt-2 text-sm text-[#71817a]">{({ marketplace_supplier: "مورد منتجات", restaurant: "مطعم ووجبات", cafe: "نشاط سابق غير متاح", grocery: "بقالة واحتياجات يومية" } as Record<string, string>)[supplier.business_type] ?? "شريك وِصال"} · {[profileCity, profileCountry].filter(Boolean).join("، ")}</p>
+          <p className="mt-2 text-sm text-[#71817a]">{({ marketplace_supplier: "مورد منتجات", restaurant: "مطعم ووجبات", cafe: "نشاط سابق غير متاح", grocery: "بقالة (سجل سابق)" } as Record<string, string>)[supplier.business_type] ?? "شريك وِصال"} · {[profileCity, profileCountry].filter(Boolean).join("، ")}</p>
         </div>
         <button type="button" onClick={onSignOut} className="rounded-xl border border-[#dce4de] px-4 py-2 text-sm font-bold">تسجيل الخروج</button>
       </div>
@@ -250,12 +250,12 @@ export default function SupplierDashboard({
             {supplier.status === "approved" ? "معتمد" : supplier.status === "rejected" ? "غير معتمد" : "قيد المراجعة"}
           </span>
         </div>
-        {supplier.status !== "approved" && <p className="mt-2 text-sm leading-6 text-[#68766f]">يمكنك متابعة بيانات المتجر، لكن إضافة المنتجات والنشر غير متاحين حتى اعتماد الإدارة.</p>}{supplier.business_type === "cafe" && <p className="mt-2 text-sm leading-6 text-[#68766f]">هذا النشاط غير متاح حاليًا ضمن خدمات وِصال. تم الاحتفاظ ببيانات الحساب السابقة دون إتاحة إضافة أصناف جديدة.</p>}
+        {supplier.status !== "approved" && <p className="mt-2 text-sm leading-6 text-[#68766f]">يمكنك متابعة بيانات المتجر، لكن إضافة المنتجات والنشر غير متاحين حتى اعتماد الإدارة.</p>}{(supplier.business_type === "cafe" || supplier.business_type === "grocery") && <p className="mt-2 text-sm leading-6 text-[#68766f]">هذا النشاط مؤجل حاليًا خارج نطاق إطلاق وِصال. تم الاحتفاظ ببيانات الحساب السابقة دون إتاحة إضافة أصناف جديدة.</p>}
       </div>
 
-      {supplier.status === "approved" && supplier.business_type !== "cafe" && (
+      {supplier.status === "approved" && supplier.business_type !== "cafe" && supplier.business_type !== "grocery" && (
         <form onSubmit={handleAddProduct} className="mt-6 rounded-2xl border border-[#e6e9e4] p-4 md:p-5">
-          <h4 className="text-lg font-black">{editingProductId ? "تعديل المنتج وإرساله للمراجعة" : supplier.business_type === "restaurant" ? "إضافة صنف إلى قائمة الطعام" : supplier.business_type === "grocery" ? "إضافة صنف إلى كتالوج البقالة" : "إضافة منتج جديد"}</h4>
+          <h4 className="text-lg font-black">{editingProductId ? "تعديل المنتج وإرساله للمراجعة" : supplier.business_type === "restaurant" ? "إضافة صنف إلى قائمة الطعام" : "إضافة منتج جديد"}</h4>
           <p className="mt-1 text-xs leading-6 text-[#71817a]">هذا هو السعر الأساسي الذي يقدمه الشريك؛ السعر النهائي للعميل يُحدد بعد مراجعة الإدارة وإضافة التكاليف والهامش المعتمد. سيُحفظ الصنف كمسودة غير منشورة، ولا توجد طلبات أو مدفوعات مفعّلة.</p>
           <div className="mt-4 grid gap-3 md:grid-cols-2">
             <label className="text-sm font-bold">{supplier.business_type === "marketplace_supplier" ? "اسم المنتج" : "اسم الصنف"}
@@ -291,7 +291,7 @@ export default function SupplierDashboard({
 
       <div className="mt-6">
           <div className="flex items-center justify-between gap-3">
-              <h4 className="text-lg font-black">{supplier.business_type === "restaurant" ? "أصناف قائمة الطعام" : supplier.business_type === "grocery" ? "أصناف كتالوج البقالة" : "منتجات متجري"}</h4>
+              <h4 className="text-lg font-black">{supplier.business_type === "restaurant" ? "أصناف قائمة الطعام" : "منتجات متجري"}</h4>
               <span className="rounded-full bg-[#edf4f0] px-3 py-1 text-sm font-bold">{products.length} منتج</span>
             </div>
             {loading ? <p className="py-6 text-sm text-[#71817a]">جارٍ تحميل المنتجات...</p> : products.length === 0 ? <p className="mt-3 rounded-xl bg-[#f7f8f5] p-4 text-sm text-[#71817a]">لا توجد منتجات مسجلة في متجرك حتى الآن.</p> : (
@@ -304,7 +304,7 @@ export default function SupplierDashboard({
                     <div className="min-w-0 flex-1">
                       <p className="truncate font-bold">{product.name}</p>
                       <p className="mt-1 text-sm text-[#68766f]">{Number(product.price).toFixed(2)} · المخزون: {product.stock ?? 0}</p>
-                      <button type="button" onClick={() => { setEditingProductId(product.id); setName(product.name); setDescription(product.description ?? ""); setPrice(String(product.price)); setStock(String(product.stock ?? 0)); setImageUrl(product.image_url ?? ""); setCategoryId(product.category_id ?? ""); setImageFile(null); setMessage("عدّل البيانات ثم احفظها؛ سيعود المنتج للمراجعة ولن يبقى منشورًا أثناء مراجعة التعديل."); window.scrollTo({ top: 0, behavior: "smooth" }); }} className="mt-2 rounded-lg border border-[#28745d] px-3 py-1 text-xs font-bold text-[#28745d]">تعديل وإعادة للمراجعة</button>
+                      {supplier.business_type !== "grocery" && supplier.business_type !== "cafe" && <button type="button" onClick={() => { setEditingProductId(product.id); setName(product.name); setDescription(product.description ?? ""); setPrice(String(product.price)); setStock(String(product.stock ?? 0)); setImageUrl(product.image_url ?? ""); setCategoryId(product.category_id ?? ""); setImageFile(null); setMessage("عدّل البيانات ثم احفظها؛ سيعود المنتج للمراجعة ولن يبقى منشورًا أثناء مراجعة التعديل."); window.scrollTo({ top: 0, behavior: "smooth" }); }} className="mt-2 rounded-lg border border-[#28745d] px-3 py-1 text-xs font-bold text-[#28745d]">تعديل وإعادة للمراجعة</button>}
                       <span className={product.is_active ? "mt-2 inline-block rounded-full bg-[#e4f3e9] px-2 py-1 text-xs font-bold text-[#28745d]" : "mt-2 inline-block rounded-full bg-[#fff3d9] px-2 py-1 text-xs font-bold text-[#8a641c]"}>
                         {product.is_active ? "منشور" : "مسودة"}
                       </span>

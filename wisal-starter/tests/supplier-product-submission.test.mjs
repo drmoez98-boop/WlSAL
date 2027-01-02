@@ -15,7 +15,7 @@ test("supplier product API authenticates and verifies supplier ownership and app
   assert.ok(supplierIndex > adminIndex && insertIndex > supplierIndex, "verify supplier ownership before product insert");
   assert.match(source, /!\["customer", "supplier"\]\.includes\(profile\.role\)/);
   assert.match(source, /supplier\.status !== "approved"/);
-  assert.match(source, /allowedBusinessTypes = \["marketplace_supplier", "restaurant", "grocery"\]/);
+  assert.match(source, /allowedBusinessTypes = \["marketplace_supplier", "restaurant"\]/);
 });
 
 test("supplier product API writes internal supply price but returns only customer-safe fields", async () => {

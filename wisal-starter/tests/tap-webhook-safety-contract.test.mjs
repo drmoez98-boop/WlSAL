@@ -21,3 +21,12 @@ test("late captured Tap payment is recorded without reviving a cancelled order",
   assert.match(migration, /set processed_at = now\(\)/);
   assert.match(migration, /grant execute on function public\.wisal_apply_tap_charge_event/);
 });
+
+const checkout = await readFile(new URL("../app/api/payments/tap/checkout/route.ts", import.meta.url), "utf8");
+
+test("Tap checkout remains hard-locked until server-side delivery and tax pricing are approved", () => {
+  assert.match(checkout, /function checkoutPricingReady\(\): boolean\s*\{\s*return false;\s*\}/);
+  assert.match(checkout, /if \(!checkoutPricingReady\(\)\)/);
+  assert.match(checkout, /إتمام الطلب متوقف حتى اعتماد احتساب التوصيل والضرائب/);
+  assert.ok(checkout.indexOf("if (!checkoutPricingReady())") < checkout.indexOf("await createTapSandboxCharge"));
+});

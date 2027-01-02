@@ -124,7 +124,7 @@ export async function POST(request: NextRequest) {
       .eq("user_id", authData.user.id).maybeSingle();
     if (supplierError) return fail("تعذر التحقق من بيانات الشريك.", 503);
     if (!supplier || supplier.status !== "approved" ||
-      !["marketplace_supplier", "restaurant", "grocery"].includes(supplier.business_type)) {
+      !["marketplace_supplier", "restaurant"].includes(supplier.business_type)) {
       return fail("رفع الصور متاح للشركاء المعتمدين فقط.", 403);
     }
 

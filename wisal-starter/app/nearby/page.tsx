@@ -7,7 +7,7 @@ import { supabase } from "../../lib/supabase";
 
 export default function NearbyRequestPage() {
   const router = useRouter();
-  const [requestType, setRequestType] = useState<"restaurant" | "grocery" | "other">("restaurant");
+  const [requestType, setRequestType] = useState<"restaurant" | "other">("restaurant");
   const [description, setDescription] = useState("");
   const [quantity, setQuantity] = useState("1");
   const [preferredMerchant, setPreferredMerchant] = useState("");
@@ -67,10 +67,9 @@ export default function NearbyRequestPage() {
             <form onSubmit={submit} className="mt-6 space-y-4">
               <fieldset>
                 <legend className="mb-2 text-sm font-bold">ماذا تريد أن تطلب؟</legend>
-                <div className="grid grid-cols-3 gap-2">
+                <div className="grid grid-cols-2 gap-2">
                   {([
                     ["restaurant", "🍗 مطعم"],
-                    ["grocery", "🛒 بقالة"],
                     ["other", "📦 شيء آخر"],
                   ] as const).map(([value, label]) => (
                     <button key={value} type="button" onClick={() => setRequestType(value)}
@@ -83,7 +82,7 @@ export default function NearbyRequestPage() {
               </fieldset>
               <label className="block text-sm font-bold">اكتب طلبك بالتفصيل
                 <textarea required minLength={3} maxLength={1200} rows={3} value={description} onChange={e => setDescription(e.target.value)}
-                  placeholder={requestType === "restaurant" ? "مثال: فرخة مشوية كاملة مع أرز وسلطة وثومية" : requestType === "grocery" ? "مثال: زجاجة زيت طعام 1.5 لتر، أي علامة متاحة" : "اكتب اسم السلعة ومواصفاتها"}
+                  placeholder={requestType === "restaurant" ? "مثال: فرخة مشوية كاملة مع أرز وسلطة وثومية" : "اكتب اسم السلعة ومواصفاتها"}
                   className="mt-2 w-full rounded-xl border border-[#dce4de] px-3 py-3 font-normal"/>
               </label>
               <label className="block text-sm font-bold">الكمية أو الحجم المطلوب
@@ -91,7 +90,7 @@ export default function NearbyRequestPage() {
                   className="mt-2 w-full rounded-xl border border-[#dce4de] px-3 py-3 font-normal"/>
               </label>
               <label className="block text-sm font-bold">متجر تفضله (اختياري)
-                <input maxLength={160} value={preferredMerchant} onChange={e => setPreferredMerchant(e.target.value)} placeholder="اسم المطعم أو البقالة إن كنت تعرفه"
+                <input maxLength={160} value={preferredMerchant} onChange={e => setPreferredMerchant(e.target.value)} placeholder="اسم المطعم إن كنت تعرفه"
                   className="mt-2 w-full rounded-xl border border-[#dce4de] px-3 py-3 font-normal"/>
               </label>
               <div className="grid gap-3 sm:grid-cols-2">

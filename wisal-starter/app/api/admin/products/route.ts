@@ -111,6 +111,15 @@ export async function PATCH(request: NextRequest) {
       if (!UUID.test(id) || !["pending", "approved", "rejected"].includes(status)) {
         return fail("راجع معرّف المورد والحالة المطلوبة.", 400);
       }
+      if (status === "approved") {
+        const { data: candidate, error: candidateError } = await auth.admin.from("suppliers")
+          .select("id,business_type").eq("id", id).maybeSingle();
+        if (candidateError) return fail("تعذر التحقق من نشاط الشريك.", 503);
+        if (!candidate) return fail("الشريك غير موجود.", 404);
+        if (![ "marketplace_supplier", "restaurant" ].includes(candidate.business_type)) {
+          return fail("اعتماد النشاط مؤجل خارج نطاق إطلاق وِصال الحالي.", 409);
+        }
+      }
       const { data, error } = await auth.admin.from("suppliers")
         .update({ status })
         .eq("id", id)
@@ -128,11 +137,20 @@ export async function PATCH(request: NextRequest) {
       const id = typeof input.productId === "string" ? input.productId : "";
       if (!UUID.test(id) || typeof input.isActive !== "boolean") return fail("بيانات نشر المنتج غير صالحة.", 400);
       const { data: current, error: currentError } = await auth.admin.from("products")
-        .select("id,customer_price").eq("id", id).maybeSingle();
-      if (currentError) return fail("تعذر التحقق من سعر المنتج.", 503);
+        .select("id,supplier_id,customer_price").eq("id", id).maybeSingle();
+      if (currentError) return fail("تعذر التحقق من بيانات المنتج.", 503);
       if (!current) return fail("المنتج غير موجود.", 404);
-      if (input.isActive && (current.customer_price === null || Number(current.customer_price) <= 0)) {
-        return fail("أكمل تسعير المنتج قبل نشره.", 409);
+      if (input.isActive) {
+        const { data: supplier, error: supplierError } = await auth.admin.from("suppliers")
+          .select("id,status,business_type").eq("id", current.supplier_id).maybeSingle();
+        if (supplierError) return fail("تعذر التحقق من اعتماد الشريك.", 503);
+        if (!supplier || supplier.status !== "approved" ||
+            !["marketplace_supplier", "restaurant"].includes(supplier.business_type)) {
+          return fail("لا يمكن نشر منتجات شريك غير معتمد أو خارج أنشطة الإطلاق.", 409);
+        }
+        if (current.customer_price === null || Number(current.customer_price) <= 0) {
+          return fail("أكمل تسعير المنتج قبل نشره.", 409);
+        }
       }
       const { data, error } = await auth.admin.from("products")
         .update({ is_active: input.isActive }).eq("id", id).select("id,is_active").maybeSingle();

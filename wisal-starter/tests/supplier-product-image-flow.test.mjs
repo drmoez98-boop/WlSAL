@@ -9,6 +9,17 @@ const supplierDashboardUrl = new URL("../components/SupplierDashboard.tsx", impo
 const adminDashboardUrl = new URL("../components/AdminDashboard.tsx", import.meta.url);
 const adminPricingUrl = new URL("../components/AdminProductPricing.tsx", import.meta.url);
 
+test("launch ACL assertions verify private draft bucket limits and public published-image delivery", async () => {
+  const storageMigration = await readFile(new URL("../supabase/migrations/20261231140000_secure_product_image_storage.sql", import.meta.url), "utf8");
+  const aclAssertions = await readFile(new URL("../scripts/assert-launch-acls.sql", import.meta.url), "utf8");
+  assert.match(storageMigration, /'product-drafts',[\s\S]*?false,[\s\S]*?5242880/);
+  assert.match(storageMigration, /'product-images',[\s\S]*?true,[\s\S]*?5242880/);
+  assert.match(aclAssertions, /draft_bucket_public IS DISTINCT FROM false/);
+  assert.match(aclAssertions, /draft_bucket_limit IS DISTINCT FROM 5242880/);
+  assert.match(aclAssertions, /draft_bucket_mimes @> ARRAY\['image\/jpeg','image\/png','image\/webp'\]/);
+  assert.match(aclAssertions, /public_bucket_public IS DISTINCT FROM true/);
+});
+
 test("supplier image upload verifies bearer identity, supplier approval, and product ownership", async () => {
   const source = await readFile(uploadRouteUrl, "utf8");
   const authIndex = source.indexOf("authClient.auth.getUser(token)");
@@ -36,11 +47,15 @@ test("admin image publication requires admin role and copies validated bytes to 
   const source = await readFile(publishRouteUrl, "utf8");
   const authIndex = source.indexOf("authClient.auth.getUser(token)");
   const roleIndex = source.indexOf('profile?.role !== "admin"');
+  const supplierIndex = source.indexOf('.from("suppliers")');
+  const launchScopeIndex = source.indexOf('["marketplace_supplier", "restaurant"].includes(supplier.business_type)');
   const downloadIndex = source.indexOf('.from("product-drafts").download(path)');
   const publishIndex = source.indexOf('.from("product-images").upload(publicPath');
   const updateIndex = source.indexOf("storefront_image_url: publicData.publicUrl");
-  assert.ok(authIndex >= 0 && roleIndex > authIndex && downloadIndex > roleIndex);
+  assert.ok(authIndex >= 0 && roleIndex > authIndex && supplierIndex > roleIndex && launchScopeIndex > supplierIndex && downloadIndex > launchScopeIndex);
   assert.ok(publishIndex > downloadIndex && updateIndex > publishIndex);
+  assert.match(source, /supplier.status !== "approved"/);
+  assert.match(source, /\["marketplace_supplier", "restaurant"\]\.includes\(supplier.business_type\)/);
   assert.match(source, /validImage\(bytes, mime\)/);
   assert.match(source, /draft_image_path: null/);
   assert.match(source, /لا يعني ذلك نشر المنتج أو تفعيل البيع/);

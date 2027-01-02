@@ -10,6 +10,10 @@ const productsRoute = await readFile(
   new URL("../app/api/supplier/products/route.ts", import.meta.url),
   "utf8",
 );
+const supplierDashboard = await readFile(
+  new URL("../components/SupplierDashboard.tsx", import.meta.url),
+  "utf8",
+);
 
 test("supplier product update authenticates the bearer token before privileged database access", () => {
   const authIndex = updateRoute.indexOf("auth.auth.getUser(token)");
@@ -21,7 +25,9 @@ test("supplier product update authenticates the bearer token before privileged d
 test("supplier product update requires an approved supplier linked to the authenticated user", () => {
   assert.match(updateRoute, /\.from\("suppliers"\)[\s\S]*?\.eq\("user_id", userData\.user\.id\)/);
   assert.match(updateRoute, /supplier\.status !== "approved"/);
-  assert.match(updateRoute, /\["marketplace_supplier","restaurant","grocery"\]\.includes\(supplier\.business_type\)/);
+  assert.match(updateRoute, /\["marketplace_supplier","restaurant"\]\.includes\(supplier\.business_type\)/);
+  assert.doesNotMatch(updateRoute, /grocery/i, "legacy grocery partners must not create or update active catalog drafts");
+  assert.match(productsRoute, /allowedBusinessTypes = \["marketplace_supplier", "restaurant"\]/);
 });
 
 test("supplier product update checks ownership on both lookup and mutation", () => {
@@ -46,4 +52,12 @@ test("supplier product listing is scoped to the supplier associated with the bea
   const productsIndex = productsRoute.indexOf('.from("products")', getIndex);
   assert.ok(getIndex >= 0 && authIndex > getIndex && supplierIndex > authIndex && productsIndex > supplierIndex);
   assert.match(productsRoute.slice(productsIndex), /\.eq\("supplier_id", supplier\.id\)/);
+  assert.match(productsRoute.slice(getIndex, productsIndex), /supplier\.status !== "approved"/);
+  assert.match(productsRoute.slice(getIndex, productsIndex), /allowedBusinessTypes\.includes\(supplier\.business_type/);
+});
+
+test("legacy grocery supplier dashboard remains readable but cannot edit or add catalog items", () => {
+  assert.ok(supplierDashboard.includes('supplier.business_type !== "grocery"'));
+  assert.ok(supplierDashboard.includes('grocery: "بقالة (سجل سابق)"'));
+  assert.ok(supplierDashboard.includes('supplier.business_type !== "grocery" && supplier.business_type !== "cafe"'));
 });
