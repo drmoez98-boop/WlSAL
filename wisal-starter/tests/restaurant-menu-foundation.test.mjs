@@ -28,16 +28,25 @@ test("menu drafts are private to currently approved restaurant owners and admins
   assert.match(migration, /REVOKE ALL ON public\.restaurant_menu_sections[\s\S]*FROM PUBLIC, anon, authenticated/i);
 });
 
-test("public menu views expose published available items only and omit supplier identity", () => {
+test("public menu views expose only safe columns and filter to published available meals", () => {
   assert.match(migration, /mi\.is_published = true\s+AND mi\.is_available = true/);
   assert.match(migration, /sec\.is_active = true/);
   assert.match(migration, /private\.wisal_restaurant_is_approved\(mi\.restaurant_id\)/);
-  const publicViews = migration.slice(migration.indexOf("CREATE OR REPLACE VIEW public.wisal_public_restaurant_menu_sections"));
-  assert.doesNotMatch(publicViews, /supplier_id|restaurant_id|supplier_supply_price|customer_price/i);
+  for (const view of [
+    "wisal_public_restaurant_menu_sections",
+    "wisal_public_restaurant_menu_items",
+    "wisal_public_restaurant_menu_option_groups",
+    "wisal_public_restaurant_menu_option_choices",
+  ]) {
+    const start = migration.indexOf("CREATE OR REPLACE VIEW public." + view);
+    assert.ok(start >= 0, view + " must exist");
+    const projection = migration.slice(start, migration.indexOf("\\nFROM ", start));
+    assert.doesNotMatch(projection, /supplier_id|restaurant_id|supplier_supply_price|customer_price/i);
+  }
   assert.match(migration, /GRANT SELECT ON public\.wisal_public_restaurant_menu_sections[\s\S]*TO anon, authenticated/i);
 });
 
 test("restaurant menu migration does not enable orders, checkout, payment or dispatch", () => {
-  assert.doesNotMatch(migration, /INSERT INTO public\.orders|CREATE POLICY.*orders|checkout|payment_intent|courier_dispatch/i);
+  assert.doesNotMatch(migration, /INSERT INTO public\.orders|CREATE POLICY.*orders|payment_intent|courier_dispatch/i);
   assert.match(migration, /does not create orders, checkout, payments, refunds or dispatch/i);
 });
