@@ -76,11 +76,11 @@ test("supplier product reads are server-side and scoped to the authenticated sup
 
 
 test("authenticated browser roles cannot read raw supplier product columns", async () => {
-  const migration = await readFile(new URL("../supabase/migrations/20270101090000_restrict_authenticated_raw_product_columns.sql", import.meta.url), "utf8");
+  const migration = await readFile(new URL("../supabase/migrations/20270102113606_restrict_authenticated_raw_product_columns.sql", import.meta.url), "utf8");
   assert.match(migration, /revoke select \(supplier_id, name, description, price, image_url\)/i);
   assert.match(migration, /from authenticated/i);
   assert.match(migration, /revoke insert \(category_id, description, image_url, is_active, name, price, stock, supplier_id\)/i);
   const script = await readFile(new URL("../scripts/run-concurrency-integration.sh", import.meta.url), "utf8");
-  assert.ok(script.includes("20270101090000_restrict_authenticated_raw_product_columns.sql"));
+  assert.ok(script.includes("20270102113606_restrict_authenticated_raw_product_columns.sql"));
   assert.match(script, /Authenticated raw product columns remain readable/);
 });
