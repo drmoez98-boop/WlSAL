@@ -2,11 +2,11 @@
 
 ## Scope and safety
 
-Read-only comparison of the Supabase production migration registry with branch `feature/remove-standalone-grocery` at head `c5377bf0d7950474c03290a442cc7c2460e26a452e231a62b2eb41da541d43a8`.
+Read-only comparison of the Supabase production migration registry with branch `feature/remove-standalone-grocery`, current PR #202 head `208882385a3daa2c13cfedb7e7c1dd438190d4305d08755a448e777a21ca884e`.
 
 **No production migration was applied, renamed, deleted, or marked as applied.** Filename matches are candidates only, not proof of equivalent SQL. Do not apply migrations based on file counts or names alone.
 
-## Observed comparison
+## Observed migration-registry comparison
 
 - Production registry: 50 records.
 - Branch migration directory: 59 SQL files.
@@ -46,24 +46,19 @@ Two registry entries may correspond to branch files whose timestamps/suffixes ar
 4. Prepare a reviewed forward-only migration for only verified missing changes.
 5. Replay and run security assertions on a disposable database, then prepare backup and rollback steps before production approval.
 
-## Security and deployment notes
-
-- Supabase security checks reported **Leaked Password Protection Disabled** on 2027-01-02. This is an Auth dashboard setting, not something changed by this reconciliation. Enable it before opening real customer authentication.
-- The last completed Vercel preview smoke test was blocked by Vercel SSO (HTTP 302). Deployment status success is not proof that application routes passed. The follow-up workflow records this specific access block as pending/warning; it does not disable protection or claim route acceptance passed.
-
-## Live production audit addendum — 2027-01-02
+## Live production security audit — 2027-01-02
 
 Read-only recheck against project `morcqcrhfpwrmmrrmhoa`:
 
-- Production migration registry currently contains 50 entries and ends at `20270101054512 local_request_rate_limit`. The six launch-hardening migrations listed below are not present in the production registry.
-- The current production `products` grants still allow authenticated users to SELECT selected raw columns (including legacy `name`, `description`, `image_url`, `price`, and `supplier_id`) and INSERT selected draft columns. The supplier-cost columns `supplier_supply_price`, `shipping_cost`, `customs_cost`, `other_costs`, and `wisal_margin` were not granted to anon or authenticated in the inspected column privileges. `customer_price` is granted for storefront use.
+- Production migration registry contains 50 entries and ends at `20270101054512 local_request_rate_limit`. The six launch-hardening migrations listed below are not present in the production registry.
+- The current production `products` grants still allow authenticated users to SELECT selected raw columns (including legacy `name`, `description`, `image_url`, `price`, and `supplier_id`) and INSERT selected draft columns. Supplier-cost columns `supplier_supply_price`, `shipping_cost`, `customs_cost`, `other_costs`, and `wisal_margin` were not granted to anon or authenticated in the inspected column privileges. `customer_price` is granted for storefront use.
 - The live supplier INSERT policy still accepts `grocery`; the live product INSERT policy also accepts approved grocery suppliers.
-- Draft Storage INSERT and UPDATE policies still include grocery. Draft Storage SELECT and DELETE policies still permit a supplier owner without checking current approval/business type; admin access is also broader than the launch-scope policy proposed in the branch.
+- Draft Storage INSERT and UPDATE policies still include grocery. Draft Storage SELECT and DELETE policies still permit a supplier owner without checking current approval/business type; admin access is broader than the launch-scope policy proposed in the branch.
 - Public published-image SELECT remains scoped to the `product-images` bucket.
 - Supabase security issue check reports **Leaked Password Protection Disabled**. No Auth setting was changed.
 - These are live findings, not claims that the migration registry alone proves the schema. No production DDL or data was changed.
 
-### Branch hardening migrations awaiting review and hosted acceptance
+## Branch hardening migrations awaiting hosted acceptance and production approval
 
 ```text
 20270101090000_restrict_authenticated_raw_product_columns.sql
@@ -74,12 +69,13 @@ Read-only recheck against project `morcqcrhfpwrmmrrmhoa`:
 20270101150000_restrict_draft_image_reads.sql
 ```
 
-The PR branch replayed these migrations successfully on a clean disposable Supabase database, and its launch ACL assertions passed. This does not mean they are applied to production.
+The PR branch replayed these migrations successfully on a clean disposable Supabase database, and launch ACL assertions passed. The storefront approval helpers now reside in the non-exposed `private` schema; the earlier exposed `public` SECURITY DEFINER RPCs are dropped. SQL assertions verify the public RPCs are absent and the storefront view uses the private approval predicate. This does not mean the migrations are applied to production.
 
-### Latest CI and deployment boundary
+## Latest CI and deployment boundary
 
-- PR #202 head `af24dd8fadeffe7d0de5f2766a93275953926cf835c9c20fa11d5dce03d3e8eb`: build, lint, regression tests, delivery-core tests, disposable PostgreSQL concurrency integration, clean migration replay, and launch ACL assertions all passed in run #798.
-- Run #797 also completed successfully for build, concurrency integration, migration replay, and deployment access smoke checks.
-- Preview protection checks confirmed that Netlify and Vercel previews remain protected. The Vercel protected-preview acceptance gate was skipped after the smoke check encountered the SSO boundary; customer/supplier/restaurant/admin interactive role acceptance is still outstanding.
-- PR #202 remains Draft/Open/Unmerged. It changes application, API, database, tests, documentation, and some homepage/UI files. Keep the design work paused and do not merge until hosted role acceptance and review are complete.
+- Current PR #202 head: `208882385a3daa2c13cfedb7e7c1dd438190d4305d08755a448e777a21ca884e`.
+- GitHub Actions run #798 completed successfully: build, ESLint, preview smoke-script syntax, regression tests, delivery-core tests, Next.js build, disposable PostgreSQL concurrency/checkout/restore integration, clean Supabase migration replay, and launch ACL/RLS assertions.
+- Vercel Preview deployment status is **success**. Netlify Deploy Preview status is **success** at `https://deploy-preview-202--wlsal.netlify.app`.
+- Preview access-protection checks passed, confirming the protection gate is active. The authenticated Vercel route smoke test was **not completed** because the repository Actions bypass secret is not configured; the protected-preview acceptance gate is skipped, not passed. No bypass key was requested or changed.
+- PR #202 remains Draft/Open/Unmerged. It includes application, API, database, tests, docs, and some homepage/UI changes. Keep separate design work paused; do not merge until hosted customer/supplier/restaurant/admin role acceptance and review are complete.
 - Real orders, payments, refunds, payouts, and courier dispatch remain disabled. No production migration, payment configuration, transaction, refund, payout, or dispatch was performed.
