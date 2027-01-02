@@ -7,7 +7,27 @@ DECLARE
   policy_count integer;
   policy_expr text;
   storefront_definition text;
+  draft_bucket_public boolean;
+  draft_bucket_limit bigint;
+  draft_bucket_mimes text[];
+  public_bucket_public boolean;
 BEGIN
+  SELECT public, file_size_limit, allowed_mime_types
+  INTO draft_bucket_public, draft_bucket_limit, draft_bucket_mimes
+  FROM storage.buckets WHERE id = 'product-drafts';
+  IF NOT FOUND OR draft_bucket_public IS DISTINCT FROM false
+     OR draft_bucket_limit IS DISTINCT FROM 5242880
+     OR NOT (draft_bucket_mimes @> ARRAY['image/jpeg','image/png','image/webp']::text[])
+     OR cardinality(draft_bucket_mimes) <> 3 THEN
+    RAISE EXCEPTION 'Draft image bucket must be private, limited to 5 MiB, and restricted to JPEG/PNG/WebP';
+  END IF;
+
+  SELECT public INTO public_bucket_public
+  FROM storage.buckets WHERE id = 'product-images';
+  IF NOT FOUND OR public_bucket_public IS DISTINCT FROM true THEN
+    RAISE EXCEPTION 'Published product image bucket must be public for customer storefront delivery';
+  END IF;
+
   FOREACH col IN ARRAY ARRAY['supplier_id','name','description','price','image_url'] LOOP
     IF has_column_privilege('authenticated', 'public.products', col, 'SELECT') THEN
       RAISE EXCEPTION 'authenticated unexpectedly has SELECT on products.%', col;
