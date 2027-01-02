@@ -1,4 +1,4 @@
--- Executable assertions for the WISAL launch-scope security migrations.
+-- Executable assertions for WISAL launch-scope security migrations.
 -- Run only against the disposable local Supabase database after a clean migration replay.
 DO $$
 DECLARE
@@ -22,10 +22,8 @@ BEGIN
 
   SELECT count(*) INTO policy_count
   FROM pg_policies
-  WHERE schemaname = 'public'
-    AND tablename = 'suppliers'
-    AND policyname = 'Users can insert own supplier record'
-    AND cmd = 'INSERT'
+  WHERE schemaname = 'public' AND tablename = 'suppliers'
+    AND policyname = 'Users can insert own supplier record' AND cmd = 'INSERT'
     AND 'authenticated' = ANY(roles)
     AND with_check ILIKE '%marketplace_supplier%'
     AND with_check ILIKE '%restaurant%'
@@ -36,10 +34,8 @@ BEGIN
 
   SELECT count(*) INTO policy_count
   FROM pg_policies
-  WHERE schemaname = 'public'
-    AND tablename = 'products'
-    AND policyname = 'Approved suppliers submit products'
-    AND cmd = 'INSERT'
+  WHERE schemaname = 'public' AND tablename = 'products'
+    AND policyname = 'Approved suppliers submit products' AND cmd = 'INSERT'
     AND 'authenticated' = ANY(roles)
     AND with_check ILIKE '%marketplace_supplier%'
     AND with_check ILIKE '%restaurant%'
@@ -52,28 +48,20 @@ BEGIN
   END IF;
 
   FOR policy_row IN
-    SELECT policyname, cmd, qual, with_check
-    FROM pg_policies
-    WHERE schemaname = 'storage'
-      AND tablename = 'objects'
+    SELECT policyname, cmd, qual, with_check FROM pg_policies
+    WHERE schemaname = 'storage' AND tablename = 'objects'
       AND policyname IN (
         'WISAL approved suppliers upload own draft product images',
         'WISAL approved suppliers update own draft product images',
         'WISAL suppliers delete own draft product images'
       )
   LOOP
-    IF policy_row.cmd = 'INSERT' THEN
-      policy_expr := coalesce(policy_row.with_check, '');
-    ELSIF policy_row.cmd = 'UPDATE' THEN
-      policy_expr := coalesce(policy_row.qual, '') || ' ' || coalesce(policy_row.with_check, '');
-    ELSE
-      policy_expr := coalesce(policy_row.qual, '');
-    END IF;
+    IF policy_row.cmd = 'INSERT' THEN policy_expr := coalesce(policy_row.with_check, '');
+    ELSIF policy_row.cmd = 'UPDATE' THEN policy_expr := coalesce(policy_row.qual, '') || ' ' || coalesce(policy_row.with_check, '');
+    ELSE policy_expr := coalesce(policy_row.qual, ''); END IF;
 
-    IF policy_expr NOT ILIKE '%marketplace_supplier%'
-       OR policy_expr NOT ILIKE '%restaurant%'
-       OR policy_expr ILIKE '%grocery%'
-       OR policy_expr NOT ILIKE '%product-drafts%'
+    IF policy_expr NOT ILIKE '%marketplace_supplier%' OR policy_expr NOT ILIKE '%restaurant%'
+       OR policy_expr ILIKE '%grocery%' OR policy_expr NOT ILIKE '%product-drafts%'
        OR policy_expr NOT ILIKE '%foldername%' THEN
       RAISE EXCEPTION 'Storage policy % does not enforce launch partner, bucket, and supplier-folder restrictions', policy_row.policyname;
     END IF;
@@ -81,26 +69,18 @@ BEGIN
 
   SELECT count(*) INTO policy_count
   FROM pg_policies
-  WHERE schemaname = 'storage'
-    AND tablename = 'objects'
-    AND policyname = 'WISAL suppliers read own draft product images'
-    AND cmd = 'SELECT'
-    AND qual ILIKE '%product-drafts%'
-    AND qual ILIKE '%foldername%'
-    AND qual ILIKE '%auth.uid%'
-    AND qual ILIKE '%admin%'
-    AND qual ILIKE '%approved%'
-    AND qual ILIKE '%marketplace_supplier%'
-    AND qual ILIKE '%restaurant%'
+  WHERE schemaname = 'storage' AND tablename = 'objects'
+    AND policyname = 'WISAL suppliers read own draft product images' AND cmd = 'SELECT'
+    AND qual ILIKE '%product-drafts%' AND qual ILIKE '%foldername%'
+    AND qual ILIKE '%auth.uid%' AND qual ILIKE '%admin%' AND qual ILIKE '%approved%'
+    AND qual ILIKE '%marketplace_supplier%' AND qual ILIKE '%restaurant%'
     AND qual NOT ILIKE '%grocery%';
   IF policy_count <> 1 THEN
     RAISE EXCEPTION 'Draft-image SELECT policy is missing or not restricted to approved launch-partner owner/admin folders';
   END IF;
 
   SELECT count(*) INTO policy_count
-  FROM pg_policies
-  WHERE schemaname = 'storage'
-    AND tablename = 'objects'
+  FROM pg_policies WHERE schemaname = 'storage' AND tablename = 'objects'
     AND policyname IN (
       'WISAL approved suppliers upload own draft product images',
       'WISAL approved suppliers update own draft product images',
@@ -110,9 +90,8 @@ BEGIN
     RAISE EXCEPTION 'Expected all three hardened draft-image policies, found %', policy_count;
   END IF;
 
-  SELECT pg_get_viewdef('public.wisal_storefront_products'::regclass, true)
-  INTO storefront_definition;
-  IF storefront_definition NOT ILIKE '%wisal_product_supplier_is_approved%'
+  SELECT pg_get_viewdef('public.wisal_storefront_products'::regclass, true) INTO storefront_definition;
+  IF storefront_definition NOT ILIKE '%private.wisal_product_supplier_is_approved%'
      OR storefront_definition NOT ILIKE '%storefront_name%'
      OR storefront_definition NOT ILIKE '%customer_price%' THEN
     RAISE EXCEPTION 'Public storefront view does not enforce approved suppliers and complete customer-facing fields';
@@ -121,19 +100,31 @@ BEGIN
     RAISE EXCEPTION 'Privacy-safe invoker storefront view references private supplier_id';
   END IF;
 
-  IF NOT has_function_privilege('anon', 'public.wisal_supplier_is_approved(uuid)', 'EXECUTE')
-     OR NOT has_function_privilege('authenticated', 'public.wisal_supplier_is_approved(uuid)', 'EXECUTE')
-     OR NOT has_function_privilege('anon', 'public.wisal_product_supplier_is_approved(uuid)', 'EXECUTE')
-     OR NOT has_function_privilege('authenticated', 'public.wisal_product_supplier_is_approved(uuid)', 'EXECUTE') THEN
-    RAISE EXCEPTION 'Public storefront approval helpers are not executable by storefront roles';
+  IF has_function_privilege('anon', 'public.wisal_supplier_is_approved(uuid)', 'EXECUTE')
+     OR has_function_privilege('authenticated', 'public.wisal_supplier_is_approved(uuid)', 'EXECUTE')
+     OR has_function_privilege('anon', 'public.wisal_product_supplier_is_approved(uuid)', 'EXECUTE')
+     OR has_function_privilege('authenticated', 'public.wisal_product_supplier_is_approved(uuid)', 'EXECUTE') THEN
+    RAISE EXCEPTION 'Exposed public approval RPC remains executable';
+  END IF;
+  IF NOT has_schema_privilege('anon', 'private', 'USAGE')
+     OR NOT has_schema_privilege('authenticated', 'private', 'USAGE')
+     OR NOT has_function_privilege('anon', 'private.wisal_supplier_is_approved(uuid)', 'EXECUTE')
+     OR NOT has_function_privilege('authenticated', 'private.wisal_supplier_is_approved(uuid)', 'EXECUTE')
+     OR NOT has_function_privilege('anon', 'private.wisal_product_supplier_is_approved(uuid)', 'EXECUTE')
+     OR NOT has_function_privilege('authenticated', 'private.wisal_product_supplier_is_approved(uuid)', 'EXECUTE') THEN
+    RAISE EXCEPTION 'Private schema helper privileges are insufficient for storefront evaluation';
+  END IF;
+  IF EXISTS (
+    SELECT 1 FROM pg_settings
+    WHERE name = 'pgrst.db_schemas' AND setting LIKE '%private%'
+  ) THEN
+    RAISE EXCEPTION 'The private schema must not be exposed through PostgREST';
   END IF;
 
-  RAISE NOTICE 'WISAL launch ACL assertions passed: raw product grants, supplier INSERT RLS, draft-image Storage RLS, and approved-supplier storefront visibility without supplier_id exposure.';
+  RAISE NOTICE 'WISAL launch ACL assertions passed, including non-exposed private approval helpers.';
 END
 $$;
 
--- Exercise the actual security-invoker view as both storefront roles. LIMIT 0
--- still forces PostgreSQL to validate underlying column privileges.
 BEGIN;
 SET LOCAL ROLE anon;
 SELECT * FROM public.wisal_storefront_products LIMIT 0;
