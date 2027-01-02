@@ -213,6 +213,9 @@ export async function PATCH(request: NextRequest) {
 
 export async function DELETE(request: NextRequest) {
   try {
+    if (!/^application\\/json(?:\\s*;|$)/i.test(request.headers.get("content-type") ?? "")) {
+      return fail("يجب إرسال البيانات بصيغة JSON.", 415);
+    }
     const auth = await authenticate(request);
     if ("response" in auth) return auth.response;
     const body = await readJson(request);
