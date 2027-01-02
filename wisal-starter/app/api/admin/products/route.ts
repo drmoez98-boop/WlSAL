@@ -111,6 +111,15 @@ export async function PATCH(request: NextRequest) {
       if (!UUID.test(id) || !["pending", "approved", "rejected"].includes(status)) {
         return fail("راجع معرّف المورد والحالة المطلوبة.", 400);
       }
+      if (status === "approved") {
+        const { data: candidate, error: candidateError } = await auth.admin.from("suppliers")
+          .select("id,business_type").eq("id", id).maybeSingle();
+        if (candidateError) return fail("تعذر التحقق من نشاط الشريك.", 503);
+        if (!candidate) return fail("الشريك غير موجود.", 404);
+        if (![ "marketplace_supplier", "restaurant" ].includes(candidate.business_type)) {
+          return fail("اعتماد النشاط مؤجل خارج نطاق إطلاق وِصال الحالي.", 409);
+        }
+      }
       const { data, error } = await auth.admin.from("suppliers")
         .update({ status })
         .eq("id", id)
