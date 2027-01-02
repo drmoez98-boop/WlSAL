@@ -118,3 +118,15 @@ This refresh supersedes earlier PR #202 validation notes above where they cite o
 - This supersedes the earlier rate-limit status recorded for the preceding PR head. A successful provider deployment status confirms the Preview artifact was deployed; it does not by itself prove interactive route, authentication, or role-isolation acceptance.
 - [ ] Open the Preview and complete the four-role acceptance matrix (customer, approved marketplace supplier, approved restaurant, admin). Do not use production credentials in shared logs or chat.
 - [ ] GitHub Actions run #731 is currently validating this documentation-only head; record its final result only after all three jobs finish.
+
+
+## 12. Verification refresh — 2027-01-02, PR #202 head
+
+- [x] Current PR head `bf582e763a538b1dc769e6785f8880cf0b4015a0e82bfcbc8382179c2a4cbb3a` completed GitHub Actions run #747.
+- [x] `build` passed: migration-version validation, ESLint, automated regression tests, delivery core tests, and Next.js production build.
+- [x] `migration-replay` passed: clean local Supabase initialization, complete migration replay, and launch-scope ACL/RLS assertions.
+- [x] `concurrency-integration` passed: disposable PostgreSQL multi-session checkout/restore tests.
+- [ ] `preview-smoke` did not run. Its prerequisite check received Vercel status `failure — Deployment rate limited — retry in 24 hours`; the smoke-test step was skipped. This is a hosting quota block, not evidence of an application build failure and not a successful hosted acceptance.
+- [ ] The hosted customer, approved marketplace supplier, approved restaurant, and administrator acceptance matrix remains outstanding.
+- [ ] PR #202 remains Draft/Open/Unmerged. Production migration, real order/payment/refund/payout, and courier-dispatch gates remain closed. Do not apply the six PR migrations until hosted role acceptance and review are complete.
+- [x] This evidence was also recorded in the PR #202 conversation. Recheck the Vercel deployment status after the provider's stated retry interval; do not assume quota recovery.
