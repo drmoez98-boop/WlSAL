@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const migration = await readFile(
-  new URL("../supabase/migrations/20270102160000_require_approved_supplier_for_authenticated_product_reads.sql", import.meta.url),
+  new URL("../supabase/migrations/20270102162555_require_approved_supplier_for_authenticated_product_reads.sql", import.meta.url),
   "utf8",
 );
 
