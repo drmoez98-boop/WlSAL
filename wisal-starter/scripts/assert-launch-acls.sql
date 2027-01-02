@@ -34,6 +34,23 @@ BEGIN
     RAISE EXCEPTION 'Supplier INSERT policy is missing or does not restrict launch types (found %)', policy_count;
   END IF;
 
+  SELECT count(*) INTO policy_count
+  FROM pg_policies
+  WHERE schemaname = 'public'
+    AND tablename = 'products'
+    AND policyname = 'Approved suppliers submit products'
+    AND cmd = 'INSERT'
+    AND 'authenticated' = ANY(roles)
+    AND with_check ILIKE '%marketplace_supplier%'
+    AND with_check ILIKE '%restaurant%'
+    AND with_check NOT ILIKE '%grocery%'
+    AND with_check ILIKE '%status = ''approved''%'
+    AND with_check ILIKE '%is_active = false%'
+    AND with_check ILIKE '%customer_price IS NULL%';
+  IF policy_count <> 1 THEN
+    RAISE EXCEPTION 'Product INSERT policy is missing or does not restrict drafts to approved launch partners (found %)', policy_count;
+  END IF;
+
   FOR policy_row IN
     SELECT policyname, cmd, qual, with_check
     FROM pg_policies
