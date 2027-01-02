@@ -43,7 +43,7 @@ test("local request endpoint accepts only restaurant and generic marketplace sou
 
 test("authenticated clients cannot read or directly write internal raw product fields", async () => {
   const migration = await readFile(
-    new URL("../supabase/migrations/20270101090000_restrict_authenticated_raw_product_columns.sql", import.meta.url),
+    new URL("../supabase/migrations/20270102113606_restrict_authenticated_raw_product_columns.sql", import.meta.url),
     "utf8",
   );
   assert.match(migration, /REVOKE SELECT \(supplier_id, name, description, price, image_url\)[\s\S]*?ON TABLE public\.products FROM authenticated/i);
