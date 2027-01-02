@@ -40,7 +40,9 @@ test("public menu views expose only safe columns and filter to published availab
   ]) {
     const start = migration.indexOf("CREATE OR REPLACE VIEW public." + view);
     assert.ok(start >= 0, view + " must exist");
-    const projection = migration.slice(start, migration.indexOf("\\nFROM ", start));
+    const from = migration.indexOf("\nFROM ", start);
+    assert.ok(from > start, "SELECT projection must exist for " + view);
+    const projection = migration.slice(start, from);
     assert.doesNotMatch(projection, /supplier_id|restaurant_id|supplier_supply_price|customer_price/i);
   }
   assert.match(migration, /GRANT SELECT ON public\.wisal_public_restaurant_menu_sections[\s\S]*TO anon, authenticated/i);
