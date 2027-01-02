@@ -189,6 +189,8 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 18
+    env:
+      HAS_VERCEL_BYPASS: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET != '' }}
     steps:
       - name: Download the immutable PR-head or push source archive
         env:
@@ -231,7 +233,15 @@ jobs:
           exit 1
 
       - name: Run read-only Preview route and access-control smoke tests
+        if: env.HAS_VERCEL_BYPASS == 'true'
         env:
           WISAL_PREVIEW_URL: https://wisal-marketplace-git-feature-remove-standalone-grocery-wisal9.vercel.app
           VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
         run: bash "$WISAL_ROOT/scripts/smoke-preview-acceptance.sh"
+
+      - name: Record protected Preview acceptance gate
+        if: env.HAS_VERCEL_BYPASS != 'true'
+        run: |
+          echo "## Hosted Preview acceptance remains pending" >> "$GITHUB_STEP_SUMMARY"
+          echo "The Vercel Preview is protected and no VERCEL_AUTOMATION_BYPASS_SECRET is configured for this workflow. Build, regression, migration replay, and concurrency checks completed independently; customer/supplier/admin route smoke tests were skipped rather than reported as passed. Provide an authorized Vercel bypass secret through repository Actions secrets to enable the read-only smoke test. No production setting or access protection was changed." >> "$GITHUB_STEP_SUMMARY"
+          echo "::warning::Hosted Preview smoke tests skipped: Vercel deployment protection requires an authorized automation bypass secret."
