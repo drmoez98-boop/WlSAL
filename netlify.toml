@@ -1,0 +1,10 @@
+# Netlify warm-standby configuration for the WISAL Next.js app.
+# Vercel remains the primary production host; this does not change DNS.
+
+[build]
+  base = "wisal-starter"
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "24"
