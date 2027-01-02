@@ -2,8 +2,8 @@
 set -euo pipefail
 
 BASE_URL="${WISAL_PREVIEW_URL:-}"
-if [[ -z "$BASE_URL" || "$BASE_URL" != https://*.vercel.app ]]; then
-  echo "WISAL_PREVIEW_URL must be an HTTPS Vercel Preview URL."
+if [[ -z "$BASE_URL" || ( "$BASE_URL" != https://*.vercel.app && "$BASE_URL" != https://*.netlify.app ) ]]; then
+  echo "WISAL_PREVIEW_URL must be an HTTPS Vercel or Netlify Preview URL."
   exit 2
 fi
 BASE_URL="${BASE_URL%/}"
