@@ -79,3 +79,11 @@ The PR branch replayed these migrations successfully on a clean disposable Supab
 - Preview access-protection checks passed, confirming the protection gate is active. The authenticated Vercel route smoke test was **not completed** because the repository Actions bypass secret is not configured; the protected-preview acceptance gate is skipped, not passed. No bypass key was requested or changed.
 - PR #202 remains Draft/Open/Unmerged. It includes application, API, database, tests, docs, and some homepage/UI changes. Keep separate design work paused; do not merge until hosted customer/supplier/restaurant/admin role acceptance and review are complete.
 - Real orders, payments, refunds, payouts, and courier dispatch remain disabled. No production migration, payment configuration, transaction, refund, payout, or dispatch was performed.
+
+
+## Commercial model and transaction-state audit — 2027-01-02
+
+- Read-only production schema search found no current public-table columns, public/private functions, or views containing commission-related fields/logic.
+- The repository retains an old 3% migration solely as immutable historical migration history; the immediately following migration drops `categories.commission_rate` and the `commissions` table. The current internal operations runbook explicitly states landed-cost-plus-WISAL-margin pricing and no percentage commission. This historical file is not current pricing policy and must not be reintroduced.
+- Live row counts at audit time: `orders=0`, `order_items=0`, `local_order_requests=0`, `payment_intents=0`, `payment_events=0`, `payment_refunds=0`.
+- These zero counts confirm there are no recorded live transactions in the inspected tables at audit time; they do not replace the release gates or authorize activation.
