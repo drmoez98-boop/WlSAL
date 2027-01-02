@@ -44,6 +44,13 @@ expect_status() {
   actual="$(request "$method" "$route" "$payload")"
   if [[ "$actual" != "$expected" ]]; then
     echo "FAIL $method $route: expected HTTP $expected, received $actual"
+    if grep -qi '^location: https://vercel.com/sso-api' "$TMP/headers" ||
+       grep -qi 'Protected by Vercel Authentication' "$TMP/body"; then
+      echo "DIAGNOSIS: Vercel rejected the automation bypass and returned its SSO login page."
+      echo "Check that the GitHub Actions VERCEL_AUTOMATION_BYPASS_SECRET exactly matches an active Vercel Protection Bypass for Automation secret."
+      echo "If that secret was regenerated, redeploy the Preview so Vercel's deployment and GitHub Actions use the same current secret, then rerun this workflow."
+      echo "Deployment Protection remains enabled; no protection setting was changed by this test."
+    fi
     awk 'BEGIN{IGNORECASE=1} /^location:|^set-cookie:/{print}' "$TMP/headers" || true
     head -c 1000 "$TMP/body" || true
     exit 1
