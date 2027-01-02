@@ -86,9 +86,16 @@ export async function GET(request: NextRequest) {
     }
 
     const { data: supplier, error: supplierError } = await admin
-      .from("suppliers").select("id").eq("user_id", authData.user.id).maybeSingle();
+      .from("suppliers")
+      .select("id,status,business_type")
+      .eq("user_id", authData.user.id)
+      .maybeSingle();
     if (supplierError) return fail("تعذر التحقق من ملكية المتجر حاليًا.", 503);
     if (!supplier) return fail("لم نعثر على متجر مرتبط بهذا الحساب.", 403);
+    if (supplier.status !== "approved") return fail("عرض منتجات المتجر متاح بعد اعتماد النشاط من الإدارة.", 403);
+    if (!allowedBusinessTypes.includes(supplier.business_type as (typeof allowedBusinessTypes)[number])) {
+      return fail("نوع النشاط غير متاح ضمن أنشطة إطلاق وِصال الحالية.", 403);
+    }
 
     const { data: products, error: productsError } = await admin
       .from("products")
