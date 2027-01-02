@@ -122,3 +122,15 @@ The PR branch replayed these migrations successfully on a clean disposable Supab
 - Read-only production counts remain zero for orders, order items, local order requests, payment intents, payment events, and payment refunds.
 - Supabase Security Advisor currently reports one warning: leaked-password protection disabled; no critical security findings were returned.
 - No production DDL, data mutation, Auth setting change, merge, or production deployment was performed. PR #202 remains draft/unmerged. Role-authenticated acceptance is still outstanding because the Vercel protected-preview bypass credential is not configured.
+
+
+## Verification refresh — workflow run #810 and follow-up production ACL review
+
+- PR #202 head tested: `088abfc261b46dc0e77ee2dda23d5b4ab960ebe6cf5052f76321b8a5d211afd8`.
+- GitHub Actions run #810 completed successfully; all five jobs passed: build, concurrency integration, clean Supabase migration replay, launch-scope ACL/RLS assertions, and preview/protection checks.
+- The Vercel and Netlify deployment status checks for this head both report success. These results verify protected preview deployment, not authenticated application role flows.
+- A further read-only production grant inspection found no table-level or column-level UPDATE grant for `anon` or `authenticated` on `suppliers`, `profiles`, or `products`. This reduces the risk of direct client-side modification of supplier approval/profile roles through ordinary PostgREST grants. Application service routes still require authenticated role acceptance tests.
+- The live policies still permit grocery in supplier creation, product submission, and draft-image paths. Authenticated users still have broad SELECT on the raw `products` table, although the supplier cost columns are not granted. The six PR migrations address the launch-scope restrictions and raw product column grants, but are not applied to production.
+- Static review of the six SQL migrations confirms they preserve historical grocery rows, restrict new supplier onboarding and product/draft-image access to approved marketplace suppliers and restaurants, and place storefront approval helpers in the non-exposed `private` schema.
+- Supabase Security Advisor still reports one warning: leaked-password protection disabled. No Auth setting was changed.
+- Run #810 completed with success. PR #202 remains Draft/Open/Unmerged. No production DDL, data mutation, merge, or production deployment was performed. Authenticated customer/supplier/admin acceptance, migration reconciliation, and explicit production change approval remain release gates.
