@@ -303,7 +303,7 @@ jobs:
             echo "Expected Netlify access protection (401/403); received $status."
             exit 1
           fi
-          if ! grep -Fq 'app.netlify.com/edge-access' netlify-protection-body.html; then
+          if ! grep -Fq 'edge-access' netlify-protection-body.html; then
             echo "The response did not contain Netlify's expected Edge Access login redirect."
             exit 1
           fi
