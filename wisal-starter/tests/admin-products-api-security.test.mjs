@@ -22,6 +22,9 @@ test("admin API validates each action and calculates customer price server-side"
   }
   assert.match(route, /customer_price: formatMinorUnits\(customerPriceMinor\)/);
   assert.match(route, /supplier_supply_price/);
+  assert.match(route, /select\("id,supplier_id,customer_price"\)/);
+  assert.match(route, /supplier\.status !== "approved"/);
+  assert.match(route, /\["marketplace_supplier", "restaurant"\]\.includes\(supplier\.business_type\)/);
   assert.match(route, /parsed\.protocol !== "https:"/);
 });
 
