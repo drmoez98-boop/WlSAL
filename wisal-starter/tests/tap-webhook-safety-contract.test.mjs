@@ -28,5 +28,5 @@ test("Tap checkout remains hard-locked until server-side delivery and tax pricin
   assert.match(checkout, /function checkoutPricingReady\(\): boolean\s*\{\s*return false;\s*\}/);
   assert.match(checkout, /if \(!checkoutPricingReady\(\)\)/);
   assert.match(checkout, /إتمام الطلب متوقف حتى اعتماد احتساب التوصيل والضرائب/);
-  assert.ok(checkout.indexOf("if (!checkoutPricingReady())") < checkout.indexOf("createTapSandboxCharge"));
+  assert.ok(checkout.indexOf("if (!checkoutPricingReady())") < checkout.indexOf("await createTapSandboxCharge"));
 });
