@@ -110,3 +110,15 @@ The PR branch replayed these migrations successfully on a clean disposable Supab
 - Local service request intake remains source-locked off (`localRequestIntakeReady() === false`); environment variables cannot override that lock.
 - The authenticated Vercel role acceptance gate remains incomplete because the repository Actions bypass secret is not configured. The passing unauthenticated smoke/protection jobs do not prove customer, supplier, restaurant, or admin sign-in flows.
 - PR #202 remains Draft/Open/Unmerged. No production database or Auth setting was changed. The six hardening migrations remain unapplied to production pending SQL/live-object reconciliation, backup/rollback preparation, and explicit approval. Real orders, payments, refunds, payouts, and courier dispatch remain disabled.
+
+
+## Final verification refresh — 2027-01-02, workflow run #809
+
+- Verified PR head: `6e77a1fd4756cbc468ab615bff95934c4b3f711ecdb29a03c245a2d25f83a0dc`.
+- Workflow run #809 completed with all five jobs successful. The migration job replayed all migrations from an empty isolated Supabase instance and completed the explicit launch-scope ACL/RLS assertion step successfully.
+- Vercel and Netlify status checks for this exact head both report success. This confirms deploy previews, not production promotion.
+- Read-only production inspection confirms the six launch-hardening migrations are still absent from `supabase_migrations.schema_migrations`. Existing live policies still permit grocery in supplier onboarding/product insert and draft-image access paths; the PR migrations narrow these to marketplace suppliers and restaurants while preserving legacy grocery records.
+- Production storage buckets remain configured as expected: `product-drafts` private and `product-images` public. The current draft bucket limit is 5 MiB.
+- Read-only production counts remain zero for orders, order items, local order requests, payment intents, payment events, and payment refunds.
+- Supabase Security Advisor currently reports one warning: leaked-password protection disabled; no critical security findings were returned.
+- No production DDL, data mutation, Auth setting change, merge, or production deployment was performed. PR #202 remains draft/unmerged. Role-authenticated acceptance is still outstanding because the Vercel protected-preview bypass credential is not configured.
