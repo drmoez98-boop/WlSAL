@@ -9,23 +9,31 @@ fi
 BASE_URL="${BASE_URL%/}"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
+touch "$TMP/cookies"
 
 request() {
   local method="$1" route="$2" payload="${3:-}"
   local code
   local -a headers=()
+  local -a args=(
+    --silent --show-error --max-time 30 --request "$method"
+    --cookie "$TMP/cookies" --cookie-jar "$TMP/cookies"
+    --dump-header "$TMP/headers" --output "$TMP/body" --write-out '%{http_code}'
+  )
   if [[ -n "${VERCEL_AUTOMATION_BYPASS_SECRET:-}" ]]; then
     headers+=(--header "x-vercel-protection-bypass: ${VERCEL_AUTOMATION_BYPASS_SECRET}")
+    headers+=(--header "x-vercel-set-bypass-cookie: true")
   fi
+  args+=("${headers[@]}")
   if [[ -n "$payload" ]]; then
-    code="$(curl --silent --show-error --max-time 30 --request "$method" \
-      "${headers[@]}" --header 'Content-Type: application/json' --data "$payload" \
-      --dump-header "$TMP/headers" --output "$TMP/body" --write-out '%{http_code}' \
-      "$BASE_URL$route")"
-  else
-    code="$(curl --silent --show-error --max-time 30 --request "$method" \
-      "${headers[@]}" --dump-header "$TMP/headers" --output "$TMP/body" --write-out '%{http_code}' \
-      "$BASE_URL$route")"
+    args+=(--header 'Content-Type: application/json' --data "$payload")
+  fi
+
+  code="$(curl "${args[@]}" "$BASE_URL$route")"
+  # Vercel may issue a one-time redirect while setting its bypass cookie.
+  # Retry once with the cookie jar so subsequent checks reach the application.
+  if [[ "$code" == "302" ]] && grep -qi '^set-cookie:' "$TMP/headers"; then
+    code="$(curl "${args[@]}" "$BASE_URL$route")"
   fi
   printf '%s' "$code"
 }
@@ -36,6 +44,7 @@ expect_status() {
   actual="$(request "$method" "$route" "$payload")"
   if [[ "$actual" != "$expected" ]]; then
     echo "FAIL $method $route: expected HTTP $expected, received $actual"
+    awk 'BEGIN{IGNORECASE=1} /^location:|^set-cookie:/{print}' "$TMP/headers" || true
     head -c 1000 "$TMP/body" || true
     exit 1
   fi
