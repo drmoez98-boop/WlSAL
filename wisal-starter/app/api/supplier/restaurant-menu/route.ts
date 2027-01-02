@@ -64,11 +64,14 @@ async function readJson(request: NextRequest): Promise<Record<string, unknown> |
 }
 
 function validValue(kind: MenuKind, field: string, value: unknown): boolean {
-  if (["name"].includes(field)) return typeof value === "string" && value.trim().length >= 1 && value.trim().length <= 160;
+  if (field === "name") {
+    const max = kind === "section" || kind === "option_group" || kind === "option_choice" ? 100 : 160;
+    return typeof value === "string" && value.trim().length >= 1 && value.trim().length <= max;
+  }
   if (field === "description") return value === null || (typeof value === "string" && value.length <= (kind === "item" ? 1200 : 500));
   if (["section_id", "menu_item_id", "option_group_id"].includes(field)) return typeof value === "string" && /^[0-9a-f-]{36}$/i.test(value);
   if (["sort_order", "preparation_minutes", "min_selections", "max_selections"].includes(field)) {
-    return Number.isSafeInteger(value) && Number(value) >= (field === "preparation_minutes" ? 1 : 0) &&
+    return Number.isSafeInteger(value) && Number(value) >= (field === "preparation_minutes" || field === "max_selections" ? 1 : 0) &&
       (field === "preparation_minutes" ? Number(value) <= 240 : field === "min_selections" || field === "max_selections" ? Number(value) <= 20 : true);
   }
   if (["base_price"].includes(field)) return typeof value === "number" && Number.isFinite(value) && value > 0 && value <= 1_000_000;
