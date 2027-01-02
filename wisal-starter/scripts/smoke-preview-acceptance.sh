@@ -13,14 +13,18 @@ trap 'rm -rf "$TMP"' EXIT
 request() {
   local method="$1" route="$2" payload="${3:-}"
   local code
+  local -a headers=()
+  if [[ -n "${VERCEL_AUTOMATION_BYPASS_SECRET:-}" ]]; then
+    headers+=(--header "x-vercel-protection-bypass: ${VERCEL_AUTOMATION_BYPASS_SECRET}")
+  fi
   if [[ -n "$payload" ]]; then
     code="$(curl --silent --show-error --max-time 30 --request "$method" \
-      --header 'Content-Type: application/json' --data "$payload" \
+      "${headers[@]}" --header 'Content-Type: application/json' --data "$payload" \
       --dump-header "$TMP/headers" --output "$TMP/body" --write-out '%{http_code}' \
       "$BASE_URL$route")"
   else
     code="$(curl --silent --show-error --max-time 30 --request "$method" \
-      --dump-header "$TMP/headers" --output "$TMP/body" --write-out '%{http_code}' \
+      "${headers[@]}" --dump-header "$TMP/headers" --output "$TMP/body" --write-out '%{http_code}' \
       "$BASE_URL$route")"
   fi
   printf '%s' "$code"
