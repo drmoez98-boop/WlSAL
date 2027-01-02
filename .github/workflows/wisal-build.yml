@@ -246,3 +246,55 @@ jobs:
           echo "## Hosted Preview acceptance remains pending" >> "$GITHUB_STEP_SUMMARY"
           echo "The Vercel Preview is protected and no VERCEL_AUTOMATION_BYPASS_SECRET is configured for this workflow. Build, regression, migration replay, and concurrency checks completed independently; customer/supplier/admin route smoke tests were skipped rather than reported as passed. Provide an authorized Vercel bypass secret through repository Actions secrets to enable the read-only smoke test. No production setting or access protection was changed." >> "$GITHUB_STEP_SUMMARY"
           echo "::warning::Hosted Preview smoke tests skipped: Vercel deployment protection requires an authorized automation bypass secret."
+
+  netlify-preview-smoke:
+    name: Netlify fallback Preview route and access-control smoke tests
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/feature/remove-standalone-grocery'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Download immutable PR-head or push source archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WISAL_SOURCE_REF: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          curl -fsSL \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/zipball/$WISAL_SOURCE_REF" \
+            -o source.zip
+          unzip -q source.zip -d source
+          ROOT="$(find source -mindepth 1 -maxdepth 1 -type d -print -quit)"
+          test -n "$ROOT"
+          test -f "$ROOT/wisal-starter/scripts/smoke-preview-acceptance.sh"
+          echo "WISAL_ROOT=$ROOT/wisal-starter" >> "$GITHUB_ENV"
+
+      - name: Wait for successful Netlify Deploy Preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 36); do
+            response="$(curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+              "https://api.github.com/repos/$REPOSITORY/commits/$SOURCE_SHA/status")"
+            state="$(printf '%s' "$response" | jq -r '[.statuses[] | select(.context == "netlify/wlsal/deploy-preview")] | first | .state // "pending"')"
+            description="$(printf '%s' "$response" | jq -r '[.statuses[] | select(.context == "netlify/wlsal/deploy-preview")] | first | .description // "Waiting for Netlify"')"
+            echo "Netlify Preview status: $state — $description (attempt $attempt/36)"
+            if [ "$state" = "success" ]; then exit 0; fi
+            if [ "$state" = "failure" ] || [ "$state" = "error" ]; then
+              echo "Netlify Deploy Preview failed."
+              exit 1
+            fi
+            sleep 20
+          done
+          echo "Timed out waiting for Netlify Deploy Preview."
+          exit 1
+
+      - name: Run read-only Netlify Preview route and access-control smoke tests
+        env:
+          WISAL_PREVIEW_URL: https://deploy-preview-202--wlsal.netlify.app
+        run: bash "$WISAL_ROOT/scripts/smoke-preview-acceptance.sh"
