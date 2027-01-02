@@ -98,3 +98,15 @@ The PR branch replayed these migrations successfully on a clean disposable Supab
 - Admin product activation now rechecks current supplier approval/business type and positive customer price. Admin image publication independently rechecks supplier eligibility and validates the draft object path and image content before publishing.
 - Remaining hosted acceptance is explicit: the Vercel SSO bypass secret is not configured, so authenticated route/role tests remain skipped. The smoke job's success must not be interpreted as those role tests passing.
 - Production migration registry, RLS/ACL and leaked-password findings above remain unchanged; no production database or Auth setting was modified. No orders, payments, refunds, payouts, or dispatch were enabled.
+
+
+## Verification refresh — 2027-01-02 latest PR head
+
+- PR #202 head: `f199dfac430dd8ee7f39c536166cae73fabe38ce1f9fbf13fc7b58a0175fdbe6`.
+- GitHub Actions run #53290061599 completed successfully. All five jobs passed: build, concurrency integration, clean disposable Supabase migration replay with launch ACL/RLS assertions, Preview deployment/unauthenticated smoke checks, and Netlify Preview protection verification.
+- Vercel and Netlify commit status checks on this exact head are both `success`. The Netlify preview URL is `https://deploy-preview-202--wlsal.netlify.app`.
+- The admin supplier-status API now rejects approval for business types outside `marketplace_supplier` and `restaurant`; a regression assertion was added. This is an application-layer guard in the PR, not a production policy change.
+- Static review reconfirmed supplier product listing/creation/update require a valid bearer user, an owned approved supplier record, and a launch-eligible business type. Supplier edits return products to inactive moderation and clear customer-facing price/storefront fields. Draft image upload is size-limited, content-signature checked, owner-scoped, and stored privately.
+- Local service request intake remains source-locked off (`localRequestIntakeReady() === false`); environment variables cannot override that lock.
+- The authenticated Vercel role acceptance gate remains incomplete because the repository Actions bypass secret is not configured. The passing unauthenticated smoke/protection jobs do not prove customer, supplier, restaurant, or admin sign-in flows.
+- PR #202 remains Draft/Open/Unmerged. No production database or Auth setting was changed. The six hardening migrations remain unapplied to production pending SQL/live-object reconciliation, backup/rollback preparation, and explicit approval. Real orders, payments, refunds, payouts, and courier dispatch remain disabled.
