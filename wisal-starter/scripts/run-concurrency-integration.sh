@@ -4,7 +4,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 MIGRATIONS="$ROOT/supabase/migrations"
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$ROOT/tests/concurrency-fixture.sql"
-psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$MIGRATIONS/20270101090000_restrict_authenticated_raw_product_columns.sql"
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$MIGRATIONS/20270102113606_restrict_authenticated_raw_product_columns.sql"
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "DO \$\$ BEGIN
   IF has_column_privilege('authenticated','public.products','supplier_id','SELECT')
     OR has_column_privilege('authenticated','public.products','name','SELECT')
