@@ -52,6 +52,8 @@ test("supplier product listing is scoped to the supplier associated with the bea
   const productsIndex = productsRoute.indexOf('.from("products")', getIndex);
   assert.ok(getIndex >= 0 && authIndex > getIndex && supplierIndex > authIndex && productsIndex > supplierIndex);
   assert.match(productsRoute.slice(productsIndex), /\.eq\("supplier_id", supplier\.id\)/);
+  assert.match(productsRoute.slice(getIndex, productsIndex), /supplier\.status !== "approved"/);
+  assert.match(productsRoute.slice(getIndex, productsIndex), /allowedBusinessTypes\.includes\(supplier\.business_type/);
 });
 
 test("legacy grocery supplier dashboard remains readable but cannot edit or add catalog items", () => {
