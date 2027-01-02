@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 
 test("new supplier registrations are restricted at the database boundary", async () => {
   const migration = await readFile(
-    new URL("../supabase/migrations/20270101120000_restrict_new_supplier_business_types.sql", import.meta.url),
+    new URL("../supabase/migrations/20270102113610_restrict_new_supplier_business_types.sql", import.meta.url),
     "utf8",
   );
   assert.match(migration, /DROP POLICY IF EXISTS "Users can insert own supplier record"/i);
@@ -17,7 +17,7 @@ test("new supplier registrations are restricted at the database boundary", async
 
 test("new product draft RLS also excludes deferred supplier activities", async () => {
   const migration = await readFile(
-    new URL("../supabase/migrations/20270101120000_restrict_new_supplier_business_types.sql", import.meta.url),
+    new URL("../supabase/migrations/20270102113610_restrict_new_supplier_business_types.sql", import.meta.url),
     "utf8",
   );
   assert.match(migration, /DROP POLICY IF EXISTS "Approved suppliers submit products"/i);
