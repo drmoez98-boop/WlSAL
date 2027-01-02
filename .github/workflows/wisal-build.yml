@@ -233,4 +233,5 @@ jobs:
       - name: Run read-only Preview route and access-control smoke tests
         env:
           WISAL_PREVIEW_URL: https://wisal-marketplace-git-feature-remove-standalone-grocery-wisal9.vercel.app
+          VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
         run: bash "$WISAL_ROOT/scripts/smoke-preview-acceptance.sh"
