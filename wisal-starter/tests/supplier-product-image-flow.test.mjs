@@ -9,6 +9,17 @@ const supplierDashboardUrl = new URL("../components/SupplierDashboard.tsx", impo
 const adminDashboardUrl = new URL("../components/AdminDashboard.tsx", import.meta.url);
 const adminPricingUrl = new URL("../components/AdminProductPricing.tsx", import.meta.url);
 
+test("launch ACL assertions verify private draft bucket limits and public published-image delivery", async () => {
+  const storageMigration = await readFile(new URL("../supabase/migrations/20261231140000_secure_product_image_storage.sql", import.meta.url), "utf8");
+  const aclAssertions = await readFile(new URL("../scripts/assert-launch-acls.sql", import.meta.url), "utf8");
+  assert.match(storageMigration, /'product-drafts',[\\s\\S]*?false,[\\s\\S]*?5242880/);
+  assert.match(storageMigration, /'product-images',[\\s\\S]*?true,[\\s\\S]*?5242880/);
+  assert.match(aclAssertions, /draft_bucket_public IS DISTINCT FROM false/);
+  assert.match(aclAssertions, /draft_bucket_limit IS DISTINCT FROM 5242880/);
+  assert.match(aclAssertions, /draft_bucket_mimes @> ARRAY\\['image\\/jpeg','image\\/png','image\\/webp'\\]/);
+  assert.match(aclAssertions, /public_bucket_public IS DISTINCT FROM true/);
+});
+
 test("supplier image upload verifies bearer identity, supplier approval, and product ownership", async () => {
   const source = await readFile(uploadRouteUrl, "utf8");
   const authIndex = source.indexOf("authClient.auth.getUser(token)");
