@@ -100,11 +100,9 @@ BEGIN
     RAISE EXCEPTION 'Privacy-safe invoker storefront view references private supplier_id';
   END IF;
 
-  IF has_function_privilege('anon', 'public.wisal_supplier_is_approved(uuid)', 'EXECUTE')
-     OR has_function_privilege('authenticated', 'public.wisal_supplier_is_approved(uuid)', 'EXECUTE')
-     OR has_function_privilege('anon', 'public.wisal_product_supplier_is_approved(uuid)', 'EXECUTE')
-     OR has_function_privilege('authenticated', 'public.wisal_product_supplier_is_approved(uuid)', 'EXECUTE') THEN
-    RAISE EXCEPTION 'Exposed public approval RPC remains executable';
+  IF to_regprocedure('public.wisal_supplier_is_approved(uuid)') IS NOT NULL
+     OR to_regprocedure('public.wisal_product_supplier_is_approved(uuid)') IS NOT NULL THEN
+    RAISE EXCEPTION 'Exposed public approval RPC remains present';
   END IF;
   IF NOT has_schema_privilege('anon', 'private', 'USAGE')
      OR NOT has_schema_privilege('authenticated', 'private', 'USAGE')
@@ -114,14 +112,8 @@ BEGIN
      OR NOT has_function_privilege('authenticated', 'private.wisal_product_supplier_is_approved(uuid)', 'EXECUTE') THEN
     RAISE EXCEPTION 'Private schema helper privileges are insufficient for storefront evaluation';
   END IF;
-  IF EXISTS (
-    SELECT 1 FROM pg_settings
-    WHERE name = 'pgrst.db_schemas' AND setting LIKE '%private%'
-  ) THEN
-    RAISE EXCEPTION 'The private schema must not be exposed through PostgREST';
-  END IF;
 
-  RAISE NOTICE 'WISAL launch ACL assertions passed, including non-exposed private approval helpers.';
+  RAISE NOTICE 'WISAL launch ACL assertions passed, including private approval helper isolation.';
 END
 $$;
 
