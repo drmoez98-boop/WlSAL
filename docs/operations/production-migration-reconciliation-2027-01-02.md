@@ -87,3 +87,14 @@ The PR branch replayed these migrations successfully on a clean disposable Supab
 - The repository retains an old 3% migration solely as immutable historical migration history; the immediately following migration drops `categories.commission_rate` and the `commissions` table. The current internal operations runbook explicitly states landed-cost-plus-WISAL-margin pricing and no percentage commission. This historical file is not current pricing policy and must not be reintroduced.
 - Live row counts at audit time: `orders=0`, `order_items=0`, `local_order_requests=0`, `payment_intents=0`, `payment_events=0`, `payment_refunds=0`.
 - These zero counts confirm there are no recorded live transactions in the inspected tables at audit time; they do not replace the release gates or authorize activation.
+
+
+## Verification refresh — 2027-01-02 14:14 +03:00
+
+- PR #202 head: `f02f42fc21934fe76c002485defc7f2d55247a3ba44dc6c5e8858b05b6056a4e`.
+- GitHub Actions run #804 completed successfully. All five jobs passed: build, concurrency integration, clean migration replay, Preview deployment/unauthenticated smoke checks, and Netlify Preview protection verification.
+- Vercel and Netlify status checks on this exact head are both `success`. These are deployment/protection results, not proof of authenticated customer, supplier, or admin workflows.
+- Static review confirms the supplier product API checks verified bearer identity, owned supplier record, current approval, and launch business type on list/create/update. Supplier edits clear customer-facing pricing/storefront fields and return the product to inactive moderation. Supplier image uploads are size-limited, signature-checked, restricted to owned inactive products, and stored in the private draft bucket.
+- Admin product activation now rechecks current supplier approval/business type and positive customer price. Admin image publication independently rechecks supplier eligibility and validates the draft object path and image content before publishing.
+- Remaining hosted acceptance is explicit: the Vercel SSO bypass secret is not configured, so authenticated route/role tests remain skipped. The smoke job's success must not be interpreted as those role tests passing.
+- Production migration registry, RLS/ACL and leaked-password findings above remain unchanged; no production database or Auth setting was modified. No orders, payments, refunds, payouts, or dispatch were enabled.
